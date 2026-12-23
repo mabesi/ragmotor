@@ -27,6 +27,6 @@ Version `0.2.0` is the current published release and contains the RM-004 local-f
 
 ## v0.3 delivered scope
 
-- [0001 — Project structure standardization](new-features/0001-project-structure-standardization.md)
-- Change block: [0001 — Project structure standardization](changes/0001-project-structure-standardization.md)
+- [0001 — Project structure standardization](new-features/0001-project-structure-standardization.md) — change block [0001](changes/0001-project-structure-standardization.md)
+- [0002 — Preserve legacy npm README asset paths](new-features/0002-legacy-npm-readme-assets.md) — change block [0002](changes/0002-legacy-npm-readme-assets.md)
 - Documentation/structure only: no npm publication, no package version change (`0.2.0` remains current), no runtime/API/retrieval change.

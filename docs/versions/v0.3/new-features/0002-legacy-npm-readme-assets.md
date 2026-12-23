@@ -1,12 +1,13 @@
-# Proposal 0002 — Preserve legacy npm README asset paths
+# Feature 0002 — Preserve legacy npm README asset paths
 
-- **Status:** approved
+- **Version:** v0.3
+- **Feature:** 0002
+- **Status:** implemented
+- **Legacy ID:** proposal 0002
 - **Target version:** v0.3 (documentation/structure only; no npm release)
-- **Dependencies:** proposal 0001 implemented; legacy images restored in
-  commit `0010cc37540b894729a56c51dc39d972abfd1c33`
+- **Dependencies:** proposal 0001 implemented; legacy images restored in commit `0010cc37540b894729a56c51dc39d972abfd1c33`
 - **Acceptance criteria:** section 5
-- **Related feature:** to be created as
-  `docs/versions/v0.3/new-features/0002-legacy-npm-readme-assets.md`
+- **Related block:** [../changes/0002-legacy-npm-readme-assets.md](../changes/0002-legacy-npm-readme-assets.md)
 
 ## Context
 

@@ -22,7 +22,7 @@
 
 ## Completed items
 
-Completed work is recorded in immutable version change blocks. The v0.3 structure-standardization item (NS-001) was claimed during the migration and removed when [v0.3 block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) landed.
+Completed work is recorded in immutable version change blocks. The v0.3 structure-standardization item (NS-001) was claimed during the migration and removed when [v0.3 block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) landed. The legacy npm README asset-path correction is recorded in [v0.3 block 0002](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md) and is not an active pending item.
 
 ## External dependencies and blockers
 

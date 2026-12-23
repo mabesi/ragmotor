@@ -4,10 +4,18 @@ ragmotor uses a violet-led brand identity with a centered logo, a tagline, and a
 
 ## Assets
 
-- Logo: `docs/design/assets/logo.webp`
-- Banner: `docs/design/assets/banner.webp`
+- Canonical logo: `docs/design/assets/logo.webp`
+- Canonical banner: `docs/design/assets/banner.webp`
 
-These two files are included in the npm tarball as brand assets; other design/documentation files are excluded.
+These two canonical files are included in the npm tarball as brand assets; other design/documentation files are excluded.
+
+## Legacy npm README compatibility paths
+
+- `docs/assets/logo.webp` and `docs/assets/banner.webp` are a documented public-compatibility exception for already-published npm READMEs (notably `ragmotor@0.2.0`).
+- The legacy copies must remain byte-for-byte identical to the canonical files under `docs/design/assets/` while any published npm README references them.
+- Do not delete, rename, or let the legacy copies drift during documentation cleanup. Removing them requires a separate owner decision after verifying that no published README still depends on them.
+- The automated `npm run check:docs` guard fails if either legacy file is missing or differs from its canonical counterpart.
+- Relative image paths in a published npm README resolve as public URLs against the repository default branch, not against private repository layout; future README image paths must be checked against npm rendering behavior.
 
 ## Logo usage
 

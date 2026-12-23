@@ -23,6 +23,15 @@ ragmotor is distributed as the npm package `ragmotor` and as source in the GitHu
 
 Excluded: docs, examples, tests, fixtures, scripts, proposals, versions, plans, requests, archive, agent files, and workflows.
 
+## npm README relative images and legacy asset paths
+
+Relative image paths in a README published on npm are rendered as public URLs resolved against the GitHub repository's default branch, not against private repository layout. The published `ragmotor@0.2.0` README references `docs/assets/logo.webp` and `docs/assets/banner.webp`.
+
+- Canonical design assets live under `docs/design/assets/`.
+- `docs/assets/logo.webp` and `docs/assets/banner.webp` are preserved as byte-for-byte identical legacy compatibility copies while any published npm README depends on them.
+- Removing the legacy copies requires a separate owner decision after verifying no published README still references them.
+- Future README image paths must be checked against npm rendering behavior and the repository default branch before release; `npm run check:docs` enforces that both legacy copies exist and match the canonical files.
+
 ## Trusted Publisher / OIDC
 
 Publication uses `.github/workflows/publish.yml`:

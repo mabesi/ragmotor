@@ -8,10 +8,12 @@
 ## Features
 
 - [0001 — Project structure standardization](new-features/0001-project-structure-standardization.md) — status `implemented`; migrated from proposal 0001
+- [0002 — Preserve legacy npm README asset paths](new-features/0002-legacy-npm-readme-assets.md) — status `implemented`; migrated from proposal 0002
 
 ## Change blocks
 
 - [0001 — Project structure standardization](changes/0001-project-structure-standardization.md)
+- [0002 — Preserve legacy npm README asset paths](changes/0002-legacy-npm-readme-assets.md)
 
 ## Notes
 

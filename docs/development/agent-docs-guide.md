@@ -70,6 +70,7 @@ Do not create parallel trees (`docs/guide/`, top-level `docs/changes/`, `docs/de
 ## 8. Link checking and package boundary
 
 - Every relative Markdown link/image must resolve; run `npm run check:docs` and keep it green in CI.
+- Before moving or renaming assets, survey published README/package references: relative paths in a published npm README are public URLs tied to the repository default branch. Keep documented compatibility copies (for example `docs/assets/` for published READMEs while canonical assets live under `docs/design/assets/`) byte-for-byte identical and guarded by `npm run check:docs` until an owner decision removes them.
 - CI runs tests, evaluation, and doc-link check on Node.js 18, 20, and 22 with no secrets and no publication.
 - The npm tarball is consumer-only: `src/` including `src/index.d.ts`, both READMEs, `LICENSE`, `docs/design/assets/logo.webp`, `docs/design/assets/banner.webp`, and `package.json`. Everything else (docs, examples, tests, fixtures, scripts, proposals, versions, plans, requests, archive, agent files, workflows) stays out.
 

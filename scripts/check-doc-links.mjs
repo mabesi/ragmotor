@@ -60,7 +60,36 @@ if (broken.length > 0) {
   for (const item of broken) {
     console.error(`- ${item.source} -> ${item.target}`);
   }
+}
+
+const assetPairs = [
+  ['docs/assets/logo.webp', 'docs/design/assets/logo.webp'],
+  ['docs/assets/banner.webp', 'docs/design/assets/banner.webp']
+];
+const assetErrors = [];
+for (const [legacy, canonical] of assetPairs) {
+  const legacyPath = path.join(root, legacy);
+  const canonicalPath = path.join(root, canonical);
+  if (!fs.existsSync(legacyPath)) {
+    assetErrors.push(`missing legacy asset: ${legacy}`);
+    continue;
+  }
+  if (!fs.existsSync(canonicalPath)) {
+    assetErrors.push(`missing canonical asset: ${canonical}`);
+    continue;
+  }
+  if (!fs.readFileSync(legacyPath).equals(fs.readFileSync(canonicalPath))) {
+    assetErrors.push(`legacy asset differs from canonical: ${legacy} != ${canonical}`);
+  }
+}
+if (assetErrors.length > 0) {
+  console.error(`Legacy README asset check failed: ${assetErrors.length}`);
+  for (const message of assetErrors) console.error(`- ${message}`);
+}
+
+if (broken.length > 0 || assetErrors.length > 0) {
   process.exit(1);
 }
 
 console.log(`Documentation links OK (${files.length} Markdown files checked).`);
+console.log(`Legacy README asset copies OK (${assetPairs.length} pairs byte-identical).`);

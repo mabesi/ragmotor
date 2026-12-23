@@ -11,7 +11,8 @@ This is a derived snapshot only. Canonical sources:
 - [Proposals](../proposals/README.md) — proposal lifecycle.
 - [Documentation index](../README.md) — detailed documentation map.
 - [Guide](../user-guide/README.md) — user-facing guide.
-- [v0.3 change block](../versions/v0.3/changes/0001-project-structure-standardization.md) — latest structure migration evidence.
+- [v0.3 change block 0002](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md) — latest legacy README asset-path compatibility evidence.
+- [v0.3 change block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) — structure standardization evidence.
 
 ## Counts
 
@@ -19,8 +20,8 @@ This is a derived snapshot only. Canonical sources:
 | --- | ---: | --- |
 | Versions | 3 | v0.1, v0.2, v0.3 |
 | Active proposals in `docs/proposals/` | 0 | Proposal 0001 moved to v0.3 feature 0001 and implemented |
-| Approved features in `new-features/` | 4 | v0.1: 2, v0.2: 1, v0.3: 1 |
-| Immutable change blocks | 6 | v0.1: 3, v0.2: 2, v0.3: 1 |
+| Approved features in `new-features/` | 5 | v0.1: 2, v0.2: 1, v0.3: 2 |
+| Immutable change blocks | 7 | v0.1: 3, v0.2: 2, v0.3: 2 |
 | Active next steps | 3 | NS-002, NS-003, NS-004 |
 | Open owner decisions | 2 | NS-002, NS-003 |
 | Pending validations | 1 | NS-004 |
