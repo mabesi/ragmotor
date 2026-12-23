@@ -1,0 +1,55 @@
+# Host Base Contract
+
+The host supplies the base in memory to `createRagMotor` or `updateBase`. ragmotor prepares and indexes it; the host remains the source of truth for content.
+
+## QA item
+
+```js
+{
+  id: 'connect-account',
+  question: 'How do I connect my account?',
+  aliases: ['How do I link my account?'],
+  keywords: ['connection', 'key'],
+  answer: 'Open Settings and click Connect account.',
+  topic: 'connection',
+  links: [{ name: 'Settings', address: '/settings' }]
+}
+```
+
+- `id`: stable unique id recommended for diagnostics/evaluation.
+- `question`: required; highest-weight field.
+- `answer`: required; returned by direct QA.
+- `aliases`: optional string array, alternative questions; cap 20 per item.
+- `keywords`: optional string array, discriminative terms; cap 30 per item; not answer text.
+- `topic`: optional; used for topic/context boosts, combined labels, no-answer topics.
+- `links`: optional `{ name, address }[]`; returned separately from `text`.
+
+Compatibility names accepted: `pergunta`, `q`, `title`; `resposta`, `a`, `text`, `content`; `alternativeQuestions`, `perguntasAlternativas`; `palavrasChave`; `tema`, `subject`; `vinculos`.
+
+## Documents and chunks
+
+- Loose document: `{ id?, title?, aliases?, keywords?, text }`; sliced into topical chunks with title/theme. Document aliases/keywords are inherited by generated chunks.
+- Pre-sliced chunk: `{ id?, title?, theme?, aliases?, keywords?, text }` under `base.chunks`, `base.trechos`, or a document's `chunks` array. Chunk-level aliases/keywords win over document-level values.
+- Generated loose-document chunks without explicit ids receive deterministic `chunk-N` ids; with document `id`, generated ids are prefixed from it.
+
+## Normalization and caps
+
+- Non-array aliases/keywords ignored; non-string/empty entries dropped; trimmed; de-duplicated after normalization.
+- Caps: 20 aliases, 30 keywords per item.
+- Stable unique ids are the host's responsibility.
+
+## Update semantics
+
+- `updateBase(base)` prepares and indexes the new base completely before swapping atomically.
+- If preparation throws, the previous snapshot remains active.
+- Terms, synonyms, writing rules, contact, model, and retrieval configuration are preserved.
+- `getStats()` reports index facts without base text or key.
+
+## Host responsibilities
+
+The host owns content quality, public/internal content separation, privacy, unanswered-question storage, rate limiting, rendering, and model key management.
+
+## Related
+
+- [User guide — knowledge base](../user-guide/02-knowledge-base.md)
+- [API reference](../api/reference.md)

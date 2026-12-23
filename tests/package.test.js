@@ -24,8 +24,8 @@ test('package exports, types, metadata, and version match the standardized layou
   assert.ok(fs.existsSync(path.join(root, 'src/index.d.ts')));
   assert.ok(pkg.files.includes('./src'));
   assert.ok(pkg.files.includes('./README.pt-BR.md'));
-  assert.ok(pkg.files.includes('./docs/assets/logo.webp'));
-  assert.ok(pkg.files.includes('./docs/assets/banner.webp'));
+  assert.ok(pkg.files.includes('./docs/design/assets/logo.webp'));
+  assert.ok(pkg.files.includes('./docs/design/assets/banner.webp'));
 
   const module = await import('../src/index.js');
   for (const exportName of [

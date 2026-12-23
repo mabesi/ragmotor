@@ -1,0 +1,42 @@
+# Project Status
+
+- **Last reviewed:** 2026-12-23
+- **Version / scope:** current released `0.2.0`; v0.3 in development (documentation/structure standardization only; no npm release in this step)
+- **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
+
+This is a derived snapshot only. Canonical sources:
+
+- [Next steps](next-steps.md) — single canonical backlog.
+- [Versions](../versions/README.md) — version specifications and immutable blocks.
+- [Proposals](../proposals/README.md) — proposal lifecycle.
+- [Documentation index](../README.md) — detailed documentation map.
+- [Guide](../user-guide/README.md) — user-facing guide.
+- [v0.3 change block](../versions/v0.3/changes/0001-project-structure-standardization.md) — latest structure migration evidence.
+
+## Counts
+
+| Item | Count | Notes |
+| --- | ---: | --- |
+| Versions | 3 | v0.1, v0.2, v0.3 |
+| Active proposals in `docs/proposals/` | 0 | Proposal 0001 moved to v0.3 feature 0001 and implemented |
+| Approved features in `new-features/` | 4 | v0.1: 2, v0.2: 1, v0.3: 1 |
+| Immutable change blocks | 6 | v0.1: 3, v0.2: 2, v0.3: 1 |
+| Active next steps | 3 | NS-002, NS-003, NS-004 |
+| Open owner decisions | 2 | NS-002, NS-003 |
+| Pending validations | 1 | NS-004 |
+| Blockers / risks | 1 | NS-004 needs a host-owned non-private evaluation set |
+
+## Blockers and risks
+
+- **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
+- **v0.3 scope risk:** v0.3 currently has no approved runtime/API change; do not invent product scope or a release date without an owner decision.
+
+## Open decisions
+
+- **NS-002:** scope of the next product version after v0.3 documentation work.
+- **NS-003:** whether to revoke the unused npm granular token created during initial setup (no secret value recorded).
+
+## Release status
+
+- Published npm version: `0.2.0` (tag `v0.2.0`, commit `e771419`, published through Trusted Publisher/OIDC with provenance).
+- No npm publication occurred for v0.3; package version remains `0.2.0`.

@@ -1,0 +1,45 @@
+# Model Provider Contract
+
+The model is the last fallback layer, after local retrieval and direct/combined decision rules fail.
+
+## Provider configuration
+
+`config.model` accepts:
+
+- `provider`: `openai`, `opencode-go`, `anthropic`, `google`/`gemini`, `openrouter`, `groq`, `mistral`, or a custom adapter;
+- `model`: provider model identifier;
+- `apiKey`: kept in memory only;
+- optional `baseUrl`, `timeoutMs`, `maxTokens`, `temperature`, `headers`, `fetch`, `adapter`.
+
+## Evidence sent to the model
+
+- Only candidates above `evidenceMinCoverage`, de-duplicated by item id and normalized answer/body.
+- Capped by `maxCandidates` and `maxEvidenceChars`.
+- Ordered by final rank with source id, type, title/topic, and text.
+- If no candidate passes the floor, a bounded fallback of up to four records is sent; the whole base is never sent.
+- No intermediate LLM call is made for query expansion, intent classification, or relevance judging.
+
+## Writing-rule boundary
+
+The model request carries owner rules: answer only from the base; no absolutes/guarantees; cite screens/buttons/steps only if literally in base; explain technical terms; links by page name, never raw routes; clean output; level follows the question; no-answer marker when unsupported. The motor cleans output and separates links; the host renders safely.
+
+## Typed errors
+
+Provider failures resolve with `ok: false` and `error`:
+
+- `quota`: rate limit/quota reached; `retryAfterSeconds` when reported; retry after wait.
+- `temporary`: network/5xx/overload; retryable.
+- `configuration`: missing/invalid key, unknown provider/model, bad request; owner problem.
+
+Error results have no `text`; the host renders visitor-safe messages.
+
+## Key handling
+
+- Key stays in memory only; never persisted, logged, returned, or included in diagnostics.
+- Error messages redact the key if echoed by a provider.
+- No npm token or secret is used for publication; releases use Trusted Publisher/OIDC.
+
+## Related
+
+- [User guide — model providers](../user-guide/04-model-providers.md)
+- [API reference](../api/reference.md)

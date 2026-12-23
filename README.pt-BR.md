@@ -1,35 +1,41 @@
 <p align="center">
-  <img src="docs/assets/logo.webp" alt="ragmotor" width="520">
+  <img src="docs/design/assets/logo.webp" alt="ragmotor" width="520">
 </p>
 
 <p align="center"><strong>Resposta da base primeiro. Modelo só quando precisa.</strong></p>
 
-<p align="center"><a href="README.md">Read in English</a></p>
+<p align="center">
+  <a href="docs/index.md">Documentação</a> ·
+  <a href="docs/user-guide/README.md">Guia do usuário</a> ·
+  <a href="docs/api/README.md">API</a>
+</p>
+<p align="center">
+  <a href="docs/development/README.md">Desenvolvimento</a> ·
+  <a href="docs/versions/v0.2/specification.md">Especificação</a> ·
+  <a href="docs/product/next-steps.md">Próximos passos</a>
+</p>
 
-Motor de RAG leve que responde perguntas a partir de uma base de conhecimento fornecida pelo sistema dono: busca por sentido, tolerância a pergunta mal escrita e resposta direta da base antes de chamar o modelo.
+<p align="center">
+  <a href="README.md">Read the English version</a>
+</p>
 
-![Banner do ragmotor](docs/assets/banner.webp)
+![Banner do ragmotor](docs/design/assets/banner.webp)
 
-## Por que ragmotor
+## Visão geral
 
-A maioria das perguntas de FAQ não precisa de modelo de IA. Precisa da resposta certa da base, rápido e sem custo. O ragmotor é um motor puro: não entrega base de conhecimento, não entrega painel e não guarda conversa. O seu sistema fornece a base, os termos do produto e a chave do modelo. O motor busca, decide, chama o modelo só quando precisa, limpa a saída e devolve a resposta pronta.
+<div align="justify">
 
-- **Resposta direta primeiro.** Pergunta suficientemente parecida com a base é respondida localmente, sem chamada ao modelo, sem custo e sem gastar cota.
-- **Ranking BM25F.** Busca determinística ponderada por campo, com stemming leve de português, sinônimos do dono e aliases/palavras-chave por item. Sem banco de vetores, sem embeddings, sem dependências de execução.
-- **Decisão por margem.** Rank alto sozinho não basta: resposta direta exige força de evidência e margem clara sobre itens concorrentes, para manter rara a resposta direta errada.
-- **Documentos também.** Documento solto é fatiado em trechos por assunto pelo motor. Trecho completo responde sozinho; trecho parcial ou pergunta de dois temas é juntado localmente ou vai ao modelo.
-- **Pergunta mal escrita funciona.** Sinônimo do dono, semelhança de som e de letras e, por fim, o modelo entendendo a pergunta. Termo do produto escrito errado é reconhecido sem corrigir a escrita da pessoa.
-- **Saída limpa.** Texto pronto e links separados. Nada de marcação crua, rota solta ou frase cortada chegando ao visitante.
-- **Erro padronizado.** Cota, falha temporária e problema de configuração voltam tipados, para o visitante nunca ver erro genérico nem detalhe interno.
-- **Modelo só quando a evidência local não basta.** O modelo recebe evidência limitada, sem duplicatas e ordenada por rank, nunca a base inteira.
+O ragmotor é um motor de RAG leve e sem dependências para Node.js que responde perguntas a partir de uma base de conhecimento fornecida pelo sistema dono. Ele busca localmente com recuperação lexical BM25F, tolera perguntas mal escritas e responde direto da base antes de chamar um modelo.
 
-## Instalação
+O motor é puro: não entrega base de conhecimento, painel, armazenamento de conversas ou de perguntas sem resposta. O sistema dono fornece a base, os termos do produto, sinônimos, regras de redação e a chave do modelo. O motor devolve texto pronto e limpo, links separados, erros tipados e diagnósticos opcionais.
+
+</div>
+
+## Início rápido
 
 ```bash
 npm install ragmotor
 ```
-
-## Uso
 
 ```js
 import { createRagMotor } from 'ragmotor';
@@ -40,92 +46,65 @@ const motor = createRagMotor({
       {
         id: 'conectar-conta',
         question: 'Como conectar a conta?',
-        aliases: ['Como vincular a conta?', 'Onde coloco a chave?'],
-        keywords: ['conexão', 'chave', 'vincular'],
+        aliases: ['Como vincular a conta?'],
+        keywords: ['conexão', 'chave'],
         answer: 'Acesse Configurações e clique em Conectar conta.',
         topic: 'conexão'
       }
-    ],
-    documents: [
-      { title: 'Boleto', text: '# Segunda via\nPara emitir a segunda via do boleto, acesse Meus Pagamentos e clique em Segunda Via.' }
     ]
-  },
-  terms: {
-    product: ['Acme'],
-    synonyms: { Acme: ['ajuda'] }
-  },
-  termContext: 'Acme é a ferramenta de ajuda.',
-  writingRules: ['Use frases curtas.'],
-  model: {
-    provider: 'opencode-go', // openai, anthropic, google/gemini, openrouter, groq, mistral
-    model: 'glm-5',
-    apiKey: process.env.MODEL_API_KEY
-  },
-  retrieval: {
-    debug: false
   }
 });
 
-const result = await motor.ask('como conetar a conta?', {
-  context: {
-    interactions: [{ question: 'Pergunta anterior', answer: 'Resposta anterior' }],
-    summary: { level: 'simples', topic: 'conta' }
-  }
-});
-
-// { ok: true, semResposta: false, text, links: [{ name, address }], source: 'direct' | 'model' | 'none', ... }
-
-// Troca a base de forma atômica quando o novo conteúdo estiver pronto:
-motor.updateBase({ qa: [], documents: [] });
+const result = await motor.ask('como vincular a conta?');
+// { ok: true, semResposta: false, source: 'direct', match: 'qa', text: 'Acesse Configurações e clique em Conectar conta.', ... }
 ```
 
-A chave do modelo fica só em memória. Nunca é guardada, registrada ou incluída em resultado algum.
+## Stack e runtime
 
-## Saída
+- Node.js `>=18`, pacote ESM (`"type": "module"`).
+- Sem dependências de execução (`dependencies: {}`).
+- Sem banco de vetores, sem embeddings, sem serviço de embedding, sem busca de terceiros em runtime.
+- Modelo só quando a evidência local não basta; sem chamada intermediária de modelo para expansão de consulta ou julgamento de relevância.
+- Declarações TypeScript em `src/index.d.ts`.
 
-- `text`: resposta pronta e limpa, sem marcação crua, rota solta ou código.
-- `links`: lista separada de `{ name, address }`, para a sua interface montar os links do seu jeito.
-- `semResposta`: `true` quando o motor não encontrou resposta. Inclui `options` (palavras mais próximas, para o "por acaso você não estava se referindo a...?"), `topics` que o motor sabe responder, `nearbyQuestions` e `contact` como último recurso. Guardar a pergunta sem resposta para revisão é trabalho do sistema dono.
-- `warnings`: avisos ao sistema, como termo do produto inconsistente entre contexto e base. O motor avisa; nunca reescreve o termo do dono.
-- `error`: em falha do modelo, objeto padronizado `{ type: 'quota' | 'temporary' | 'configuration', retryable, ownerProblem, retryAfterSeconds? }`.
-- `diagnostics`: presente só com `retrieval.debug: true`; mostra rota, ids/scores dos principais candidatos, cobertura ponderada, margem e tipos de termo casado, sem texto da base nem chave do modelo.
+## Estado atual
 
-## Como ele decide
+<div align="justify">
 
-1. Pergunta guardada exata ou alias exato.
-2. Resposta direta da base com força de evidência e margem sobre itens concorrentes.
-3. Trecho completo de documento respondendo sozinho.
-4. Dois ou três itens que contribuem e juntos respondem, entregues organizados, ainda sem modelo.
-5. Modelo apenas quando a evidência local não basta, com evidência limitada, sem duplicatas e ordenada por rank.
-6. Resultado sem resposta com `semResposta: true`.
+A versão publicada atual é `ragmotor@0.2.0` no npm, com recuperação local BM25F, stemming de português, aliases/palavras-chave, respostas diretas por margem, `updateBase`, configuração de recuperação, diagnósticos e declarações TypeScript. A padronização de documentação e estrutura do repositório da v0.3 está concluída no repositório, sem nova publicação no npm. O trabalho ativo e as decisões abertas do dono ficam somente em [Próximos passos](docs/product/next-steps.md); o retrato derivado está em [Status do projeto](docs/product/project-status.md).
 
-O modelo interpreta a pergunta e o contexto fornecido e devolve a resposta. O motor junta as informações, faz a pergunta do modo correto, define quando o contexto anterior vai junto, recebe a resposta, limpa e entrega. Absoluto não se corrige na saída; previne-se na pergunta montada: responder só com o que está na base, nunca prometer além dela, nunca inventar limite, tela ou botão que não esteja literalmente na base.
+</div>
 
 ## Documentação
 
-Comece pelo **[guia completo](docs/guide/README.md)** (em inglês) para integração, busca, decisões, provedores, padrões de hospedagem, avaliação, referência da API, solução de problemas, segurança, migração e FAQ.
+| Área | Comece por aqui |
+| --- | --- |
+| Portal e índice detalhado | [docs/index.md](docs/index.md) · [docs/README.md](docs/README.md) |
+| Guia do usuário | [Guia do usuário](docs/user-guide/README.md) · [Primeiros passos](docs/user-guide/01-getting-started.md) |
+| API | [Visão da API](docs/api/README.md) · [Referência da API](docs/api/reference.md) |
+| Desenvolvimento | [Desenvolvimento](docs/development/README.md) · [Ambiente local](docs/development/local-environment.md) · [Avaliação e ajuste](docs/development/evaluation-and-tuning.md) |
+| Especificação e versões | [Especificação v0.2](docs/versions/v0.2/specification.md) · [Versões](docs/versions/README.md) |
+| Mudanças e features (dois cliques) | [Página da v0.2](docs/versions/v0.2/README.md) · [Migração estrutural v0.3](docs/versions/v0.3/README.md) |
+| Produto e próximos passos | [Visão do produto](docs/product/overview.md) · [Marcos](docs/product/milestones-and-deliveries.md) · [Próximos passos](docs/product/next-steps.md) · [Status do projeto](docs/product/project-status.md) |
+| Arquitetura e contratos | [Arquitetura](docs/architecture/README.md) · [Contratos](docs/contracts/README.md) |
+| Design e arquivo | [Design](docs/design/README.md) · [Arquivo](docs/archive/README.md) |
 
-- [Índice do guia](docs/guide/README.md)
-- [01 — Primeiros passos](docs/guide/01-getting-started.md)
-- [02 — Base de conhecimento](docs/guide/02-knowledge-base.md)
-- [03 — Reconhecimento e busca](docs/guide/03-recognition-and-retrieval.md)
-- [04 — Respostas diretas e decisões](docs/guide/04-direct-answers-and-decisions.md)
-- [05 — Provedores de modelo](docs/guide/05-model-providers.md)
-- [06 — Integração no sistema dono](docs/guide/06-host-integration.md)
-- [07 — Avaliação e ajuste](docs/guide/07-evaluation-and-tuning.md)
-- [08 — Referência da API](docs/guide/08-api-reference.md)
-- [09 — Erros e solução de problemas](docs/guide/09-errors-and-troubleshooting.md)
-- [10 — Segurança e privacidade](docs/guide/10-security-and-privacy.md)
-- [11 — Migração e versionamento](docs/guide/11-migration-and-versioning.md)
-- [12 — FAQ](docs/guide/12-faq.md)
-- [Controle do projeto](docs/README.md) (em inglês)
-
-## Testes e avaliação
+## Comandos principais
 
 ```bash
 npm test
 npm run evaluate
+npm run check:docs
+node examples/basic-direct-answer.mjs
+npm pack --dry-run
 ```
+
+## Testes e exemplos
+
+- `npm test` — portão de correção.
+- `npm run evaluate` — avaliação de recuperação com fixture sintética e modelo simulado, zero chamadas reais a provedor.
+- `npm run check:docs` — verificador de links internos Markdown.
+- `node examples/basic-direct-answer.mjs` — exemplo executável com dados fictícios e sem chave de modelo.
 
 ## Licença
 

@@ -1,32 +1,88 @@
-# Project Control
+# Documentation Index
 
-This repository uses a small, explicit project-control layout:
+This is the detailed index for ragmotor documentation. The short gateway is [docs/index.md](index.md).
 
-- `docs/guide/` — complete English guide for integrating, operating, and tuning ragmotor. Start at `docs/guide/README.md`.
-- `docs/requests/` — requests written before work starts. Naming: `RM-NNN-short-english-slug.md` (for example `RM-004-local-first-retrieval.md`). Each request states its objective, specification, acceptance criteria, and out-of-scope items.
-- `docs/changes/` — records written after work completes. Naming: `RM-NNN.md`, matching the request. A change record lists what landed, files changed, tests and evaluation actually run, results, and known limits.
-- `docs/decisions/` — durable decisions with context, alternatives considered, and consequences. Naming: `YYYY-MM-DD-short-english-slug.md`.
+## Recommended reading order
 
-## Request status values
+1. [Root README](../README.md)
+2. [Product overview](product/overview.md) and [Product definition](product/product.md)
+3. [Canonical next steps](product/next-steps.md) and derived [project status](product/project-status.md)
+4. [Versions](versions/README.md) — current released specification and immutable change blocks
+5. [User guide](user-guide/README.md)
+6. [API](api/README.md) and [API reference](api/reference.md)
+7. [Development guide](development/README.md) and [agent docs guide](development/agent-docs-guide.md)
+8. [Architecture](architecture/README.md) and [Contracts](contracts/README.md)
+9. [Design](design/README.md), [Proposals](proposals/README.md), [Requests](requests/README.md), [Plans](plans/README.md)
+10. [Archive](archive/README.md) only for historical context
 
-Requests use an explicit `Status:` line with one of these values:
+## Folder tree
 
-- `proposed` — written for review, not approved yet.
-- `approved` — owner approved; implementation may start.
-- `in-progress` — implementation started.
-- `blocked` — waiting on an external decision, credential, or dependency.
-- `done` — implementation, tests, evaluation, documentation, and change record are complete.
-- `superseded` — replaced by a newer request or decision.
+```text
+docs/
+├── index.md
+├── README.md
+├── product/
+├── proposals/
+├── versions/
+│   ├── v0.1/
+│   ├── v0.2/
+│   └── v0.3/
+├── user-guide/
+├── api/
+├── development/
+├── architecture/
+├── contracts/
+├── design/
+├── plans/
+├── requests/
+└── archive/
+```
 
-## Documentation language
+## Where each subject is located
 
-Documentation, requests, decisions, change records, agent instructions, code comments, and test descriptions are written in English. `README.pt-BR.md` is the only translated documentation file.
+| Subject | Canonical location |
+| --- | --- |
+| What ragmotor is and who it serves | [product/overview.md](product/overview.md) |
+| Product principles, non-goals, responsibilities | [product/product.md](product/product.md) |
+| Delivered milestones | [product/milestones-and-deliveries.md](product/milestones-and-deliveries.md) |
+| Active backlog and owner decisions | [product/next-steps.md](product/next-steps.md) |
+| Derived status snapshot | [product/project-status.md](product/project-status.md) |
+| Unapproved proposals | [proposals/README.md](proposals/README.md) |
+| Version specifications and immutable blocks | [versions/README.md](versions/README.md) |
+| User-facing guide | [user-guide/README.md](user-guide/README.md) |
+| Public API surface and reference | [api/README.md](api/README.md), [api/reference.md](api/reference.md) |
+| Local environment and maintenance process | [development/README.md](development/README.md) |
+| Evaluation fixture, metrics, gates, tuning | [development/evaluation-and-tuning.md](development/evaluation-and-tuning.md) |
+| Retrieval architecture | [architecture/retrieval-engine.md](architecture/retrieval-engine.md) |
+| Security and privacy | [architecture/security-and-privacy.md](architecture/security-and-privacy.md) |
+| Release and distribution | [architecture/release-and-distribution.md](architecture/release-and-distribution.md) |
+| Host base contract | [contracts/host-base-contract.md](contracts/host-base-contract.md) |
+| Model provider contract | [contracts/model-provider-contract.md](contracts/model-provider-contract.md) |
+| Visual identity and assets | [design/visual-identity.md](design/visual-identity.md) |
+| Temporal plans | [plans/README.md](plans/README.md) |
+| Dated handoffs and external operations | [requests/README.md](requests/README.md) |
+| Historical ideas, proposals, requests, decisions | [archive/README.md](archive/README.md) |
 
-Portuguese language data remains Portuguese where it is product data: stopwords, abbreviations, general Portuguese vocabulary, stemming rules, Portuguese examples, and host-facing Portuguese answer text. That data is not documentation prose and is not translated merely to standardize the repository.
+## Authoritative-source rule
 
-## Roles and evidence
+- Version `specification.md` files and completed change blocks under `docs/versions/` are authoritative for approved behavior and release history.
+- Approved features live under `docs/versions/<version>/new-features/`.
+- `docs/product/next-steps.md` is the single canonical pending list; `project-status.md` is derived only.
+- Guide, API, architecture, and contract documents explain the implementation but do not override a version specification.
+- If a document conflicts with a frozen specification or approved decision, the specification prevails; raise the conflict for owner decision rather than silently changing behavior.
 
-- Product/coordination writes requests and approves scope and releases.
-- Implementation executes the approved request and records evidence after tests and evaluation actually run.
-- Do not publish a new npm version or create a production release without recorded owner approval.
-- Never put secrets, tokens, private base content, or personal data in the repository.
+## Canonical status links
+
+- Canonical next steps: [product/next-steps.md](product/next-steps.md)
+- Derived project status: [product/project-status.md](product/project-status.md)
+- Versions: [versions/README.md](versions/README.md)
+
+## Archive warning
+
+`docs/archive/` is historical only and is never the current source of truth. Current specifications, features, blocks, and active backlog are in `docs/versions/` and `docs/product/next-steps.md`.
+
+## Next steps
+
+- New to the library: start with the [User guide](user-guide/README.md).
+- Maintaining the repository: read the [Agent docs guide](development/agent-docs-guide.md).
+- Checking pending work: read [next-steps.md](product/next-steps.md).

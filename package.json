@@ -17,13 +17,14 @@
     "./README.md",
     "./README.pt-BR.md",
     "./LICENSE",
-    "./docs/assets/logo.webp",
-    "./docs/assets/banner.webp"
+    "./docs/design/assets/logo.webp",
+    "./docs/design/assets/banner.webp"
   ],
   "scripts": {
     "test": "node --test",
     "test:watch": "node --test --watch",
-    "evaluate": "node scripts/evaluate-retrieval.mjs"
+    "evaluate": "node scripts/evaluate-retrieval.mjs",
+    "check:docs": "node scripts/check-doc-links.mjs"
   },
   "keywords": [
     "rag",

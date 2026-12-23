@@ -1,0 +1,127 @@
+# 04 — Model Providers
+
+**What you will accomplish:** configure supported providers or a custom adapter, keep the key safe, understand the model fallback boundary, cap evidence, supply writing rules/term context/conversation context, adapt level, and handle standardized provider errors.
+
+## Supported providers
+
+Built-in adapters with one interface:
+
+- `openai`
+- `opencode-go` (OpenAI-compatible endpoint `https://opencode.ai/zen/go/v1` by default)
+- `anthropic`
+- `google` / `gemini`
+- `openrouter`
+- `groq`
+- `mistral`
+
+Plus an injectable custom adapter.
+
+## Configuration
+
+```js
+const motor = createRagMotor({
+  base: {
+    qa: [{ id: 'connect', question: 'How do I connect my account?', answer: 'Open Settings.' }]
+  },
+  terms: { product: ['Acme'], synonyms: { Acme: ['help'] } },
+  termContext: 'Acme is the help tool.',
+  writingRules: ['Use short sentences.', 'Never promise a guarantee.'],
+  model: {
+    provider: 'opencode-go',
+    model: 'glm-5',
+    apiKey: process.env.MODEL_API_KEY,
+    timeoutMs: 30000,
+    maxTokens: 1024,
+    temperature: 0.2
+  }
+});
+```
+
+Optional model fields: `baseUrl`, `timeoutMs`, `maxTokens`, `temperature`, `headers`, `fetch`, `adapter`.
+
+The key is kept in memory only. It is never persisted, logged, returned in results, written to diagnostics, or included in error messages (it is redacted if a provider echoes it).
+
+## Custom adapter
+
+```js
+const motor = createRagMotor({
+  base: { qa: [] },
+  model: {
+    provider: 'custom',
+    model: 'my-model',
+    apiKey: 'test-only-key',
+    adapter: {
+      async complete({ system, messages, model, apiKey }) {
+        return { text: `Answer from ${model}` };
+      }
+    }
+  }
+});
+```
+
+The adapter receives `{ model, apiKey, system, messages, baseUrl, fetchImpl, timeoutMs, maxTokens, temperature, headers }` and returns `{ text, usage?, raw? }`.
+
+## Model fallback boundary
+
+The model is called only after local direct/combined rules fail. It receives:
+
+- only candidates above `evidenceMinCoverage`;
+- evidence de-duplicated by item id and normalized answer/body;
+- at most `maxCandidates` entries and `maxEvidenceChars` total characters;
+- evidence ordered by final rank, including source id, type, title/topic, and text;
+- a bounded fallback of up to four records when no candidate passes the evidence floor, never the whole base.
+
+There is no separate model call for query expansion, intent classification, or relevance judging.
+
+## Writing rules, terms, context, and level
+
+The model request includes:
+
+- answer only from the base; no invented facts, absolutes, or guarantees;
+- screens, buttons, or steps cited only if literally in the base, otherwise describe the action without inventing names;
+- technical terms explained with simple analogies;
+- links by page name, never raw routes;
+- owner product terms, term context, and writing rules;
+- answer level derived from question vocabulary/topic; when in doubt, simple with an offer to go deeper;
+- recent conversation context only when needed, plus short level/topic summary; no server-side conversation storage.
+
+```js
+const result = await motor.ask('How do I configure it?', {
+  context: {
+    interactions: [{ question: 'I am setting up my account', answer: 'Great.' }],
+    summary: { level: 'simples', topic: 'account' }
+  }
+});
+```
+
+## Standardized provider errors
+
+On failure, `ask` resolves with:
+
+```js
+{
+  ok: false,
+  error: {
+    type: 'quota' | 'temporary' | 'configuration',
+    message: '...',
+    retryable: true,
+    ownerProblem: false,
+    retryAfterSeconds: 30 // when the provider reports it
+  }
+}
+```
+
+- `quota`: rate limit/quota reached; retry after `retryAfterSeconds` when present.
+- `temporary`: network/5xx/overload; safe to retry.
+- `configuration`: invalid/missing key, unknown provider/model, bad request; owner must fix.
+
+The error result has no `text`; the host renders visitor-safe messages.
+
+## Next steps
+
+- Wire the motor into your app in [05 — Host integration](./05-host-integration.md).
+- Troubleshoot provider failures in [06 — Errors and troubleshooting](./06-errors-and-troubleshooting.md).
+
+---
+
+[Previous: ← 03 — Direct answers and decisions](./03-direct-answers-and-decisions.md) | [Guide home](./README.md) | [Next: 05 — Host integration →](./05-host-integration.md)

@@ -1,0 +1,45 @@
+# Next Steps
+
+- **Last reviewed:** 2026-12-23
+- **Target version/scope:** v0.3 documentation and repository-structure standardization; no runtime/API scope approved for v0.3 beyond the completed structure migration.
+- **Canonical backlog:** this file is the single canonical pending list. No README, milestone page, plan, or guide may maintain a parallel pending list.
+
+## Status legend
+
+- `open` — not started; available for claiming.
+- `claimed` — someone is actively working; see `Claimed by`.
+- `pending validation` — waiting on evidence or an external check.
+- `blocked` — waiting on a dependency or decision.
+- `done` — completed; removed from the active table and recorded in a version change block.
+
+## Active items
+
+| ID | Status | Priority | Item | Source / acceptance criteria | Owner | Claimed by | Next action |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NS-002 | open | high | Decide scope of the next product version after the v0.3 documentation work | Owner decision; record the approved scope in a new proposal or version specification before implementation | Owner | — | Owner reviews open product options and records a decision |
+| NS-003 | open | medium | Decide whether to revoke the unused npm granular token created during initial setup | Owner account action; never name, expose, or commit any secret value; record the decision without secret material | Owner | — | Owner reviews the npm account token list and records the decision |
+| NS-004 | pending validation | medium | Evaluate retrieval with a host-owned real question set before tuning thresholds further | Pending validation; acceptance requires metrics/gates on a host-owned fixture without committing private data | Implementation | — | Host prepares an anonymized question set; run the evaluation and record results before any threshold change |
+
+## Completed items
+
+Completed work is recorded in immutable version change blocks. The v0.3 structure-standardization item (NS-001) was claimed during the migration and removed when [v0.3 block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) landed.
+
+## External dependencies and blockers
+
+- **NS-004:** blocked on a host-owned, non-private evaluation set; do not commit private questions or customer data to this repository.
+- No other external dependency or blocker is recorded.
+
+## Open owner decisions
+
+- **NS-002:** next product version scope after v0.3 documentation work.
+- **NS-003:** whether to revoke the unused npm granular token from initial setup (no secret value may be recorded).
+
+## Maintenance rules
+
+1. Keep this file as the only active pending list.
+2. Use stable `NS-XXX` IDs; never reuse a retired ID for a different item.
+3. Claim work by setting `Owner`/`Claimed by` and status `claimed` when parallel work is possible.
+4. Every item must state source/acceptance criteria, owner, and next action.
+5. When work completes, remove the item from the active table and record the result in the appropriate version change block.
+6. Update [project-status.md](project-status.md) counts and links in the same commit when status changes.
+7. Never put secrets, tokens, passwords, private bases, or personal data in this file.

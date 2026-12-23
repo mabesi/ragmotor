@@ -1,0 +1,40 @@
+# Milestones and Deliveries
+
+- **Status:** current
+- **Last reviewed:** 2026-12-23
+
+This page summarizes delivered milestones and links to the immutable version blocks. It is not a pending list; active work lives only in [next-steps.md](next-steps.md).
+
+## 0.1.1 — First published line
+
+- **Version:** v0.1
+- **Released:** `0.1.1` on npm
+- **Features:**
+  - [0001 — RAG engine](../versions/v0.1/new-features/0001-rag-engine.md)
+  - [0002 — Publish workflow](../versions/v0.1/new-features/0002-publish-workflow.md)
+- **Change blocks:**
+  - [0001 — RAG engine](../versions/v0.1/changes/0001-rag-engine.md)
+  - [0002 — Publish workflow](../versions/v0.1/changes/0002-publish-workflow.md)
+  - [0003 — Publish version 0.1.1](../versions/v0.1/changes/0003-publish-version-0-1-1.md)
+
+## 0.2.0 — Local-first retrieval and standardized structure
+
+- **Version:** v0.2
+- **Released:** `0.2.0` on npm (tag `v0.2.0`, commit `e771419`)
+- **Feature:**
+  - [0001 — Local-first retrieval and standardized structure](../versions/v0.2/new-features/0001-local-first-retrieval.md)
+- **Change blocks:**
+  - [0001 — Local-first retrieval](../versions/v0.2/changes/0001-local-first-retrieval.md)
+  - [0002 — Publish version 0.2.0](../versions/v0.2/changes/0002-publish-version-0-2-0.md)
+
+## v0.3 — Project structure standardization
+
+- **Version:** v0.3 (in development; documentation/structure only, no npm release in this step)
+- **Feature:**
+  - [0001 — Project structure standardization](../versions/v0.3/new-features/0001-project-structure-standardization.md)
+- **Change block:**
+  - [0001 — Project structure standardization](../versions/v0.3/changes/0001-project-structure-standardization.md)
+
+## Pending work
+
+See [next-steps.md](next-steps.md) for the single canonical backlog.
