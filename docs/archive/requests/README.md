@@ -13,3 +13,4 @@ Completed or historical handoff/external-operation requests live here.
 
 - [RM-003-publish-version-0-1-1.md](RM-003-publish-version-0-1-1.md) — historical publish request for version `0.1.1` (current canonical record: [v0.1 block 0003](../../versions/v0.1/changes/0003-publish-version-0-1-1.md)).
 - [RM-005-publish-version-0-2-0.md](RM-005-publish-version-0-2-0.md) — historical publish request for version `0.2.0` (current canonical record: [v0.2 block 0002](../../versions/v0.2/changes/0002-publish-version-0-2-0.md)).
+- [RM-007-release-0-3-0.md](RM-007-release-0-3-0.md) — historical release request for version `0.3.0` (current canonical record: [v0.3 block 0004](../../versions/v0.3/changes/0004-release-0-3-0.md)).

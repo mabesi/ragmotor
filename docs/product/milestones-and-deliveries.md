@@ -38,6 +38,7 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Project structure standardization](../versions/v0.3/changes/0001-project-structure-standardization.md)
   - [0002 — Preserve legacy npm README asset paths](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md)
   - [0003 — Official evidence signal, clean output and real-battery evaluation](../versions/v0.3/changes/0003-official-evidence-clean-output.md)
+  - [0004 — Release ragmotor 0.3.0](../versions/v0.3/changes/0004-release-0-3-0.md)
 
 ## Pending work
 

@@ -1,5 +1,9 @@
 # RM-007 — Release ragmotor 0.3.0
 
+- **Status:** done (historical release request)
+- **Legacy ID:** RM-007
+- **Historical note:** Completed release request for `ragmotor@0.3.0`; current canonical record: [v0.3 block 0004](../../versions/v0.3/changes/0004-release-0-3-0.md).
+
 ## Context
 
 RM-006 is implemented and verified: official `evidence`, clean visitor output, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements and real-battery evaluation. The owner approved publishing this as **0.3.0** before the AideBlog production release, so the blog can then consume the published package.

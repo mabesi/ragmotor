@@ -11,7 +11,8 @@ This is a derived snapshot only. Canonical sources:
 - [Proposals](../proposals/README.md) — proposal lifecycle.
 - [Documentation index](../README.md) — detailed documentation map.
 - [Guide](../user-guide/README.md) — user-facing guide.
-- [v0.3 change block 0003](../versions/v0.3/changes/0003-official-evidence-clean-output.md) — latest evidence/clean-output/real-battery evaluation evidence.
+- [v0.3 change block 0004](../versions/v0.3/changes/0004-release-0-3-0.md) — release `0.3.0`, workflow/npm/consumer verification evidence.
+- [v0.3 change block 0003](../versions/v0.3/changes/0003-official-evidence-clean-output.md) — evidence/clean-output/real-battery evaluation evidence.
 - [v0.3 change block 0002](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md) — legacy README asset-path compatibility evidence.
 - [v0.3 change block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) — structure standardization evidence.
 
@@ -22,7 +23,7 @@ This is a derived snapshot only. Canonical sources:
 | Versions | 3 | v0.1, v0.2, v0.3 |
 | Active proposals in `docs/proposals/` | 0 | Proposal 0001 moved to v0.3 feature 0001 and implemented |
 | Approved features in `new-features/` | 6 | v0.1: 2, v0.2: 1, v0.3: 3 |
-| Immutable change blocks | 8 | v0.1: 3, v0.2: 2, v0.3: 3 |
+| Immutable change blocks | 9 | v0.1: 3, v0.2: 2, v0.3: 4 |
 | Active next steps | 3 | NS-002, NS-003, NS-004 |
 | Open owner decisions | 2 | NS-002, NS-003 |
 | Pending validations | 1 | NS-004 |
