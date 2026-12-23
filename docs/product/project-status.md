@@ -1,7 +1,7 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-23
-- **Version / scope:** current released `0.3.0`; v0.4 in development with RM-008 clean output gate, coherent composition, weak-topic clarification, quota/provider separation, and level-aware answers; no npm release or version bump
+- **Version / scope:** current released `0.4.0`; v0.4 includes RM-008 clean output gate, coherent composition, weak-topic clarification, quota/provider separation, no absolute promises from composition, and level-aware answers
 - **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
 
 This is a derived snapshot only. Canonical sources:
@@ -21,7 +21,7 @@ This is a derived snapshot only. Canonical sources:
 
 | Item | Count | Notes |
 | --- | ---: | --- |
-| Versions | 3 | v0.1, v0.2, v0.3 |
+| Versions | 4 | v0.1, v0.2, v0.3, v0.4 |
 | Active proposals in `docs/proposals/` | 0 | Proposal 0001 moved to v0.3 feature 0001 and implemented |
 | Approved features in `new-features/` | 7 | v0.1: 2, v0.2: 1, v0.3: 3, v0.4: 1 |
 | Immutable change blocks | 10 | v0.1: 3, v0.2: 2, v0.3: 4, v0.4: 1 |
@@ -33,15 +33,15 @@ This is a derived snapshot only. Canonical sources:
 ## Blockers and risks
 
 - **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
-- **v0.4 development status:** RM-008 is implemented and validated in v0.4 in development; no version bump, npm publication, or release date is approved. Current published version remains `0.3.0`.
+- **v0.4 release status:** `ragmotor@0.4.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance); no future version scope or release date is approved without a separate owner release step.
 
 ## Open decisions
 
-- **NS-002:** scope of the next product version after v0.3 documentation work.
+- **NS-002:** scope of the next product version after the `0.4.0` release.
 - **NS-003:** whether to revoke the unused npm granular token created during initial setup (no secret value recorded).
 
 ## Release status
 
-- Published npm version: `0.3.0` (release tag `v0.3.0`; Trusted Publisher/OIDC with provenance).
-- Previous published versions: `0.2.0` (tag `v0.2.0`), `0.1.1`.
-- Release verification evidence is recorded in the v0.3 release change block.
+- Published npm version: `0.4.0` (release tag `v0.4.0`; Trusted Publisher/OIDC with provenance).
+- Previous published versions: `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
+- Release verification evidence is recorded in the v0.4 release change block.

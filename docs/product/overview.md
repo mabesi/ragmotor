@@ -2,7 +2,7 @@
 
 - **Status:** current
 - **Last reviewed:** 2026-12-23
-- **Current released version:** `0.3.0`
+- **Current released version:** `0.4.0`
 
 ragmotor is a lightweight, dependency-free RAG engine for Node.js that answers questions from a knowledge base supplied by the host system. It performs meaning-based local lexical retrieval first and calls a language model only when local evidence is not enough.
 
@@ -22,12 +22,12 @@ The motor stores no conversations, no unanswered questions, no base files, and n
 
 ## Current released version
 
-Version `0.3.0` is the current published release on npm. It includes the RM-004 local-first retrieval work (BM25F-style ranking, light Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, optional diagnostics, TypeScript declarations) plus the RM-006 additive behaviors: official `evidence` on every result, clean visitor output, truncation protection, level-aware no-answer suggestions, and model evidence/prompt refinements.
+Version `0.4.0` is the current published release on npm. It includes RM-004 local-first retrieval (BM25F-style ranking, light Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, optional diagnostics, TypeScript declarations), RM-006 additive behaviors (official `evidence` on every result, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements, 230-case real-battery evaluation), and RM-008 (final clean-output gate, coherent composition with contradiction/closing checks, weak-evidence clarification, quota/provider separation, no absolute promises from composition, and level-aware answer depth recorded as `result.level`).
 
 ## Where to go next
 
 - User guide: [docs/user-guide/README.md](../user-guide/README.md)
-- Frozen v0.3 specification: [docs/versions/v0.3/specification.md](../versions/v0.3/specification.md)
-- Released v0.3 version page: [docs/versions/v0.3/README.md](../versions/v0.3/README.md)
+- Frozen v0.4 specification: [docs/versions/v0.4/specification.md](../versions/v0.4/specification.md)
+- Released v0.4 version page: [docs/versions/v0.4/README.md](../versions/v0.4/README.md)
 - Canonical backlog: [docs/product/next-steps.md](next-steps.md)
 - Project status snapshot: [docs/product/project-status.md](project-status.md)

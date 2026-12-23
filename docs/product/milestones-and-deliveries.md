@@ -40,9 +40,9 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0003 — Official evidence signal, clean output and real-battery evaluation](../versions/v0.3/changes/0003-official-evidence-clean-output.md)
   - [0004 — Release ragmotor 0.3.0](../versions/v0.3/changes/0004-release-0-3-0.md)
 
-## v0.4 — Clean output, coherent composition, level-aware answers (in development)
+## v0.4 — ragmotor 0.4.0 (released, includes RM-008)
 
-- **Version:** v0.4 in development; no npm release or package version bump (current published remains `0.3.0`)
+- **Version:** v0.4 — released as `ragmotor@0.4.0` on npm through Trusted Publisher (OIDC + provenance); includes RM-008 clean output gate, coherent composition, weak-evidence clarification, quota/provider separation, no absolute promises from composition, and level-aware answers.
 - **Features:**
   - [0001 — Clean output, coherent composition, level-aware answers](../versions/v0.4/new-features/0001-clean-output-coherence.md)
 - **Change blocks:**

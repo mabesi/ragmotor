@@ -1,8 +1,8 @@
 # v0.4
 
-- **Status:** in development
-- **Release version:** none (no npm release or package version bump; current published version remains `0.3.0`)
-- **Release tag:** —
+- **Status:** frozen (released)
+- **Release version:** `0.4.0`
+- **Release tag:** `v0.4.0`
 - **Specification:** [specification.md](specification.md)
 
 ## Features
@@ -13,6 +13,15 @@
 
 - [0001 — Clean output, coherent composition, level-aware answers](changes/0001-clean-output-coherence.md)
 
+## Release notes — 0.4.0
+
+- Final output gate strips internal ids/slugs/title prefixes/base mentions/empty placeholders, softens absolute promises, and suppresses provider/quota wording (fallback welcoming no-answer).
+- Coherent combined answers require asked parts, never repeat a closing, reject contradictory facts, and fall back to the single best item.
+- Weak/off-topic evidence asks a short clarifying question or returns a welcoming no-answer.
+- Provider/quota errors are engine events only; quota is never visitor answer content.
+- Level-aware answers: question level drives depth/framing and is recorded as `result.level`.
+- 240-case evaluation fixture with RM-008 regressions and zero-leak/level gates.
+
 ## Notes
 
-v0.4 is in development with the RM-008 output/composition/level refinements on top of the released `0.3.0` line. No npm publication, version bump, or release date is approved; current published version remains `0.3.0`. Active work is tracked only in [next-steps.md](../../product/next-steps.md).
+v0.4 is released as `ragmotor@0.4.0` on npm through the Trusted Publisher workflow with provenance. Release verification is recorded in the v0.4 change block for the release. Active work is tracked only in [next-steps.md](../../product/next-steps.md).

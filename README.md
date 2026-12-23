@@ -11,7 +11,7 @@
 </p>
 <p align="center">
   <a href="docs/development/README.md">Development</a> ·
-  <a href="docs/versions/v0.2/specification.md">Specification</a> ·
+  <a href="docs/versions/v0.4/specification.md">Specification</a> ·
   <a href="docs/product/next-steps.md">Next Steps</a>
 </p>
 
@@ -71,7 +71,7 @@ const result = await motor.ask('how do i link my account?');
 
 <div align="justify">
 
-The current published release is `ragmotor@0.3.0` on npm, including local-first BM25F retrieval, Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, diagnostics, TypeScript declarations, official `evidence` signals, clean visitor output, truncation protection, level-aware no-answer suggestions, and real-battery evaluation. Active work and open owner decisions live only in [Next Steps](docs/product/next-steps.md); the derived snapshot is [Project Status](docs/product/project-status.md).
+The current published release is `ragmotor@0.4.0` on npm, including local-first BM25F retrieval, Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, diagnostics, TypeScript declarations, official `evidence` signals, final clean-output gate, coherent composition, weak-evidence clarification, truncation protection, level-aware answers and no-answer suggestions, and real-battery evaluation. Active work and open owner decisions live only in [Next Steps](docs/product/next-steps.md); the derived snapshot is [Project Status](docs/product/project-status.md).
 
 </div>
 
@@ -83,8 +83,8 @@ The current published release is `ragmotor@0.3.0` on npm, including local-first 
 | User guide | [User guide home](docs/user-guide/README.md) · [Getting started](docs/user-guide/01-getting-started.md) |
 | API | [API overview](docs/api/README.md) · [API reference](docs/api/reference.md) |
 | Development | [Development home](docs/development/README.md) · [Local environment](docs/development/local-environment.md) · [Evaluation and tuning](docs/development/evaluation-and-tuning.md) |
-| Specification and versions | [v0.2 specification](docs/versions/v0.2/specification.md) · [Versions home](docs/versions/README.md) |
-| Changes and features (two clicks) | [v0.2 version page](docs/versions/v0.2/README.md) · [v0.3 structure migration](docs/versions/v0.3/README.md) |
+| Specification and versions | [v0.4 specification](docs/versions/v0.4/specification.md) · [Versions home](docs/versions/README.md) |
+| Changes and features (two clicks) | [v0.4 version page](docs/versions/v0.4/README.md) · [v0.4 feature 0001](docs/versions/v0.4/new-features/0001-clean-output-coherence.md) |
 | Product and next steps | [Product overview](docs/product/overview.md) · [Milestones](docs/product/milestones-and-deliveries.md) · [Next steps](docs/product/next-steps.md) · [Project status](docs/product/project-status.md) |
 | Architecture and contracts | [Architecture](docs/architecture/README.md) · [Contracts](docs/contracts/README.md) |
 | Design and archive | [Design](docs/design/README.md) · [Archive](docs/archive/README.md) |

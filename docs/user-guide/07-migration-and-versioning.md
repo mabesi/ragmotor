@@ -1,6 +1,10 @@
 # 07 — Migration and Versioning
 
-**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0` to `0.3.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0`/`0.3.0` to `0.4.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+
+## Upgrading from 0.3.0 to 0.4.0
+
+Version `0.4.0` is the release containing RM-008: final clean-output gate, coherent composition with closing/contradiction checks and single-best fallback, weak-evidence clarification, quota/provider separation, absolute-promise softening, and level-aware answer framing with `result.level` on every result. Changes are additive and backward compatible; the evaluation fixture grows to 240 cases with leak, truncation, false-direct, level and false-no-answer gates.
 
 ## Upgrading from 0.2.0 to 0.3.0
 

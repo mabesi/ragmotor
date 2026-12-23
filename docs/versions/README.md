@@ -34,4 +34,4 @@ versions/
 - [v0.1](v0.1/README.md) — first published line, release `0.1.1`.
 - [v0.2](v0.2/README.md) — local-first retrieval and standardized structure, release `0.2.0`.
 - [v0.3](v0.3/README.md) — structure standardization, legacy README compatibility, and RM-006 official evidence/clean output, released as `0.3.0`.
-- [v0.4](v0.4/README.md) — clean output gate, coherent composition, weak-topic clarification, level-aware answers (RM-008), in development; no npm release, package version remains `0.3.0`.
+- [v0.4](v0.4/README.md) — clean output gate, coherent composition, weak-topic clarification, level-aware answers (RM-008), released as `0.4.0`.
