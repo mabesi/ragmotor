@@ -22,7 +22,7 @@ This guide is for developers integrating `ragmotor` into a host system. It expla
 | [08 — API reference](08-api-reference.md) | All developers | Complete reference for configuration, base shapes, options, results, errors, methods, helpers, defaults, caps, and types. |
 | [09 — Errors and troubleshooting](09-errors-and-troubleshooting.md) | Support and developers | Diagnose provider errors, routing decisions, alias/keyword mistakes, and stale snapshots. |
 | [10 — Security and privacy](10-security-and-privacy.md) | Security reviewers and developers | Key handling, public-content boundaries, prompt-injection posture, sanitization, diagnostics privacy, and fixtures. |
-| [11 — Migration and versioning](11-migration-and-versioning.md) | Upgrading hosts | Upgrade from `0.1.1`, understand behavior changes, and re-evaluate before release. |
+| [11 — Migration and versioning](11-migration-and-versioning.md) | Upgrading hosts | Upgrade from `0.1.1` to `0.2.0`, understand behavior changes, and re-evaluate before release. |
 | [12 — FAQ](12-faq.md) | Everyone | Short answers to common design and integration questions. |
 
 ## Package boundaries

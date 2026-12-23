@@ -1,10 +1,10 @@
 # 11 — Migration and Versioning
 
-**What you will accomplish:** upgrade a host from `0.1.1`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+**What you will accomplish:** upgrade a host from `0.1.1` to `0.2.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
 
-## Upgrading from 0.1.1
+## Upgrading from 0.1.1 to 0.2.0
 
-The current published version is `0.1.1`. RM-004 changes are additive and backward compatible at the API level:
+Version `0.2.0` is the release containing RM-004. Its changes are additive and backward compatible at the API level:
 
 - Existing base shapes (`qa`, `documents`, `chunks`, Portuguese field names) continue to work.
 - `createRagMotor(config)` still accepts the previous configuration.

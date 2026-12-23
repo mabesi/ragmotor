@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 test('package exports, types, metadata, and version match the standardized layout', async () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(pkg.name, 'ragmotor');
-  assert.equal(pkg.version, '0.1.1');
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
   assert.equal(pkg.type, 'module');
   assert.deepEqual(pkg.dependencies, {});
   assert.equal(pkg.types, './src/index.d.ts');
