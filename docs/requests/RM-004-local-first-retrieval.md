@@ -21,7 +21,9 @@ The work has three inseparable parts:
    the ranker and measure the new implementation with exactly the same cases.
 3. Bring the repository and npm package layout to the owner's standardized
    project structure. Documentation and requests are written in English.
-   `README.pt-BR.md` is the only translated documentation file.
+   `README.pt-BR.md` is the only translated documentation file. Documentation
+   includes a complete user/developer guide under `docs/guide/`, not only a
+   README and isolated reference pages.
 
 Success is not "more direct answers at any cost". Success is a higher local
 answer rate with measured direct-answer precision, measured false positives,
@@ -106,10 +108,20 @@ The target layout is:
 ├── README.pt-BR.md
 ├── docs/
 │   ├── README.md
-│   ├── api.md
-│   ├── architecture.md
-│   ├── evaluation.md
-│   ├── retrieval.md
+│   ├── guide/
+│   │   ├── README.md
+│   │   ├── 01-getting-started.md
+│   │   ├── 02-knowledge-base.md
+│   │   ├── 03-recognition-and-retrieval.md
+│   │   ├── 04-direct-answers-and-decisions.md
+│   │   ├── 05-model-providers.md
+│   │   ├── 06-host-integration.md
+│   │   ├── 07-evaluation-and-tuning.md
+│   │   ├── 08-api-reference.md
+│   │   ├── 09-errors-and-troubleshooting.md
+│   │   ├── 10-security-and-privacy.md
+│   │   ├── 11-migration-and-versioning.md
+│   │   └── 12-faq.md
 │   ├── assets/
 │   │   ├── banner.webp
 │   │   └── logo.webp
@@ -205,7 +217,8 @@ publish workflow:
   - `docs/assets/logo.webp`;
   - `docs/assets/banner.webp`.
 - Tests, fixtures, scripts, requests, decisions, change records, agent files,
-  and workflow files must not be included in the npm tarball.
+  workflow files, and `docs/guide/` must not be included in the npm tarball.
+  The guide lives in the repository and is linked from both READMEs.
 - Verify the exact tarball contents with `npm pack --dry-run` and record the
   file list summary in the change record.
 - Add `scripts.evaluate` for the evaluation harness. Keep `npm test` as the
@@ -620,48 +633,129 @@ Report at least:
 - If a gate cannot be met without weakening another gate, stop and report the
   trade-off with numbers instead of silently lowering thresholds.
 
-## 13. Documentation to write or update
+## 13. Documentation and complete guide to write or update
 
 All documentation below is in English, except `README.pt-BR.md`.
+Documentation means the complete guide in `docs/guide/` plus the project
+control records. A long README is not a substitute for the guide.
+
+### 13.1 README files
 
 - `README.md`
   - Keep logo, tagline, Portuguese link, description, and banner.
   - Update features for BM25F-style ranking, stemming, aliases/keywords,
     margin-based direct answers, `updateBase`, and evaluation.
   - Show aliases/keywords in the usage example.
-  - Link to `docs/api.md`, `docs/retrieval.md`, and `docs/evaluation.md`.
+  - Link prominently to `docs/guide/README.md` as the complete guide.
   - State clearly: no vector database, no embeddings, no runtime
     dependencies, model only when local evidence is not enough.
 - `README.pt-BR.md`
-  - Mirror the user-facing README changes in Portuguese. It remains the only
-    translated documentation file.
-- `docs/api.md`
-  - Full configuration reference, base shapes, aliases/keywords, retrieval
-    options, result shapes, errors, `updateBase`, stats, and exported helpers.
-- `docs/architecture.md`
-  - Module map, request flow from question to route, index lifecycle, model
-    fallback boundary, and what the host owns versus what the motor owns.
-- `docs/retrieval.md`
-  - Analysis pipeline, stemming rules and limits, BM25F fields/weights,
-    match-kind weights, bonuses, direct/combined decision rules, margin
-    definition, configuration defaults, and tuning guidance.
-- `docs/evaluation.md`
-  - How to run the harness, fixture categories, metric definitions, gates,
-    and how hosts should build their own evaluation set from real
-    unanswered questions without putting private data in this repository.
+  - Mirror the user-facing README changes in Portuguese and link to the
+    English complete guide. It remains the only translated documentation
+    file.
+
+### 13.2 Complete guide: `docs/guide/`
+
+Create a complete, navigable guide for a developer integrating ragmotor into
+a real host system. Every chapter is in English, starts with what the reader
+will accomplish, uses runnable examples where applicable, links to the
+previous/next chapter, and links back to `docs/guide/README.md`. Examples
+must match the implemented API and must never contain a real key, token,
+private base, or personal data.
+
+- `docs/guide/README.md` — guide index and reading paths:
+  - five-minute start;
+  - full integration path;
+  - tuning/evaluation path;
+  - chapter table with audience and purpose;
+  - package boundaries: what ragmotor owns and what the host owns.
+- `docs/guide/01-getting-started.md`
+  - installation, Node.js requirement, minimal motor, first direct answer,
+    first no-answer result, and how to run without a model.
+- `docs/guide/02-knowledge-base.md`
+  - QA items, aliases, keywords, topics, links, loose documents, pre-sliced
+    chunks, stable ids, caps, base quality rules, and `updateBase` after the
+    host changes published content.
+- `docs/guide/03-recognition-and-retrieval.md`
+  - owner synonyms, product terms, abbreviations, stopwords, light
+    Portuguese stemming, fuzzy/sound recognition, ambiguity, analysis
+    pipeline, index lifecycle, BM25F fields/weights, IDF, match-kind
+    weights, phrase/proximity/context bonuses, and why there are no
+    embeddings or vector database.
+- `docs/guide/04-direct-answers-and-decisions.md`
+  - exact, direct QA, direct chunk, combined, model, and no-answer routes;
+    weighted coverage, evidence floor, competitor margin, duplicate-answer
+    handling, context limits, retrieval configuration, diagnostics, and how
+    to interpret `source`, `match`, and `semResposta`.
+- `docs/guide/05-model-providers.md`
+  - supported providers/adapters, configuration shape, key handling, model
+    fallback boundary, evidence capping/deduplication, writing rules, term
+    context, conversation context, level adaptation, and standardized
+    provider errors.
+- `docs/guide/06-host-integration.md`
+  - end-to-end host pattern: loading published content, building the base,
+    refreshing with `updateBase`, rendering text/links safely, storing
+    unanswered questions in the host, turning reviewed unanswered questions
+    into aliases/FAQ items, rate limiting in the host, and separating public
+    content from internal content.
+- `docs/guide/07-evaluation-and-tuning.md`
+  - running `npm run evaluate`, fixture design, categories, metric
+    definitions, gates, baseline/final comparison, building a private host
+    evaluation set without committing private data, tuning thresholds by
+    evidence, and the precision/local-rate trade-off.
+- `docs/guide/08-api-reference.md`
+  - complete public API reference: configuration, base shapes, retrieval
+    options, ask options/results, errors, `updateBase`, `getTopics`,
+    `getStats`, exported helpers, defaults, caps, and TypeScript declarations.
+- `docs/guide/09-errors-and-troubleshooting.md`
+  - quota, temporary failure, and configuration errors; retry guidance;
+    common integration mistakes; why a question went to model/no-answer;
+    using diagnostics; alias/keyword mistakes; stale base snapshots.
+- `docs/guide/10-security-and-privacy.md`
+  - key handling, no secret persistence/logging, public-content boundary,
+    prompt-injection treatment of base/context as data, link sanitization,
+    diagnostics privacy, unanswered-question storage responsibility, and
+    what not to put in fixtures or issues.
+- `docs/guide/11-migration-and-versioning.md`
+  - upgrading from `0.1.1`, backward-compatible additions, behavior changes
+    in ranking/direct decisions, re-running evaluation before release, and
+    versioning expectations. Do not promise a release date or version that
+    the owner has not approved.
+- `docs/guide/12-faq.md`
+  - concise answers: why no embeddings, why no vector database, when the
+    model is called, how to raise the local answer rate safely, how aliases
+    differ from synonyms/keywords, how large a base can be, and what the host
+    must still build.
+
+Guide quality rules:
+
+- No chapter may be a stub, placeholder, or copied README paragraph.
+- Every configuration option and result field implemented in this proposal
+  must appear in the API reference and in at least one task-oriented chapter.
+- Every code example must be syntactically valid JavaScript and consistent
+  with `src/index.d.ts`.
+- Internal links must resolve. Chapter order in the index, previous/next
+  links, and filenames must agree.
+- Do not document unimplemented behavior as available. Future ideas must be
+  labeled as not implemented or omitted.
+
+### 13.3 Project-control documentation
+
 - `docs/README.md`
-  - Project-control conventions described in section 4.
+  - Project-control conventions described in section 4, plus a link to the
+    complete guide.
 - `docs/decisions/2026-12-22-local-first-retrieval-and-english-docs.md`
   - Decision: local lexical retrieval first; no embeddings/vector database;
-    no third-party search dependency; English documentation/requests with
-    `README.pt-BR.md` as the only exception; standardized project structure.
+    no third-party search dependency; English documentation/requests and a
+    complete `docs/guide/`, with `README.pt-BR.md` as the only exception;
+    standardized project structure.
   - Include alternatives considered: adopting a third-party lexical search
     package, in-memory vector index, embedded vector database, and LLM query
     expansion. State why each was rejected for this package.
 - Translate and rename RM-001, RM-002, and RM-003 requests; translate their
   change records. Preserve facts and verification history.
 - Update this proposal status to `done` only when implementation, tests,
-  evaluation, documentation, and change record are complete.
+  evaluation, complete guide, documentation, and change record are complete.
 
 ## 14. Tests
 
@@ -705,7 +799,8 @@ Add focused tests for:
 7. Tune only documented defaults against the unchanged fixture. Record every
    default changed from section 10 and why.
 8. Standardize repository structure, translate existing requests/changes,
-   and write the English documentation set.
+   and write the complete English guide in `docs/guide/` plus the
+   project-control documentation set.
 9. Add type declarations and package metadata; verify `npm pack --dry-run`.
 10. Run full verification and write `docs/changes/RM-004.md`.
 
@@ -726,6 +821,9 @@ Also verify:
 - Publish workflow still uses Trusted Publisher/OIDC and no npm token.
 - README image paths still resolve to `docs/assets/logo.webp` and
   `docs/assets/banner.webp`.
+- Every `docs/guide/` chapter exists, is linked from the guide index, has
+  working previous/next navigation, and contains no stub or placeholder.
+- Guide code examples match the implemented API and `src/index.d.ts`.
 - No documentation/request/decision/change file outside `README.pt-BR.md`
   remains in Portuguese. Portuguese examples and language data are allowed
   and must be identifiable as examples/data, not prose documentation.
@@ -752,8 +850,9 @@ This proposal is done only when all of the following are true:
 - Repository layout matches section 4, including `AGENTS.md`,
   `.assistant/README.md`, `docs/README.md`, `docs/decisions/`, CI, and
   `.gitignore`.
-- Documentation and requests are in English; `README.pt-BR.md` is the only
-  translated documentation file.
+- Documentation and requests are in English; the complete guide exists in
+  `docs/guide/` with all chapters from section 13.2; `README.pt-BR.md` is
+  the only translated documentation file.
 - `src/index.d.ts` matches the runtime public API.
 - `npm pack --dry-run` shows only the consumer files listed in section 5.
 - Runtime dependencies remain empty; no embeddings, vector database, or
