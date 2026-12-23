@@ -1,14 +1,15 @@
 # v0.5 Specification
 
-- **Status:** in development
-- **Frozen date:** —
+- **Status:** frozen
+- **Frozen date:** 2026-12-23
 - **Supersedes:** v0.4
+- **Released version:** `0.5.0`
 
-> **Scope note:** v0.5 is in development with RM-010 zero-backstage output, pure context contract, sustainable offers, composed message sizing, and level-aware direction on top of the released `ragmotor@0.4.0` behavior. No npm release, version bump, or release date is approved; package version remains `0.4.0`.
+> **Release note:** v0.5 is released as `ragmotor@0.5.0` through the Trusted Publisher workflow (OIDC + provenance). It contains RM-010 zero-backstage output, leak counters, pure context contract, sustainable offers, composed message sizing, and level-aware direction on top of the released `0.4.0` behavior.
 
 ## Inherited specification (from v0.4)
 
-Version `0.4.0` is the current published release. Its inherited behavior includes:
+Version `0.4.0` was the prior published release. Its inherited behavior includes:
 
 - Pure Node.js ESM engine, Node.js `>=18`, no runtime dependencies, no knowledge base/panel/conversation storage.
 - Host owns base, product terms, synonyms, term context, writing rules, contact, model key, UI, unanswered-question storage, rate limiting, and release approval.

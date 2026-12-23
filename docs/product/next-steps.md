@@ -1,7 +1,7 @@
 # Next Steps
 
 - **Last reviewed:** 2026-12-23
-- **Target version/scope:** `0.4.0` released; v0.5 in development with RM-010 zero backstage/context refinements; no npm release or version bump approved.
+- **Target version/scope:** `0.5.0` released; no next product version scope approved yet.
 - **Canonical backlog:** this file is the single canonical pending list. No README, milestone page, plan, or guide may maintain a parallel pending list.
 
 ## Status legend
@@ -16,7 +16,7 @@
 
 | ID | Status | Priority | Item | Source / acceptance criteria | Owner | Claimed by | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| NS-002 | open | high | Decide release scope/version and timing for the v0.5 line after RM-010 validation | Owner decision; record the approved release scope in a new proposal/request before any version bump or npm publication | Owner | — | Owner reviews v0.5 readiness and records a release decision |
+| NS-002 | open | high | Decide scope of the next product version after the `0.5.0` release | Owner decision; record the approved scope in a new proposal or version specification before implementation | Owner | — | Owner reviews open product options and records a decision |
 | NS-003 | open | medium | Decide whether to revoke the unused npm granular token created during initial setup | Owner account action; never name, expose, or commit any secret value; record the decision without secret material | Owner | — | Owner reviews the npm account token list and records the decision |
 | NS-004 | pending validation | medium | Evaluate retrieval with a host-owned real question set before tuning thresholds further | Pending validation; acceptance requires metrics/gates on a host-owned fixture without committing private data | Implementation | — | Host prepares an anonymized question set; run the evaluation and record results before any threshold change |
 
@@ -31,7 +31,7 @@ Completed work is recorded in immutable version change blocks. The v0.3 structur
 
 ## Open owner decisions
 
-- **NS-002:** v0.5 release scope/version and timing after RM-010 validation.
+- **NS-002:** next product version scope after the `0.5.0` release.
 - **NS-003:** whether to revoke the unused npm granular token from initial setup (no secret value may be recorded).
 
 ## Maintenance rules

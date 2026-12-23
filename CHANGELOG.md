@@ -2,6 +2,17 @@
 
 All notable changes to ragmotor are documented here. Version change blocks under `docs/versions/` remain the immutable release paper trail.
 
+## 0.5.0 — 2026-12-23
+
+RM-010 — zero backstage gate and pure context contract:
+
+- Hard zero-backstage final output gate: direct, composed, and model answers never ship with knowledge-base, FAQ, source, model/provider, quota, internal id, slug, or raw/encoded link references; answers are recomposed without them or fall back to the host standard no-answer (quota/provider mentions always fall back to no-answer).
+- Evaluation leak counters: the 247-case fixture reports backstage/origin leaks, encoded/raw link leaks, repeated suggestion/contact leaks, total leaks, and existing internal leak count, all gated at zero.
+- Pure context contract: host supplies up to the last 8 interactions plus a short summary with topic changes marked; the engine uses context to disambiguate/sustain dialogue and returns updated `contextSummary`/`summary` with topic changes, recent suggestions, and last contact, without storing conversation.
+- Sustainable offers: no-answer suggestions/topics/nearby questions come only from base-supported content and never repeat the prior suggestion or contact direction in sequence.
+- Message size: long composed/model answers split on sentence boundaries into `parts` averaging 20–25 words; genuinely long single sentences stay intact.
+- Level with direction: technical/advanced questions get a precise summary plus host-supplied `deeperMaterial` direction; out-of-scope advanced questions return summary plus direction without beginner framing.
+
 ## 0.4.0 — 2026-12-23
 
 RM-008 — clean output and coherent composition:

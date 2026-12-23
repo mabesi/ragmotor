@@ -49,9 +49,9 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Clean output, coherent composition, level-aware answers](../versions/v0.4/changes/0001-clean-output-coherence.md)
   - [0002 — Release ragmotor 0.4.0](../versions/v0.4/changes/0002-release-0-4-0.md)
 
-## v0.5 — Zero backstage gate and pure context contract (in development)
+## v0.5 — ragmotor 0.5.0 (released, includes RM-010)
 
-- **Version:** v0.5 in development; no npm release or package version bump (current published remains `0.4.0`)
+- **Version:** v0.5 — released as `ragmotor@0.5.0` on npm through Trusted Publisher (OIDC + provenance); includes RM-010 zero backstage gate, pure context contract, leak counters, sustainable offers, message sizing, and level-aware direction.
 - **Features:**
   - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/new-features/0001-zero-backstage-context.md)
 - **Change blocks:**

@@ -1,7 +1,7 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-23
-- **Version / scope:** current released `0.4.0`; v0.5 in development with RM-010 zero backstage gate, leak counters, pure context contract, sustainable offers, message sizing, and level-aware direction; no npm release or package version bump
+- **Version / scope:** current released `0.5.0`; v0.5 includes RM-010 zero backstage gate, leak counters, pure context contract, sustainable offers, message sizing, and level-aware direction
 - **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
 
 This is a derived snapshot only. Canonical sources:
@@ -35,15 +35,15 @@ This is a derived snapshot only. Canonical sources:
 ## Blockers and risks
 
 - **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
-- **v0.5 development status:** RM-010 is implemented and validated in v0.5 in development; no version bump, npm publication, or release date is approved. Current published version remains `0.4.0`.
+- **v0.5 release status:** `ragmotor@0.5.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance); no future version scope or release date is approved without a separate owner release step.
 
 ## Open decisions
 
-- **NS-002:** release scope/version and timing for v0.5 after RM-010 validation.
+- **NS-002:** scope of the next product version after the `0.5.0` release.
 - **NS-003:** whether to revoke the unused npm granular token created during initial setup (no secret value recorded).
 
 ## Release status
 
-- Published npm version: `0.4.0` (release tag `v0.4.0`; Trusted Publisher/OIDC with provenance).
-- Previous published versions: `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
-- Release verification evidence is recorded in [v0.4 change block 0002](../versions/v0.4/changes/0002-release-0-4-0.md).
+- Published npm version: `0.5.0` (release tag `v0.5.0`; Trusted Publisher/OIDC with provenance).
+- Previous published versions: `0.4.0` (tag `v0.4.0`), `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
+- Release verification evidence is recorded in the v0.5 release change block.
