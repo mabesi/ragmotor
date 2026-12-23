@@ -1,6 +1,6 @@
 {
   "name": "ragmotor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lightweight RAG engine that answers questions from a knowledge base provided by the host system: meaning-based search, tolerance for badly written questions, and direct answers from the base before calling the model.",
   "type": "module",
   "main": "./src/index.js",
