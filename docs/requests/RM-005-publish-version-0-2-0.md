@@ -1,6 +1,6 @@
 # RM-005 — Publish version 0.2.0
 
-Status: approved
+Status: done
 Owner decision date: 2026-12-22
 Target package: `ragmotor`
 Current published version: `0.1.1`
