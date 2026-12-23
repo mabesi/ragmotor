@@ -4,7 +4,7 @@ import { normalizeText, tokenize } from './normalizer.js';
 import { searchBase } from './search.js';
 import { answerDirect, findExactQA, findCompetitor, computeMargin } from './direct.js';
 import { buildNoAnswer } from './no-answer.js';
-import { extractKnownLinksFromBase, sanitizeText } from './sanitize.js';
+import { extractKnownLinksFromBase, sanitizeText, containsProviderOrQuotaMention } from './sanitize.js';
 import { detectTermInconsistencies } from './terms.js';
 import {
   assembleModelRequest,
@@ -17,7 +17,7 @@ import { classifyProviderError, ERROR_TYPES, RagMotorError, redactSecret } from 
 import { analyzeQuery } from './retrieval/analyzer.js';
 import { buildProtectedTermSet } from './retrieval/stemmer.js';
 import { validateRetrievalConfig } from './retrieval/config.js';
-import { computeEvidence } from './retrieval/evidence.js';
+import { computeEvidence, hasDiscriminativeMatch } from './retrieval/evidence.js';
 
 function toErrorPayload(error, apiKey) {
   if (error instanceof RagMotorError) return error.toJSON();
@@ -253,41 +253,79 @@ export function createRagMotor(config = {}) {
       context: options.context
     });
 
-    const finalize = (
-      result,
-      { candidates = [], exact = false, direct = false, coverage, route, decision } = {}
-    ) => {
-      const evidence =
-        result.evidence ??
-        computeEvidence(candidates, {
-          exact,
-          direct,
-          weightedCoverageOverride: coverage
-        });
-      const finalResult = { ...result, evidence };
-      if (retrieval.debug && route && !finalResult.diagnostics) {
-        finalResult.diagnostics = buildDiagnostics({
-          route,
-          candidates,
-          decision,
-          retrieval
-        });
-      }
-      if (warnings && warnings.length > 0) finalResult.warnings = warnings;
-      return finalResult;
-    };
-
     const analyzed = analyzeQuery(question, lexicon, {
       knownTokens: baseTokenSet,
       protectedTerms
     });
     const resolved = analyzed.resolved;
     const queryPhrase = analyzed.normalized;
-    const level = detectLevel(question, options.context);
+    let resultLevel = detectLevel(question, options.context);
     let queryTokens = analyzed.tokens.filter(Boolean);
     if (queryTokens.length === 0) {
       queryTokens = tokenize(question);
     }
+
+    const buildNoAnswerResult = (candidates = [], extra = {}) =>
+      buildNoAnswer({
+        query: question,
+        queryNorm: queryPhrase,
+        queryTokens,
+        resolutions: resolved.resolutions,
+        ambiguities: resolved.ambiguities,
+        lexicon,
+        base,
+        candidates,
+        contact,
+        knownLinks,
+        level: resultLevel,
+        noAnswerText,
+        clarificationQuestion: extra.clarificationQuestion,
+        internalIds: sanitizeOptions.internalIds,
+        internalTitles: sanitizeOptions.internalTitles
+      });
+
+    const finalize = (
+      result,
+      { candidates = [], exact = false, direct = false, coverage, route, decision } = {}
+    ) => {
+      let out = { ...result };
+      let gatedFallback = false;
+      if (typeof out.text === 'string') {
+        const cleaned = sanitizeText(out.text, {
+          links: out.links ?? [],
+          knownLinks,
+          ...sanitizeOptions
+        });
+        let gateText = cleaned.text;
+        if (gateText && containsProviderOrQuotaMention(gateText)) gateText = '';
+        if (!gateText) {
+          out = buildNoAnswerResult(candidates, { clarificationQuestion: undefined });
+          gatedFallback = true;
+        } else {
+          out.text = gateText;
+          out.links = cleaned.links;
+        }
+      }
+      const evidence =
+        out.evidence ??
+        computeEvidence(candidates, {
+          exact: gatedFallback ? false : exact,
+          direct: gatedFallback ? false : direct,
+          weightedCoverageOverride: gatedFallback ? undefined : coverage
+        });
+      const finalResult = { ...out, evidence, level: out.level ?? resultLevel };
+      const effectiveRoute = gatedFallback ? 'no-answer' : route;
+      if (retrieval.debug && effectiveRoute && !finalResult.diagnostics) {
+        finalResult.diagnostics = buildDiagnostics({
+          route: effectiveRoute,
+          candidates,
+          decision: gatedFallback ? { weightedCoverage: 0 } : decision,
+          retrieval
+        });
+      }
+      if (warnings && warnings.length > 0) finalResult.warnings = warnings;
+      return finalResult;
+    };
 
     const exactQa = question.trim() ? findExactQA(queryPhrase, base) : null;
     if (exactQa) {
@@ -324,24 +362,6 @@ export function createRagMotor(config = {}) {
       }
     }
 
-    const buildNoAnswerResult = (candidates = []) =>
-      buildNoAnswer({
-        query: question,
-        queryNorm: queryPhrase,
-        queryTokens,
-        resolutions: resolved.resolutions,
-        ambiguities: resolved.ambiguities,
-        lexicon,
-        base,
-        candidates,
-        contact,
-        knownLinks,
-        level,
-        noAnswerText,
-        internalIds: sanitizeOptions.internalIds,
-        internalTitles: sanitizeOptions.internalTitles
-      });
-
     if (question.trim() && resolved.ambiguities.length > 0) {
       const clarification = buildNoAnswerResult([]);
       return finalize(clarification, {
@@ -370,6 +390,8 @@ export function createRagMotor(config = {}) {
       lexicon,
       protectedTerms
     });
+
+    resultLevel = detectLevel(question, options.context);
 
     const direct = answerDirect({
       queryPhrase,
@@ -403,6 +425,22 @@ export function createRagMotor(config = {}) {
       );
     }
 
+    const weakThreshold = retrieval.weakEvidenceCoverage ?? 0.05;
+    const topCandidate = candidates[0];
+    if (
+      topCandidate &&
+      (!hasDiscriminativeMatch(topCandidate) || topCandidate.weightedCoverage < weakThreshold)
+    ) {
+      const clarification = buildNoAnswerResult(candidates, {
+        clarificationQuestion: 'Sobre qual assunto você gostaria de saber?'
+      });
+      return finalize(clarification, {
+        candidates,
+        route: 'no-answer',
+        decision: { weightedCoverage: topCandidate.weightedCoverage }
+      });
+    }
+
     if (modelInitError) {
       return finalize(
         {
@@ -422,13 +460,7 @@ export function createRagMotor(config = {}) {
       });
     }
 
-    const topCandidate = candidates[0];
-    const topicHint = topCandidate
-      ? topCandidate.type === 'qa'
-        ? topCandidate.item.topic
-        : `${topCandidate.item.theme} ${topCandidate.item.title}`
-      : '';
-    const responseLevel = detectLevel(question, options.context, topicHint);
+    const responseLevel = resultLevel;
     const evidence = selectModelEvidence(candidates, base, retrieval);
     const request = assembleModelRequest({
       question,

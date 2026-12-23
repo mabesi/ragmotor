@@ -9,7 +9,9 @@ import {
   buildLexicon,
   resolveQuestion,
   normalizeText,
-  tokenize
+  tokenize,
+  containsProviderOrQuotaMention,
+  containsAbsolutePromise
 } from '../src/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -144,6 +146,10 @@ function isLeakedInternal(result) {
   if (!text) return false;
   if (/\b(?:qa|chunk|faq|doc|item)[:_-][A-Za-z0-9][A-Za-z0-9._-]*\b/i.test(text)) return true;
   if (/[*\[\]`]/.test(text)) return true;
+  if (/\b[a-z0-9]+(?:-[a-z0-9]+)+\s*:/i.test(text)) return true;
+  if (/\(\s*\)/.test(text)) return true;
+  if (containsProviderOrQuotaMention(text)) return true;
+  if (containsAbsolutePromise(text)) return true;
   return knownInternalIds.some((id) => text.includes(id));
 }
 
@@ -205,7 +211,8 @@ for (const entry of fixture.cases) {
     retrievalHasExpected,
     leakedInternal: isLeakedInternal(result),
     truncated: isTruncatedAnswer(result, mockRawByCaseId.get(entry.id)),
-    missingEvidence: !result?.evidence
+    missingEvidence: !result?.evidence,
+    levelMatch: entry.expectedLevel ? result?.level === entry.expectedLevel : null
   });
 }
 
@@ -270,6 +277,9 @@ const modelRouteRate =
 const leakedInternalCount = records.filter((record) => record.leakedInternal).length;
 const truncatedCount = records.filter((record) => record.truncated).length;
 const missingEvidenceCount = records.filter((record) => record.missingEvidence).length;
+const levelCases = records.filter((record) => record.levelMatch !== null);
+const levelAccuracy =
+  levelCases.length === 0 ? 1 : levelCases.filter((record) => record.levelMatch).length / levelCases.length;
 
 const routeConfusion = {};
 for (const record of records) {
@@ -297,6 +307,7 @@ const metrics = {
   leakedInternalCount,
   truncatedCount,
   missingEvidenceCount,
+  levelAccuracy: round(levelAccuracy),
   providerCalls,
   indexBuildMs: round(indexBuildMs, 2),
   queryLatencyP50Ms: round(p50, 3),
@@ -313,7 +324,8 @@ const gateResults = [
   ['Provider calls', metrics.providerCalls, '<=', GATES.providerCalls],
   ['Leaked internal count', metrics.leakedInternalCount, '<=', GATES.leakedInternalCount],
   ['Truncated count', metrics.truncatedCount, '<=', GATES.truncatedCount],
-  ['Missing evidence count', metrics.missingEvidenceCount, '<=', GATES.missingEvidenceCount]
+  ['Missing evidence count', metrics.missingEvidenceCount, '<=', GATES.missingEvidenceCount],
+  ['Level accuracy', metrics.levelAccuracy, '>=', 1]
 ];
 if (GATES.baselineFalseNoAnswerStrongEvidence !== null) {
   gateResults.push([
@@ -353,6 +365,7 @@ console.log(`No-answer accuracy         ${String(metrics.noAnswerAccuracy).padEn
 console.log(`Leaked internal count      ${String(metrics.leakedInternalCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
 console.log(`Truncated count            ${String(metrics.truncatedCount).padEnd(7)}  <= ${GATES.truncatedCount}`);
 console.log(`Missing evidence count     ${String(metrics.missingEvidenceCount).padEnd(7)}  <= ${GATES.missingEvidenceCount}`);
+console.log(`Level accuracy             ${String(metrics.levelAccuracy).padEnd(7)}  >= 1`);
 console.log(`Provider calls             ${String(metrics.providerCalls).padEnd(7)}  <= ${GATES.providerCalls}`);
 console.log(`Index build time (ms)      ${metrics.indexBuildMs}`);
 console.log(`Query latency p50 (ms)     ${metrics.queryLatencyP50Ms}`);

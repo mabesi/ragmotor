@@ -1,5 +1,5 @@
 import { normalizeText, tokenize } from './normalizer.js';
-import { sanitizeText } from './sanitize.js';
+import { containsAbsolutePromise, sanitizeText } from './sanitize.js';
 import { hasDiscriminativeMatch } from './retrieval/evidence.js';
 import { stemPortuguese } from './retrieval/stemmer.js';
 
@@ -116,15 +116,24 @@ function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestio
   if (!isMultiPartQuery(queryPhrase, rawQuestion)) return null;
   const parts = splitQuestionParts(rawQuestion ?? queryPhrase, queryTerms);
   if (parts.length < 2) return null;
-  const usable = candidates.filter(
-    (candidate) =>
-      !candidate.weakFuzzy &&
-      !candidate.weakFuzzyStem &&
-      candidate.weightedCoverage >= 0.3 &&
-      candidate.score >= retrieval.minEvidenceFloor &&
-      (hasDiscriminativeMatch(candidate) || candidate.phraseMatch) &&
-      parts.some((part) => partCoverage(candidate, part, queryTerms) >= 0.5)
-  );
+  const seenAnswerKeys = new Set();
+  const usable = candidates
+    .filter(
+      (candidate) =>
+        !candidate.weakFuzzy &&
+        !candidate.weakFuzzyStem &&
+        candidate.weightedCoverage >= 0.3 &&
+        candidate.score >= retrieval.minEvidenceFloor &&
+        (hasDiscriminativeMatch(candidate) || candidate.phraseMatch) &&
+        parts.some((part) => partCoverage(candidate, part, queryTerms) >= 0.5)
+    )
+    .filter((candidate) => {
+      const key = normalizedAnswerKey(candidate);
+      if (!key) return true;
+      if (seenAnswerKeys.has(key)) return false;
+      seenAnswerKeys.add(key);
+      return true;
+    });
   if (usable.length < 2) return null;
 
   const totalQueryIdf = usable[0].totalQueryIdf ?? 0;
@@ -215,9 +224,109 @@ function labelForCandidate(candidate) {
   return candidate.item.theme || 'Informacao';
 }
 
+function splitSentences(text) {
+  const matches = String(text ?? '').match(/[^.!?…]+[.!?…]+(?:["')\]]+)?|[^.!?…]+$/g);
+  return (matches ?? []).map((sentence) => sentence.trim()).filter(Boolean);
+}
+
+function normalizedSentenceSet(text) {
+  return splitSentences(text).map((sentence) => normalizeText(sentence));
+}
+
+function numericTokens(text) {
+  return (String(text ?? '').match(/\d+(?:[.,]\d+)?/g) ?? []).map((value) => value.replace(',', '.'));
+}
+
+function hasTimeUnit(text) {
+  return /\b(ano|anos|mes|meses|dia|dias|hora|horas|semana|semanas)\b/.test(normalizeText(text));
+}
+
+function hasMaintainVerb(text) {
+  return /\b(mantid[oa]s?|guardad[oa]s?|armazenad[oa]s?|retid[oa]s?|conservad[oa]s?|preservad[oa]s?|permanec\w*)\b/.test(
+    normalizeText(text)
+  );
+}
+
+function hasDeleteVerb(text) {
+  return /\b(apagad[oa]s?|excluid[oa]s?|removid[oa]s?|deletad[oa]s?|eliminad[oa]s?|destruid[oa]s?|expir\w*)\b/.test(
+    normalizeText(text)
+  );
+}
+
+function isNegativeSentence(text) {
+  return /\b(nao|nunca|jamais|sem|not|never)\b/.test(normalizeText(text));
+}
+
+function detectContradiction(textA, textB) {
+  const sentencesA = splitSentences(textA);
+  const sentencesB = splitSentences(textB);
+  for (const sentenceA of sentencesA) {
+    for (const sentenceB of sentencesB) {
+      const tokensA = tokenize(sentenceA);
+      const tokensB = tokenize(sentenceB);
+      const shared = tokensA.filter((token) => tokensB.includes(token));
+      if (shared.length === 0) continue;
+
+      if (
+        (hasMaintainVerb(sentenceA) && hasDeleteVerb(sentenceB)) ||
+        (hasDeleteVerb(sentenceA) && hasMaintainVerb(sentenceB))
+      ) {
+        return true;
+      }
+
+      const numsA = numericTokens(sentenceA);
+      const numsB = numericTokens(sentenceB);
+      if (numsA.length > 0 && numsB.length > 0) {
+        const sameNumbers = numsA.slice().sort().join(',') === numsB.slice().sort().join(',');
+        if (!sameNumbers) {
+          const sharedNonNumeric = shared.filter((token) => !/^\d/.test(token));
+          const minLength = Math.min(tokensA.length, tokensB.length);
+          const overlap = sharedNonNumeric.length / Math.max(minLength, 1);
+          if (
+            (shared.length >= 2 && overlap >= 0.5) ||
+            (hasTimeUnit(sentenceA) && hasTimeUnit(sentenceB) && sharedNonNumeric.length >= 1)
+          ) {
+            return true;
+          }
+        }
+      }
+
+      const sharedNonNumeric = shared.filter((token) => !/^\d/.test(token));
+      const minLength = Math.min(tokensA.length, tokensB.length);
+      const overlap = sharedNonNumeric.length / Math.max(minLength, 1);
+      if (sharedNonNumeric.length >= 2 && overlap >= 0.5 && isNegativeSentence(sentenceA) !== isNegativeSentence(sentenceB)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function validateCombinedCoherence(picks) {
+  if (!Array.isArray(picks) || picks.length < 2) return false;
+  const seenAnswers = new Set();
+  for (const pick of picks) {
+    const key = normalizedAnswerKey(pick);
+    if (key && seenAnswers.has(key)) return false;
+    if (key) seenAnswers.add(key);
+    const rawText = pick.type === 'qa' ? pick.item.answer : pick.item.text;
+    if (!rawText || containsAbsolutePromise(rawText)) return false;
+  }
+  for (let i = 0; i < picks.length; i += 1) {
+    for (let j = i + 1; j < picks.length; j += 1) {
+      const textA = picks[i].type === 'qa' ? picks[i].item.answer : picks[i].item.text;
+      const textB = picks[j].type === 'qa' ? picks[j].item.answer : picks[j].item.text;
+      if (detectContradiction(textA, textB)) return false;
+    }
+  }
+  return true;
+}
+
 export function formatCombinedAnswer(picks, knownLinks = [], sanitizeOptions = {}) {
   const parts = [];
   const links = [];
+  const seenClosings = new Set();
+  const seenSentences = new Set();
   for (const pick of picks) {
     const label = labelForCandidate(pick);
     const rawText = pick.type === 'qa' ? pick.item.answer : pick.item.text;
@@ -227,14 +336,55 @@ export function formatCombinedAnswer(picks, knownLinks = [], sanitizeOptions = {
       ...sanitizeOptions
     });
     if (!cleaned.text) return { text: '', links: [] };
+    const sentences = splitSentences(cleaned.text);
+    const kept = [];
+    for (let index = 0; index < sentences.length; index += 1) {
+      const sentence = sentences[index];
+      const normalized = normalizeText(sentence);
+      const isClosing = index === sentences.length - 1;
+      if (!normalized) continue;
+      if (seenSentences.has(normalized)) continue;
+      if (isClosing && seenClosings.has(normalized)) continue;
+      seenSentences.add(normalized);
+      kept.push(sentence);
+    }
+    if (kept.length === 0) return { text: '', links: [] };
+    const lastKept = normalizeText(kept[kept.length - 1]);
+    if (lastKept) seenClosings.add(lastKept);
     for (const link of cleaned.links) {
       if (!links.some((existing) => existing.address === link.address && existing.name === link.name)) {
         links.push(link);
       }
     }
-    parts.push(`${label}: ${cleaned.text}`);
+    parts.push(`${label}: ${kept.join(' ')}`);
   }
-  return sanitizeText(parts.join('\n\n'), { links, knownLinks });
+  return sanitizeText(parts.join('\n\n'), {
+    links,
+    knownLinks,
+    ...sanitizeOptions
+  });
+}
+
+function fallbackSingleBest(picks, knownLinks, sanitizeOptions) {
+  const ordered = [...picks].sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+  for (const candidate of ordered) {
+    const cleaned = sanitizeDirectItem(candidate, knownLinks, sanitizeOptions);
+    if (!cleaned.text) continue;
+    return {
+      match: candidate.type,
+      text: cleaned.text,
+      links: cleaned.links,
+      items: [cleaned.item],
+      decision: {
+        route: 'direct',
+        reason: 'combined-fallback-single',
+        topCandidateId: candidate.item.id,
+        weightedCoverage: candidate.weightedCoverage,
+        margin: null
+      }
+    };
+  }
+  return null;
 }
 
 function sanitizeDirectItem(candidate, knownLinks, sanitizeOptions = {}) {
@@ -402,26 +552,30 @@ export function answerDirect({
     queryTerms
   );
   if (combined) {
-    const cleaned = formatCombinedAnswer(combined.picks, knownLinks, sanitizeOptions);
-    if (cleaned.text) {
-      return {
-        match: 'combined',
-        text: cleaned.text,
-        links: cleaned.links,
-        items: combined.picks.map((pick) => ({
-          type: pick.type,
-          id: pick.item.id,
-          label: labelForCandidate(pick)
-        })),
-        decision: {
-          route: 'combined',
-          reason: 'combined-weighted-coverage',
-          topCandidateId: combined.picks[0].item.id,
-          weightedCoverage: combined.coverage,
-          margin: null
-        }
-      };
+    if (validateCombinedCoherence(combined.picks)) {
+      const cleaned = formatCombinedAnswer(combined.picks, knownLinks, sanitizeOptions);
+      if (cleaned.text) {
+        return {
+          match: 'combined',
+          text: cleaned.text,
+          links: cleaned.links,
+          items: combined.picks.map((pick) => ({
+            type: pick.type,
+            id: pick.item.id,
+            label: labelForCandidate(pick)
+          })),
+          decision: {
+            route: 'combined',
+            reason: 'combined-weighted-coverage',
+            topCandidateId: combined.picks[0].item.id,
+            weightedCoverage: combined.coverage,
+            margin: null
+          }
+        };
+      }
     }
+    const fallback = fallbackSingleBest(combined.picks, knownLinks, sanitizeOptions);
+    if (fallback) return fallback;
   }
 
   return null;

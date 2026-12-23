@@ -4,8 +4,12 @@ const ADVANCED_TERMS = new Set([
   'api', 'webhook', 'sdk', 'token', 'autenticacao', 'oauth', 'endpoint', 'json',
   'servidor', 'deploy', 'integracao', 'integrar', 'configuracao', 'codigo', 'log',
   'logs', 'banco', 'dados', 'schema', 'migracao', 'infraestrutura', 'seguranca',
-  'criptografia', 'permissao', 'permissoes', 'arquitetura', 'protocolo', 'http',
-  'https', 'websocket', 'database', 'backend', 'frontend', 'docker', 'kubernetes'
+  'criptografia', 'criptografado', 'criptografada', 'criptografados', 'criptografadas',
+  'criptografico', 'criptografica', 'permissao', 'permissoes', 'arquitetura', 'protocolo',
+  'http', 'https', 'websocket', 'database', 'backend', 'frontend', 'docker', 'kubernetes',
+  'tls', 'ssl', 'aes', 'jwt', 'saml', 'openid', 'rbac', 'mcp', 'sse', 'revogacao',
+  'revogar', 'revogado', 'revogada', 'escopo', 'escopos', 'certificado', 'certificados',
+  'hash', 'assinatura', 'latencia', 'throughput', 'ponta', 'end', 'criptografia'
 ]);
 
 const INTERMEDIATE_TERMS = new Set([
@@ -216,10 +220,10 @@ export function assembleModelRequest({
       : '';
 
   const levelGuidance = {
-    simples: 'Use linguagem simples e direta. Na duvida, responda de forma simples e deixe aberta a possibilidade de aprofundar.',
-    intermediario: 'Use linguagem clara de nivel intermediario, sem jargoes desnecessarios.',
-    avancado: 'Pode usar termos tecnicos, sempre traduzindo cada termo tecnico na hora com uma analogia simples.',
-    tecnico: 'Pode usar termos tecnicos, sempre traduzindo cada termo tecnico na hora com uma analogia simples.'
+    simples: 'Use linguagem simples, uma analogia concreta e curta, e termine com um proximo passo pratico. Evite jargoes.',
+    intermediario: 'Use linguagem clara com precisao moderada; explique termos tecnicos brevemente, sem excesso de analogias.',
+    avancado: 'Use precisao tecnica e terminologia correta; nao use enquadramento de iniciante nem analogias basicas (nao diga que uma chave e uma senha); va direto ao ponto e destaque condicoes e limites.',
+    tecnico: 'Use precisao tecnica e terminologia correta; nao use enquadramento de iniciante nem analogias basicas (nao diga que uma chave e uma senha); va direto ao ponto e destaque condicoes e limites.'
   };
 
   const system = [
@@ -228,7 +232,7 @@ export function assembleModelRequest({
     '- Responda somente com o que esta na base. Nao invente, nao complete com conhecimento externo e nao afirme alem da base.',
     '- Nao use absolutos nem garantias (evite "sempre", "nunca", "com certeza", "garantido").',
     '- Cite tela, botao ou passo somente se estiver literalmente na base. Se nao estiver, descreva a acao sem inventar nome.',
-    '- Traduza termo tecnico na hora, com analogia simples.',
+    '- Traduza termo tecnico na hora com analogia simples no nivel simples/intermediario; no nivel avancado/tecnico use o termo correto com precisao, sem analogia basica.',
     '- Ao citar um link, use o nome da pagina em markdown [Nome da pagina](endereco), nunca uma rota crua no texto.',
     '- Nao devolva marcacao crua, codigo de bastidor ou formato quebrado.',
     '- Termine a resposta com uma frase completa.',

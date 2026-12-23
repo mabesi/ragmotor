@@ -91,11 +91,14 @@ Caps and normalization:
   debug: false,
   minEvidenceFloor: 0.2,
   evidenceMinCoverage: 0.12,
-  maxEvidenceChars: 6000
+  maxEvidenceChars: 6000,
+  weakEvidenceCoverage: 0.05
 }
 ```
 
-Validation ranges: coverage thresholds finite in `[0,1]`; `directMarginRatio >= 1`; `directMarginDelta >= 0`; `minEvidenceFloor >= 0`; `maxCandidates` integer `1..50`; `debug` boolean; `maxEvidenceChars` integer `200..100000`.
+Validation ranges: coverage thresholds finite in `[0,1]`; `directMarginRatio >= 1`; `directMarginDelta >= 0`; `minEvidenceFloor >= 0`; `maxCandidates` integer `1..50`; `debug` boolean; `maxEvidenceChars` integer `200..100000`; `weakEvidenceCoverage` in `[0,1]`.
+
+Weak evidence below `weakEvidenceCoverage` or without discriminative evidence triggers a clarifying question/welcoming no-answer instead of a wrong-topic answer.
 
 ## `ask(question, options?)`
 
@@ -117,7 +120,7 @@ Interactions may be strings or objects with `role`/`text`/`content`/`question`/`
 
 ### Official evidence signal
 
-Every `ask()` result includes `evidence`:
+Every `ask()` result includes `evidence` and `level` (question-derived `simples`/`intermediario`/`avancado`/`tecnico`), and any answer text passes a final output gate: internal ids/slugs/title prefixes/base mentions/empty placeholders are removed, absolute promises are softened, provider/quota mentions are suppressed (fallback no-answer when the gate would empty/expose internals), and combined answers with repeated closings/contradictory facts fall back to the single best item.
 
 ```js
 {
@@ -147,6 +150,7 @@ Direct/local:
   source: 'direct',
   match: 'qa' | 'chunk' | 'combined',
   items: [{ type: 'qa' | 'chunk', id, question?, topic?, title?, theme?, label? }],
+  level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
   evidence: { hasEvidence: true, strength: 'strong', candidateCount: 2, weightedCoverage: 1 }
 }
 ```
@@ -180,6 +184,7 @@ No answer:
   nearbyQuestions: ['Como conectar a conta?'],
   contact: { name: 'Support', address: '/support' } | null,
   source: 'none',
+  level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
   evidence: { hasEvidence: false, strength: 'none', candidateCount: 0, weightedCoverage: 0 }
 }
 ```
@@ -196,11 +201,12 @@ Error:
     ownerProblem: false,
     retryAfterSeconds: 30 // optional
   },
+  level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
   evidence: { hasEvidence: true, strength: 'weak', candidateCount: 2, weightedCoverage: 0.21 }
 }
 ```
 
-A `temporary` error also covers incomplete/truncated model output that cannot be safely trimmed to the last complete sentence; the motor never returns cut text or partial words. Visitor text strips internal identifiers/known ids/title prefixes/base meta phrases and renders no raw Markdown/routes; if cleaning empties the answer, the result becomes a no-answer.
+A `temporary` error also covers incomplete/truncated model output that cannot be safely trimmed to the last complete sentence; the motor never returns cut text or partial words. Visitor text strips internal identifiers/known ids/title prefixes/base meta phrases, slugs, and empty placeholders; absolute security promises are softened; if cleaning empties the answer or provider/quota wording appears, the result becomes a no-answer. Combined answers require coherent parts, never repeat a closing sentence, reject contradictory facts, and fall back to the single best item when composition fails. Weak/off-topic evidence below `weakEvidenceCoverage` asks a short clarifying question or returns a welcoming no-answer.
 
 Any result may include `warnings: [{ type, term?, variants?, message }]` and, when `retrieval.debug` is true, `diagnostics`:
 
@@ -246,7 +252,7 @@ Model: `getAdapter`, `listProviders`, `createModelClient`, `assembleModelRequest
 
 Retrieval: `stemPortuguese`, `buildProtectedTermSet`, `analyzeToken`, `analyzeTextTokens`, `analyzeQuery`, `buildRetrievalIndex`, `searchIndex`, `analyzeQueryTokensToTerms`, `searchBase`, `searchNearbyQuestions`, `smoothedIdf`, `DEFAULT_FIELD_WEIGHTS`, `BM25_PARAMS`, `MATCH_WEIGHTS`, `DEFAULT_RETRIEVAL_CONFIG`, `validateRetrievalConfig`.
 
-Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `buildLexicon`, `resolveQuestion`, `GENERAL_PORTUGUESE_WORDS`, `normalizeText`, `normalizeQuestion`, `tokenize`, `stringSimilarity`, `damerauLevenshtein`, `phoneticKey`, `sanitizeText`, `detectTermInconsistencies`.
+Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `buildLexicon`, `resolveQuestion`, `GENERAL_PORTUGUESE_WORDS`, `normalizeText`, `normalizeQuestion`, `tokenize`, `stringSimilarity`, `damerauLevenshtein`, `phoneticKey`, `sanitizeText`, `containsAbsolutePromise`, `softenAbsolutePromises`, `containsProviderOrQuotaMention`, `detectTermInconsistencies`.
 
 ## TypeScript declarations
 
@@ -263,6 +269,8 @@ Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `build
 - Direct/combined text strips internal ids, title prefixes, and base meta phrases; links remain structured `{ name, address }`; empty cleaned answers become no-answer.
 - No-answer `suggestions` are meaningful, level-aware questions/topics, exclude the asked topic, and `options` word suggestions require strong similarity to base/product vocabulary.
 - Every result includes `evidence`; model truncation is repaired to the last complete sentence or returned as a `temporary` error, never cut text.
+- **Level-aware answers:** question level is detected from vocabulary/specificity, recorded as `result.level` on every result, and drives prompt framing (beginner: analogy + next step; advanced/technical: precision without beginner framing or basic analogies).
+- **Final output gate:** strips identifiers/slugs/title prefixes/base mentions/empty placeholders, softens absolute promises, suppresses provider/quota mentions, and falls back to welcoming no-answer if cleaning empties/exposes internals. Weak/off-topic evidence below `weakEvidenceCoverage` clarifies/no-answers instead of answering another topic.
 - Retrieval defaults: see the configuration block above.
 
 ---

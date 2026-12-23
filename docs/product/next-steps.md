@@ -1,7 +1,7 @@
 # Next Steps
 
 - **Last reviewed:** 2026-12-23
-- **Target version/scope:** `0.3.0` released; no scope approved yet for the next product version. Structure standardization and RM-006 official evidence/clean output are delivered.
+- **Target version/scope:** `0.3.0` released; v0.4 in development with RM-008 clean output/coherence/level refinements; no npm release or version bump approved.
 - **Canonical backlog:** this file is the single canonical pending list. No README, milestone page, plan, or guide may maintain a parallel pending list.
 
 ## Status legend
@@ -16,13 +16,13 @@
 
 | ID | Status | Priority | Item | Source / acceptance criteria | Owner | Claimed by | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| NS-002 | open | high | Decide scope of the next product version after the `0.3.0` release | Owner decision; record the approved scope in a new proposal or version specification before implementation | Owner | — | Owner reviews open product options and records a decision |
+| NS-002 | open | high | Decide release scope/version and timing for the v0.4 line after RM-008 validation | Owner decision; record the approved release scope in a new proposal/request before any version bump or npm publication | Owner | — | Owner reviews v0.4 readiness and records a release decision |
 | NS-003 | open | medium | Decide whether to revoke the unused npm granular token created during initial setup | Owner account action; never name, expose, or commit any secret value; record the decision without secret material | Owner | — | Owner reviews the npm account token list and records the decision |
 | NS-004 | pending validation | medium | Evaluate retrieval with a host-owned real question set before tuning thresholds further | Pending validation; acceptance requires metrics/gates on a host-owned fixture without committing private data | Implementation | — | Host prepares an anonymized question set; run the evaluation and record results before any threshold change |
 
 ## Completed items
 
-Completed work is recorded in immutable version change blocks. The v0.3 structure-standardization item (NS-001) was claimed during the migration and removed when [v0.3 block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) landed. The legacy npm README asset-path correction is recorded in [v0.3 block 0002](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md), RM-006 official evidence/clean output is recorded in [v0.3 block 0003](../versions/v0.3/changes/0003-official-evidence-clean-output.md), and the `0.3.0` release is recorded in [v0.3 block 0004](../versions/v0.3/changes/0004-release-0-3-0.md); none is an active pending item.
+Completed work is recorded in immutable version change blocks. The v0.3 structure-standardization item (NS-001) was claimed during the migration and removed when [v0.3 block 0001](../versions/v0.3/changes/0001-project-structure-standardization.md) landed. The legacy npm README asset-path correction is recorded in [v0.3 block 0002](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md), RM-006 official evidence/clean output is recorded in [v0.3 block 0003](../versions/v0.3/changes/0003-official-evidence-clean-output.md), the `0.3.0` release is recorded in [v0.3 block 0004](../versions/v0.3/changes/0004-release-0-3-0.md), and RM-008 is recorded in [v0.4 block 0001](../versions/v0.4/changes/0001-clean-output-coherence.md); none is an active pending item.
 
 ## External dependencies and blockers
 

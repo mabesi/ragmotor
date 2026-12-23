@@ -103,7 +103,7 @@ A query term contributes once per record at its best match quality. BM25F field 
 
 ## Official evidence signal
 
-Every result carries `evidence = { hasEvidence, strength, candidateCount, weightedCoverage }`. `strong` requires a discriminative matched term and weighted coverage >= `0.5`; `weak` requires a discriminative matched term and coverage >= `0.12`; generic product words alone do not qualify. The motor also rejects generic-only direct matches and sanitizes visitor output (internal ids, title prefixes, raw Markdown/routes, base meta phrases; empty cleaned answers become no-answer). Model output truncated mid-sentence is trimmed to the last complete sentence or returned as a `temporary` error.
+Every result carries `evidence = { hasEvidence, strength, candidateCount, weightedCoverage }` and question-derived `level`. `strong` requires a discriminative matched term and weighted coverage >= `0.5`; `weak` requires a discriminative matched term and coverage >= `0.12`; generic product words alone do not qualify. Weak/off-topic evidence below `weakEvidenceCoverage` asks a short clarifying question or returns a welcoming no-answer. The final output gate removes internal ids/slugs/title prefixes/base mentions/empty placeholders, softens absolute promises, suppresses provider/quota wording, and falls back to no-answer when cleaning empties/exposes internals; combined composition checks coherence (closings, contradictions) and falls back to the single best item. Model output truncated mid-sentence is trimmed to the last complete sentence or returned as a `temporary` error.
 
 ## Why no embeddings or vector database
 

@@ -86,7 +86,7 @@ The model request includes:
 - technical terms explained with simple analogies;
 - links by page name, never raw routes;
 - owner product terms, term context, and writing rules;
-- answer level derived from question vocabulary/topic; when in doubt, simple with an offer to go deeper;
+- answer level derived from question vocabulary/specificity and recorded as `result.level`; beginner gets analogy + practical next step, intermediate gets moderate precision, advanced/technical gets precise terminology without beginner framing or basic analogies;
 - recent conversation context only when needed, plus short level/topic summary; no server-side conversation storage.
 
 ```js

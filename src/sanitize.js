@@ -30,6 +30,55 @@ function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function normalizeForCheck(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+const ABSOLUTE_PATTERNS = [
+  [/\b100\s*%\s*(?:seguro|segura|protegido|protegida|secure|safe|protected)\b/gi, 'projetado para ajudar a proteger'],
+  [/\b(?:totalmente|completamente|absolutamente|perfeitamente)\s+(?:seguro|segura|protegido|protegida|secure|safe|protected)\b/gi, 'projetado para ajudar a proteger'],
+  [/\b(?:seguran[cç]a|security)\s+absoluta?\b/gi, 'boa pratica de seguranca'],
+  [/\b(?:garantimos|garantido|garantida|guaranteed)\b/gi, 'projetado para ajudar'],
+  [/\b(?:com certeza|sempre seguro|sempre segura|always safe|never leaks|nunca vaza|nunca falha|never fails|imposs[ií]vel (?:vazar|invadir|acessar)|impossible to (?:leak|breach|access)|[àa] prova de|bulletproof)\b/gi, 'projetado para reduzir riscos']
+];
+
+export function containsAbsolutePromise(text) {
+  const source = String(text ?? '');
+  return ABSOLUTE_PATTERNS.some(([pattern]) => {
+    pattern.lastIndex = 0;
+    return pattern.test(source);
+  });
+}
+
+export function softenAbsolutePromises(text) {
+  let result = String(text ?? '');
+  for (const [pattern, replacement] of ABSOLUTE_PATTERNS) {
+    pattern.lastIndex = 0;
+    result = result.replace(pattern, (match) => {
+      const isCapitalized = /^[A-ZÀ-Ý]/.test(match);
+      return isCapitalized
+        ? replacement.charAt(0).toUpperCase() + replacement.slice(1)
+        : replacement;
+    });
+  }
+  const neutral = 'projetado para ajudar a proteger';
+  const collapsed = `${neutral}(?:\\s*(?:,|e|and)\\s*${neutral})+`;
+  result = result.replace(new RegExp(collapsed, 'gi'), (match) =>
+    /^[A-ZÀ-Ý]/.test(match) ? neutral.charAt(0).toUpperCase() + neutral.slice(1) : neutral
+  );
+  return result;
+}
+
+export function containsProviderOrQuotaMention(text) {
+  const normalized = normalizeForCheck(text);
+  return /\b(quota|cota|rate\s*limit|limite\s+de\s+requisic\w*|limite\s+de\s+taxa|too\s+many\s+requests|excedeu\s+o\s+limite|limite\s+atingido|limite\s+do\s+provedor|limite\s+da\s+api|limite\s+do\s+modelo|provider\s+error|erro\s+do\s+provedor|modelo\s+indisponivel|model\s+unavailable|billing|creditos?\s+de\s+api|api\s+credits|token\s+limit|max\s+tokens|429|503)\b/.test(
+    normalized
+  );
+}
+
 export function sanitizeText(
   raw,
   { links = [], knownLinks = [], internalIds = [], internalTitles = [] } = {}
@@ -82,8 +131,10 @@ export function sanitizeText(
     return prefix;
   });
 
-  // Remove internal candidate identifiers and known item ids.
+  // Remove internal candidate identifiers, slugs, and known item ids.
   text = text.replace(/\b(?:qa|chunk|faq|doc|item)[:_-][A-Za-z0-9][A-Za-z0-9._-]*\b/gi, ' ');
+  text = text.replace(/\b[a-z0-9]+(?:-[a-z0-9]+)+\s*:\s*/gi, ' ');
+  text = text.replace(/\b(?:[a-z0-9]+-){2,}[a-z0-9]+\b/gi, ' ');
   for (const id of internalIds) {
     const value = String(id ?? '').trim();
     if (value.length < 2) continue;
@@ -105,9 +156,11 @@ export function sanitizeText(
   let strippedMeta = false;
   const metaPatterns = [
     /(^|[.!?]\s+)(?:According to|Based on|Per)\s+(?:the\s+)?(?:knowledge\s+)?base[,:]?\s*/gi,
-    /(^|[.!?]\s+)(?:De acordo com|Segundo|Conforme|Com base n[ao])\s+a\s+base[,:]?\s*/gi,
-    /(^|[.!?]\s+)A\s+base\s+(?:diz|informa|afirma|indica|mostra)\s+que\s+/gi,
-    /(^|[.!?]\s+)The\s+base\s+(?:says|states|indicates|shows)\s+(?:that\s+)?/gi
+    /(^|[.!?]\s+)(?:De acordo com|Segundo|Conforme|Com base n[ao]|Na|Pela)\s+(?:a\s+)?base(?:\s+de\s+conhecimento)?[,:]?\s*/gi,
+    /(^|[.!?]\s+)A\s+base(?:\s+de\s+conhecimento)?\s+(?:diz|informa|afirma|indica|mostra|menciona)\s+(?:que\s+)?/gi,
+    /(^|[.!?]\s+)The\s+base(?:\s+of\s+knowledge)?\s+(?:says|states|indicates|shows|mentions)\s+(?:that\s+)?/gi,
+    /(^|[.!?]\s+)A\s+base\s+diz\s*[:,]?\s*/gi,
+    /(^|[.!?]\s+)The\s+base\s+says\s*[:,]?\s*/gi
   ];
   for (const pattern of metaPatterns) {
     text = text.replace(pattern, (match, prefix) => {
@@ -118,6 +171,11 @@ export function sanitizeText(
   if (strippedMeta) {
     text = text.trimStart().replace(/^([a-zà-ÿ])/, (_m, letter) => letter.toUpperCase());
   }
+
+  // Remove empty placeholders such as "( )" and soften absolute promises.
+  text = text.replace(/\(\s*\)/g, ' ');
+  text = text.replace(/\(\s*[-–—,;:.]+\s*\)/g, ' ');
+  text = softenAbsolutePromises(text);
 
   // Remove raw markup characters.
   text = text

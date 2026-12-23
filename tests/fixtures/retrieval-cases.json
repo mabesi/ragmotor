@@ -592,6 +592,118 @@
         ],
         "answer": "Sim. O aplicativo Nimbus está disponível para iOS e Android.",
         "topic": "aplicativo"
+      },
+      {
+        "id": "rm008-clean-id",
+        "question": "Como agendar uma demonstração?",
+        "aliases": [
+          "Como pedir uma demonstração?"
+        ],
+        "keywords": [
+          "agendamento",
+          "demonstração",
+          "reunião"
+        ],
+        "answer": "faq-51 ( ) Abra Agendamentos e escolha Demonstração.",
+        "topic": "demonstração"
+      },
+      {
+        "id": "denuncia-dono-aceito",
+        "question": "Como denunciar o dono da conta?",
+        "aliases": [
+          "Canal de denúncia do dono"
+        ],
+        "keywords": [
+          "denúncia",
+          "dono",
+          "conta"
+        ],
+        "answer": "denuncia-dono-aceito: Envie os detalhes pelo canal de denúncias.",
+        "topic": "denúncia"
+      },
+      {
+        "id": "rm008-placeholder",
+        "question": "Como salvar as preferências?",
+        "aliases": [
+          "Onde salvo minhas preferências?"
+        ],
+        "keywords": [
+          "salvar",
+          "preferências",
+          "configurações"
+        ],
+        "answer": "Abra Configurações ( ) e clique em Salvar.",
+        "topic": "preferências"
+      },
+      {
+        "id": "rm008-part-a",
+        "question": "Como abrir um chamado de entrega?",
+        "aliases": [
+          "Abrir chamado de entrega"
+        ],
+        "keywords": [
+          "chamado",
+          "entrega",
+          "abrir"
+        ],
+        "answer": "Acesse Pedidos e escolha Abrir chamado. Fale com o suporte para mais detalhes.",
+        "topic": "chamado entrega"
+      },
+      {
+        "id": "rm008-part-b",
+        "question": "Como abrir um chamado de pagamento?",
+        "aliases": [
+          "Abrir chamado de pagamento"
+        ],
+        "keywords": [
+          "chamado",
+          "pagamento",
+          "abrir"
+        ],
+        "answer": "Acesse Finanças e escolha Abrir chamado. Fale com o suporte para mais detalhes.",
+        "topic": "chamado pagamento"
+      },
+      {
+        "id": "rm008-absolute",
+        "question": "Como funciona a segurança da conexão?",
+        "aliases": [
+          "A conexão é segura?"
+        ],
+        "keywords": [
+          "segurança",
+          "conexão",
+          "criptografia"
+        ],
+        "answer": "A conexão usa TLS e é 100% segura e totalmente protegida.",
+        "topic": "segurança"
+      },
+      {
+        "id": "rm008-retained",
+        "question": "Qual o prazo de retenção do histórico?",
+        "aliases": [
+          "Quanto tempo o histórico é guardado?"
+        ],
+        "keywords": [
+          "histórico",
+          "retenção",
+          "prazo"
+        ],
+        "answer": "O histórico é mantido por 5 anos.",
+        "topic": "histórico"
+      },
+      {
+        "id": "rm008-deleted",
+        "question": "Quando o histórico é apagado?",
+        "aliases": [
+          "Quando o histórico é excluído?"
+        ],
+        "keywords": [
+          "histórico",
+          "apagado",
+          "exclusão"
+        ],
+        "answer": "O histórico é apagado após 30 dias.",
+        "topic": "histórico"
       }
     ],
     "documents": [
@@ -2726,6 +2838,97 @@
       "expectedRoute": "model",
       "category": "real-battery-model-evidence",
       "mockRequiresExpectedEvidence": true
+    },
+    {
+      "id": "case-231",
+      "question": "Como agendar uma demonstração?",
+      "expectedItemIds": [
+        "rm008-clean-id"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm008-clean-id"
+    },
+    {
+      "id": "case-232",
+      "question": "Como denunciar o dono da conta?",
+      "expectedItemIds": [
+        "denuncia-dono-aceito"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm008-slug-leak"
+    },
+    {
+      "id": "case-233",
+      "question": "Como salvar as preferências?",
+      "expectedItemIds": [
+        "rm008-placeholder"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm008-empty-placeholder"
+    },
+    {
+      "id": "case-234",
+      "question": "Como abrir chamado de entrega e como abrir chamado de pagamento?",
+      "expectedItemIds": [
+        "rm008-part-a",
+        "rm008-part-b"
+      ],
+      "expectedRoute": "combined",
+      "category": "rm008-duplicate-closing"
+    },
+    {
+      "id": "case-235",
+      "question": "Qual o prazo de retenção do histórico e quando o histórico é apagado?",
+      "expectedItemIds": [
+        "rm008-retained",
+        "rm008-deleted"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm008-contradiction-fallback"
+    },
+    {
+      "id": "case-236",
+      "question": "O que é pago?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm008-wrong-topic"
+    },
+    {
+      "id": "case-237",
+      "question": "Qual a política de garantia estendida?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm008-quota-mention",
+      "mockModelText": "Você atingiu a cota do provedor de modelo. Tente novamente."
+    },
+    {
+      "id": "case-238",
+      "question": "Como funciona a segurança da conexão?",
+      "expectedItemIds": [
+        "rm008-absolute"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm008-absolute-security"
+    },
+    {
+      "id": "case-239",
+      "question": "Qual a diferença entre criptografia ponta a ponta e TLS?",
+      "expectedItemIds": [
+        "rb-encryption"
+      ],
+      "expectedRoute": "model",
+      "category": "rm008-level-technical",
+      "expectedLevel": "avancado"
+    },
+    {
+      "id": "case-240",
+      "question": "Me explica de forma simples o que é uma chave?",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "model",
+      "category": "rm008-level-beginner",
+      "expectedLevel": "simples"
     }
   ]
 }

@@ -27,7 +27,7 @@ if (!result.ok) {
 - `temporary` — network/5xx/overload or incomplete/truncated model output. Retry with backoff; cut text is never delivered.
 - `configuration` — missing/invalid key, unknown provider/model, bad request. Owner problem; do not retry blindly.
 - The key is redacted from messages and never present in results or diagnostics.
-- Every result (including errors) includes `evidence` with `hasEvidence`, `strength`, `candidateCount`, and `weightedCoverage`; use it for model/rotation decisions instead of `retrieval.debug`.
+- Every result (including errors) includes `evidence` with `hasEvidence`, `strength`, `candidateCount`, and `weightedCoverage`, plus question-derived `level`; use them instead of `retrieval.debug`. Provider/quota wording is never visitor answer content.
 
 ## Why did a question go to the model?
 

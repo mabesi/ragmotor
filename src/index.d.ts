@@ -206,6 +206,7 @@ export interface RetrievalConfig {
   minEvidenceFloor?: number;
   evidenceMinCoverage?: number;
   maxEvidenceChars?: number;
+  weakEvidenceCoverage?: number;
 }
 
 export interface ResolvedRetrievalConfig {
@@ -219,6 +220,7 @@ export interface ResolvedRetrievalConfig {
   minEvidenceFloor: number;
   evidenceMinCoverage: number;
   maxEvidenceChars: number;
+  weakEvidenceCoverage: number;
 }
 
 export interface ModelConfig {
@@ -609,6 +611,9 @@ export function sanitizeText(
   raw: string,
   options?: { links?: Link[]; knownLinks?: Link[]; internalIds?: string[]; internalTitles?: string[] }
 ): { text: string; links: Link[] };
+export function containsAbsolutePromise(text: string): boolean;
+export function softenAbsolutePromises(text: string): string;
+export function containsProviderOrQuotaMention(text: string): boolean;
 export function detectTermInconsistencies(input: {
   terms?: TermsInput | Array<string | TermEntry>;
   synonyms?: Record<string, string | string[]>;

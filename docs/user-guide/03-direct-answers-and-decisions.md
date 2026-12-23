@@ -97,6 +97,10 @@ const result = await motor.ask('how do I change it?', {
 
 Context adds a bounded bonus (up to `1.8`) and breaks ties, but cannot create direct eligibility by itself. The motor stores no conversation.
 
+## Clean output and coherence
+
+Every answer passes a final output gate: IDs/slugs/title prefixes/base mentions/empty placeholders are removed, absolute promises are softened, provider/quota mentions are suppressed (fallback no-answer), repeated closings are deduplicated, contradictory combined facts fall back to the single best item, and weak/off-topic evidence asks a short clarifying question or returns a welcoming no-answer. `result.level` records question-derived level (`simples`/`intermediario`/`avancado`/`tecnico`) and drives prompt framing: beginner gets analogy + next step; advanced gets precision without beginner framing.
+
 ## Clean output
 
 Visitor text strips internal identifiers (for example `qa:faq-19` and known item ids), document-title prefixes, internal labels, raw Markdown, loose routes, and base meta phrases such as “the base says”. Links remain separate `{ name, address }` data. If cleaning would leave no text, the result becomes a proper no-answer instead of leaking internals.

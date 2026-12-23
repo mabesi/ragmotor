@@ -1,7 +1,7 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-23
-- **Version / scope:** current released `0.3.0`; v0.3 includes structure standardization, legacy README compatibility, and additive RM-006 runtime behavior (official `evidence`, clean output, truncation protection, real-battery evaluation)
+- **Version / scope:** current released `0.3.0`; v0.4 in development with RM-008 clean output gate, coherent composition, weak-topic clarification, quota/provider separation, and level-aware answers; no npm release or version bump
 - **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
 
 This is a derived snapshot only. Canonical sources:
@@ -11,6 +11,7 @@ This is a derived snapshot only. Canonical sources:
 - [Proposals](../proposals/README.md) — proposal lifecycle.
 - [Documentation index](../README.md) — detailed documentation map.
 - [Guide](../user-guide/README.md) — user-facing guide.
+- [v0.4 change block 0001](../versions/v0.4/changes/0001-clean-output-coherence.md) — latest RM-008 clean output/coherence/level evidence.
 - [v0.3 change block 0004](../versions/v0.3/changes/0004-release-0-3-0.md) — release `0.3.0`, workflow/npm/consumer verification evidence.
 - [v0.3 change block 0003](../versions/v0.3/changes/0003-official-evidence-clean-output.md) — evidence/clean-output/real-battery evaluation evidence.
 - [v0.3 change block 0002](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md) — legacy README asset-path compatibility evidence.
@@ -22,8 +23,8 @@ This is a derived snapshot only. Canonical sources:
 | --- | ---: | --- |
 | Versions | 3 | v0.1, v0.2, v0.3 |
 | Active proposals in `docs/proposals/` | 0 | Proposal 0001 moved to v0.3 feature 0001 and implemented |
-| Approved features in `new-features/` | 6 | v0.1: 2, v0.2: 1, v0.3: 3 |
-| Immutable change blocks | 9 | v0.1: 3, v0.2: 2, v0.3: 4 |
+| Approved features in `new-features/` | 7 | v0.1: 2, v0.2: 1, v0.3: 3, v0.4: 1 |
+| Immutable change blocks | 10 | v0.1: 3, v0.2: 2, v0.3: 4, v0.4: 1 |
 | Active next steps | 3 | NS-002, NS-003, NS-004 |
 | Open owner decisions | 2 | NS-002, NS-003 |
 | Pending validations | 1 | NS-004 |
@@ -32,7 +33,7 @@ This is a derived snapshot only. Canonical sources:
 ## Blockers and risks
 
 - **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
-- **v0.3 release status:** `ragmotor@0.3.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance); no future version scope or release date is approved without a separate owner release step.
+- **v0.4 development status:** RM-008 is implemented and validated in v0.4 in development; no version bump, npm publication, or release date is approved. Current published version remains `0.3.0`.
 
 ## Open decisions
 

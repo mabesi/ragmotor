@@ -8,7 +8,8 @@ export const DEFAULT_RETRIEVAL_CONFIG = Object.freeze({
   debug: false,
   minEvidenceFloor: 0.2,
   evidenceMinCoverage: 0.12,
-  maxEvidenceChars: 6000
+  maxEvidenceChars: 6000,
+  weakEvidenceCoverage: 0.05
 });
 
 function assertUnitInterval(name, value) {
@@ -51,6 +52,7 @@ export function validateRetrievalConfig(input) {
   assertNumber('minEvidenceFloor', config.minEvidenceFloor, { min: 0 });
   assertUnitInterval('evidenceMinCoverage', config.evidenceMinCoverage);
   assertInteger('maxEvidenceChars', config.maxEvidenceChars, { min: 200, max: 100000 });
+  assertUnitInterval('weakEvidenceCoverage', config.weakEvidenceCoverage);
 
   return config;
 }

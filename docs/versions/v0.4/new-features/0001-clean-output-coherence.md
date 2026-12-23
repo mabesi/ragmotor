@@ -1,4 +1,10 @@
-# RM-008 — Clean output, coherent composition, level-aware answers
+# Feature 0001 — Clean output, coherent composition, level-aware answers
+
+- **Version:** v0.4
+- **Feature:** 0001
+- **Status:** implemented
+- **Legacy ID:** RM-008
+- **Related block:** [../changes/0001-clean-output-coherence.md](../changes/0001-clean-output-coherence.md)
 
 ## Origin
 

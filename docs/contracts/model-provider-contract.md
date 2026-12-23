@@ -20,6 +20,8 @@ The model is the last fallback layer, after local retrieval and direct/combined 
 - No intermediate LLM call is made for query expansion, intent classification, or relevance judging.
 - Prompt rules distinguish existing from planned/future status present in evidence and reserve `SEM_RESPOSTA` for truly unsupported questions.
 - Model output truncated mid-sentence is trimmed to the last complete sentence when safe; otherwise a standardized `temporary` error is returned, never cut text.
+- Provider/quota errors remain typed engine events, never visitor answer content; provider/quota wording in model/composed output triggers the final gate's no-answer fallback.
+- Question level drives framing: beginner gets analogy + practical next step; advanced/technical gets precise terminology with no beginner framing/basic analogies.
 
 ## Writing-rule boundary
 

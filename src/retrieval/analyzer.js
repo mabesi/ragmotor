@@ -42,6 +42,7 @@ export function analyzeQuery(question, lexicon, { knownTokens, protectedTerms } 
       : resolved.tokens.map((token) => ({ token, original: token, layer: 'exact', score: 1 }));
 
   const terms = [];
+  const seenTermKeys = new Set();
   for (const detail of details) {
     const surface = normalizeComparable(detail.token);
     if (!surface) continue;
@@ -51,9 +52,13 @@ export function analyzeQuery(question, lexicon, { knownTokens, protectedTerms } 
       const score = Number.isFinite(detail.score) ? detail.score : 0.8;
       matchWeight = Math.max(0.5, Math.min(0.85, 0.85 * score));
     }
+    const stem = stemPortuguese(surface, protectedTerms);
+    const termKey = `${surface}|${stem}`;
+    if (seenTermKeys.has(termKey)) continue;
+    seenTermKeys.add(termKey);
     terms.push({
       surface,
-      stem: stemPortuguese(surface, protectedTerms),
+      stem,
       original: detail.original ?? detail.token,
       resolutionLayer: detail.layer ?? 'exact',
       resolutionScore: detail.score ?? 1,

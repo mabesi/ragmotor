@@ -135,6 +135,7 @@ export function buildNoAnswer({
   knownLinks = [],
   level = 'simples',
   noAnswerText,
+  clarificationQuestion,
   internalIds = [],
   internalTitles = []
 }) {
@@ -213,6 +214,9 @@ export function buildNoAnswer({
   if (options.length > 0) {
     messageParts.push(`Por acaso você não estava se referindo a ${formatOptionList(options)}?`);
   }
+  if (typeof clarificationQuestion === 'string' && clarificationQuestion.trim()) {
+    messageParts.push(clarificationQuestion.trim());
+  }
 
   const extraParts = [];
   if (topics.length > 0) {
@@ -240,7 +244,9 @@ export function buildNoAnswer({
   return {
     ok: true,
     semResposta: true,
-    needsClarification: options.length > 0 && ambiguities.length > 0,
+    needsClarification:
+      (options.length > 0 && ambiguities.length > 0) ||
+      (typeof clarificationQuestion === 'string' && clarificationQuestion.trim().length > 0),
     text: cleaned.text,
     links: cleaned.links,
     options,
