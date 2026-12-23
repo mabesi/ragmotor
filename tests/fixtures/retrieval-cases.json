@@ -1,0 +1,2057 @@
+{
+  "name": "synthetic-nimbus-base",
+  "description": "Synthetic support base for retrieval evaluation. No private or customer data.",
+  "terms": {
+    "product": [
+      "OrbitDesk"
+    ],
+    "synonyms": {}
+  },
+  "base": {
+    "qa": [
+      {
+        "id": "q-connect-orbitdesk",
+        "question": "Como conectar o OrbitDesk à minha conta?",
+        "aliases": [
+          "Como vincular o OrbitDesk à conta?",
+          "Onde coloco a chave do OrbitDesk?"
+        ],
+        "keywords": [
+          "OrbitDesk",
+          "conexão",
+          "chave",
+          "vincular",
+          "integração"
+        ],
+        "answer": "Acesse Configurações, abra Integrações e clique em Conectar OrbitDesk. Cole a chave gerada no painel do OrbitDesk e salve.",
+        "topic": "conexão"
+      },
+      {
+        "id": "q-reset-password",
+        "question": "Como redefinir minha senha?",
+        "aliases": [
+          "Esqueci minha senha",
+          "Como trocar a senha de acesso?"
+        ],
+        "keywords": [
+          "senha",
+          "redefinir",
+          "acesso",
+          "login"
+        ],
+        "answer": "Na tela de login, clique em Esqueci minha senha. Informe seu e-mail e siga o link enviado para criar uma nova senha.",
+        "topic": "senha"
+      },
+      {
+        "id": "q-reset-pin",
+        "question": "Como redefinir o PIN do cartão?",
+        "aliases": [
+          "Esqueci o PIN do cartão",
+          "Como trocar o PIN?"
+        ],
+        "keywords": [
+          "PIN",
+          "cartão",
+          "redefinir",
+          "senha"
+        ],
+        "answer": "No aplicativo, abra Cartões, selecione o cartão e clique em Redefinir PIN. Informe o código de segurança enviado por SMS.",
+        "topic": "cartão"
+      },
+      {
+        "id": "q-cancel-plan",
+        "question": "Como cancelar meu plano?",
+        "aliases": [
+          "Quero cancelar a assinatura",
+          "Como encerrar a assinatura?"
+        ],
+        "keywords": [
+          "cancelamento",
+          "plano",
+          "assinatura",
+          "cancelar"
+        ],
+        "answer": "Acesse Configurações, clique em Plano e escolha Cancelar assinatura. O cancelamento vale até o fim do período pago.",
+        "topic": "assinatura"
+      },
+      {
+        "id": "q-change-plan",
+        "question": "Como mudar de plano?",
+        "aliases": [
+          "Como fazer upgrade de plano?",
+          "Como trocar o plano?"
+        ],
+        "keywords": [
+          "plano",
+          "upgrade",
+          "troca",
+          "assinatura"
+        ],
+        "answer": "Acesse Configurações, clique em Plano e selecione Alterar plano. Escolha o novo plano e confirme.",
+        "topic": "assinatura"
+      },
+      {
+        "id": "q-invoice-download",
+        "question": "Onde baixo a segunda via do boleto?",
+        "aliases": [
+          "Como emitir a segunda via do boleto?",
+          "Cadê o boleto da fatura?"
+        ],
+        "keywords": [
+          "boleto",
+          "fatura",
+          "segunda via",
+          "pagamento"
+        ],
+        "answer": "Acesse Finanças, clique em Faturas e selecione Segunda via ao lado da cobrança desejada.",
+        "topic": "pagamento"
+      },
+      {
+        "id": "q-payment-methods",
+        "question": "Quais formas de pagamento são aceitas?",
+        "aliases": [
+          "Posso pagar com Pix?",
+          "Aceita cartão de crédito?"
+        ],
+        "keywords": [
+          "pagamento",
+          "Pix",
+          "cartão",
+          "boleto"
+        ],
+        "answer": "Aceitamos Pix, boleto e cartão de crédito. O cartão pode ser parcelado em até 12 vezes.",
+        "topic": "pagamento"
+      },
+      {
+        "id": "q-delivery-time",
+        "question": "Qual é o prazo de entrega?",
+        "aliases": [
+          "Quanto tempo leva para chegar?",
+          "Quando meu pedido chega?"
+        ],
+        "keywords": [
+          "prazo",
+          "entrega",
+          "pedido",
+          "envio"
+        ],
+        "answer": "O prazo de entrega é de 5 dias úteis para capitais e 10 dias úteis para demais regiões.",
+        "topic": "entrega"
+      },
+      {
+        "id": "q-shipping-cost",
+        "question": "Quanto custa o frete?",
+        "aliases": [
+          "Qual o valor do frete?",
+          "O frete é grátis?"
+        ],
+        "keywords": [
+          "frete",
+          "valor",
+          "entrega",
+          "custo"
+        ],
+        "answer": "O frete é grátis para pedidos acima de R$ 200. Abaixo disso, o valor é calculado pelo CEP no carrinho.",
+        "topic": "entrega"
+      },
+      {
+        "id": "q-track-order",
+        "question": "Como rastrear meu pedido?",
+        "aliases": [
+          "Onde vejo o status da entrega?",
+          "Como acompanhar o envio?"
+        ],
+        "keywords": [
+          "rastreio",
+          "pedido",
+          "entrega",
+          "status"
+        ],
+        "answer": "Acesse Pedidos, escolha o pedido desejado e clique em Rastrear entrega para ver o código e o status.",
+        "topic": "entrega"
+      },
+      {
+        "id": "q-return-item",
+        "question": "Como devolver um produto?",
+        "aliases": [
+          "Quero trocar um item",
+          "Como fazer devolução?"
+        ],
+        "keywords": [
+          "devolução",
+          "troca",
+          "produto",
+          "pedido"
+        ],
+        "answer": "Acesse Pedidos, escolha o item e clique em Solicitar devolução. Você tem 7 dias corridos após o recebimento.",
+        "topic": "devolução"
+      },
+      {
+        "id": "q-create-account",
+        "question": "Como criar uma conta?",
+        "aliases": [
+          "Como me cadastrar?",
+          "Quero fazer cadastro"
+        ],
+        "keywords": [
+          "cadastro",
+          "conta",
+          "registro",
+          "criar"
+        ],
+        "answer": "Clique em Criar conta na página inicial, informe nome, e-mail e senha e confirme o e-mail de ativação.",
+        "topic": "cadastro"
+      },
+      {
+        "id": "q-api-token",
+        "question": "Como gerar um token da API?",
+        "aliases": [
+          "Onde encontro minha chave de API?",
+          "Como criar credencial de API?"
+        ],
+        "keywords": [
+          "API",
+          "token",
+          "chave",
+          "credencial"
+        ],
+        "answer": "Acesse Configurações, abra Desenvolvedores e clique em Gerar token da API. Copie o token na hora, pois ele não aparece novamente.",
+        "topic": "API"
+      },
+      {
+        "id": "q-webhook-setup",
+        "question": "Como configurar um webhook?",
+        "aliases": [
+          "Como receber eventos no meu sistema?",
+          "Configurar endpoint de webhook"
+        ],
+        "keywords": [
+          "webhook",
+          "endpoint",
+          "evento",
+          "API"
+        ],
+        "answer": "Acesse Desenvolvedores, clique em Webhooks e cadastre a URL HTTPS que vai receber os eventos. Selecione os eventos e salve.",
+        "topic": "API"
+      },
+      {
+        "id": "q-export-report",
+        "question": "Como exportar um relatório?",
+        "aliases": [
+          "Como baixar relatório em CSV?",
+          "Exportar dados do painel"
+        ],
+        "keywords": [
+          "relatório",
+          "exportar",
+          "CSV",
+          "dados"
+        ],
+        "answer": "Abra Relatórios, aplique os filtros desejados e clique em Exportar CSV. O arquivo é enviado por e-mail.",
+        "topic": "relatórios"
+      },
+      {
+        "id": "q-delete-account",
+        "question": "Como excluir minha conta?",
+        "aliases": [
+          "Quero apagar minha conta",
+          "Como encerrar a conta definitivamente?"
+        ],
+        "keywords": [
+          "excluir",
+          "conta",
+          "apagar",
+          "encerrar"
+        ],
+        "answer": "Acesse Configurações, clique em Conta e selecione Excluir conta. Confirme com sua senha; a exclusão é permanente após 7 dias.",
+        "topic": "conta"
+      },
+      {
+        "id": "q-data-retention",
+        "question": "Por quanto tempo vocês guardam meus dados?",
+        "aliases": [
+          "Qual a política de retenção de dados?",
+          "Quando meus dados são apagados?"
+        ],
+        "keywords": [
+          "dados",
+          "retenção",
+          "privacidade",
+          "exclusão"
+        ],
+        "answer": "Os dados da conta ficam armazenados por 5 anos após o encerramento, conforme a política de privacidade.",
+        "topic": "privacidade"
+      },
+      {
+        "id": "q-support-contact",
+        "question": "Como falar com o suporte?",
+        "aliases": [
+          "Qual o contato do suporte?",
+          "Preciso de ajuda humana"
+        ],
+        "keywords": [
+          "suporte",
+          "contato",
+          "atendimento",
+          "ajuda"
+        ],
+        "answer": "Clique em Ajuda no canto inferior e escolha Falar com o suporte. O atendimento funciona em dias úteis das 9h às 18h.",
+        "topic": "suporte"
+      },
+      {
+        "id": "q-office-hours",
+        "question": "Qual o horário de atendimento?",
+        "aliases": [
+          "Quando o suporte atende?",
+          "Horário do atendimento"
+        ],
+        "keywords": [
+          "horário",
+          "atendimento",
+          "suporte",
+          "funcionamento"
+        ],
+        "answer": "O atendimento funciona em dias úteis das 9h às 18h, exceto feriados nacionais.",
+        "topic": "suporte"
+      },
+      {
+        "id": "q-two-factor",
+        "question": "Como ativar a autenticação em dois fatores?",
+        "aliases": [
+          "Configurar 2FA",
+          "Como ligar verificação em duas etapas?"
+        ],
+        "keywords": [
+          "2FA",
+          "autenticação",
+          "segurança",
+          "dois fatores"
+        ],
+        "answer": "Acesse Configurações, abra Segurança e clique em Ativar autenticação em dois fatores. Leia o QR Code no aplicativo autenticador e confirme o código.",
+        "topic": "segurança"
+      },
+      {
+        "id": "q-notifications-email",
+        "question": "Como desativar notificações por e-mail?",
+        "aliases": [
+          "Parar de receber e-mails",
+          "Como desligar notificações?"
+        ],
+        "keywords": [
+          "notificação",
+          "e-mail",
+          "desativar",
+          "preferências"
+        ],
+        "answer": "Acesse Configurações, abra Notificações e desmarque E-mails de novidades. Notificações de segurança continuam ativas.",
+        "topic": "notificações"
+      }
+    ],
+    "documents": [
+      {
+        "title": "Faturas e pagamentos",
+        "text": "# Boleto vencido\nSe o boleto vencer, o pagamento pode ser feito pelo próprio boleto até a data de vencimento. Após o vencimento, gere uma nova segunda via em Finanças > Faturas. O pagamento é confirmado em até 2 dias úteis.\n\n# Nota fiscal\nA nota fiscal fica disponível em Finanças > Faturas após a confirmação do pagamento. Clique em Baixar nota fiscal para obter o PDF."
+      },
+      {
+        "title": "Integrações",
+        "text": "# Limite de webhooks\nCada conta pode cadastrar até 10 webhooks ativos. Webhooks inativos são removidos após 30 dias.\n\n# Rotação de token\nTokens da API expiram após 90 dias. Gere um novo token em Desenvolvedores > Tokens antes do vencimento para evitar interrupções."
+      },
+      {
+        "title": "Armazenamento e anexos",
+        "chunks": [
+          {
+            "id": "storage-limit",
+            "title": "Limite de armazenamento",
+            "theme": "armazenamento anexos",
+            "text": "Cada conta tem 5 GB de armazenamento para anexos. Anexos acima de 25 MB não são aceitos."
+          },
+          {
+            "id": "attachment-formats",
+            "title": "Formatos de anexo",
+            "theme": "anexos formatos",
+            "text": "Os formatos aceitos para anexos são PDF, PNG, JPG e DOCX. Arquivos ZIP não são aceitos por segurança."
+          }
+        ]
+      },
+      {
+        "title": "Segurança e acesso",
+        "aliases": [
+          "Política de segurança",
+          "Acesso e permissões"
+        ],
+        "keywords": [
+          "segurança",
+          "permissões",
+          "acesso"
+        ],
+        "text": "# Permissões de membros\nAdministradores podem convidar membros e definir permissões de edição ou leitura. Somente administradores podem remover membros da equipe.\n\n# Sessões ativas\nPara encerrar sessões abertas em outros dispositivos, acesse Configurações > Segurança e clique em Encerrar todas as sessões."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "case-001",
+      "question": "Como conectar o OrbitDesk à minha conta?",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-002",
+      "question": "Como redefinir minha senha?",
+      "expectedItemIds": [
+        "q-reset-password"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-003",
+      "question": "Como redefinir o PIN do cartão?",
+      "expectedItemIds": [
+        "q-reset-pin"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-004",
+      "question": "Como cancelar meu plano?",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-005",
+      "question": "Como mudar de plano?",
+      "expectedItemIds": [
+        "q-change-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-006",
+      "question": "Onde baixo a segunda via do boleto?",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-007",
+      "question": "Quais formas de pagamento são aceitas?",
+      "expectedItemIds": [
+        "q-payment-methods"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-008",
+      "question": "Qual é o prazo de entrega?",
+      "expectedItemIds": [
+        "q-delivery-time"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-009",
+      "question": "Quanto custa o frete?",
+      "expectedItemIds": [
+        "q-shipping-cost"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-010",
+      "question": "Como rastrear meu pedido?",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-011",
+      "question": "Como devolver um produto?",
+      "expectedItemIds": [
+        "q-return-item"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-012",
+      "question": "Como criar uma conta?",
+      "expectedItemIds": [
+        "q-create-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-013",
+      "question": "Como gerar um token da API?",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-014",
+      "question": "Como configurar um webhook?",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-015",
+      "question": "Como exportar um relatório?",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-016",
+      "question": "Como excluir minha conta?",
+      "expectedItemIds": [
+        "q-delete-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-017",
+      "question": "Por quanto tempo vocês guardam meus dados?",
+      "expectedItemIds": [
+        "q-data-retention"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-018",
+      "question": "Como falar com o suporte?",
+      "expectedItemIds": [
+        "q-support-contact"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-019",
+      "question": "Qual o horário de atendimento?",
+      "expectedItemIds": [
+        "q-office-hours"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-020",
+      "question": "Como ativar a autenticação em dois fatores?",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-021",
+      "question": "Como desativar notificações por e-mail?",
+      "expectedItemIds": [
+        "q-notifications-email"
+      ],
+      "expectedRoute": "direct",
+      "category": "exact-question"
+    },
+    {
+      "id": "case-022",
+      "question": "Como vincular o OrbitDesk à conta?",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-023",
+      "question": "Esqueci minha senha",
+      "expectedItemIds": [
+        "q-reset-password"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-024",
+      "question": "Esqueci o PIN do cartão",
+      "expectedItemIds": [
+        "q-reset-pin"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-025",
+      "question": "Quero cancelar a assinatura",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-026",
+      "question": "Como fazer upgrade de plano?",
+      "expectedItemIds": [
+        "q-change-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-027",
+      "question": "Como emitir a segunda via do boleto?",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-028",
+      "question": "Posso pagar com Pix?",
+      "expectedItemIds": [
+        "q-payment-methods"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-029",
+      "question": "Quanto tempo leva para chegar?",
+      "expectedItemIds": [
+        "q-delivery-time"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-030",
+      "question": "Qual o valor do frete?",
+      "expectedItemIds": [
+        "q-shipping-cost"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-031",
+      "question": "Onde vejo o status da entrega?",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-032",
+      "question": "Quero trocar um item",
+      "expectedItemIds": [
+        "q-return-item"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-033",
+      "question": "Como me cadastrar?",
+      "expectedItemIds": [
+        "q-create-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-034",
+      "question": "Onde encontro minha chave de API?",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-035",
+      "question": "Como receber eventos no meu sistema?",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-036",
+      "question": "Como baixar relatório em CSV?",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-037",
+      "question": "Quero apagar minha conta",
+      "expectedItemIds": [
+        "q-delete-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-038",
+      "question": "Qual a política de retenção de dados?",
+      "expectedItemIds": [
+        "q-data-retention"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-039",
+      "question": "Qual o contato do suporte?",
+      "expectedItemIds": [
+        "q-support-contact"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-040",
+      "question": "Quando o suporte atende?",
+      "expectedItemIds": [
+        "q-office-hours"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-041",
+      "question": "Configurar 2FA",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-042",
+      "question": "Parar de receber e-mails",
+      "expectedItemIds": [
+        "q-notifications-email"
+      ],
+      "expectedRoute": "direct",
+      "category": "alias-paraphrase"
+    },
+    {
+      "id": "case-043",
+      "question": "conta minha à OrbitDesk o conectar como?",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-044",
+      "question": "redefinir minha senha como",
+      "expectedItemIds": [
+        "q-reset-password"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-045",
+      "question": "plano meu cancelar como",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-046",
+      "question": "plano de mudar como",
+      "expectedItemIds": [
+        "q-change-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-047",
+      "question": "boleto segunda via baixar onde",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-048",
+      "question": "aceitas pagamento formas quais",
+      "expectedItemIds": [
+        "q-payment-methods"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-049",
+      "question": "entrega prazo qual é",
+      "expectedItemIds": [
+        "q-delivery-time"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-050",
+      "question": "pedido meu rastrear como",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-051",
+      "question": "conta uma criar como",
+      "expectedItemIds": [
+        "q-create-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-052",
+      "question": "API token gerar um como",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-053",
+      "question": "webhook um configurar como",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-054",
+      "question": "relatório um exportar como",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-055",
+      "question": "conta minha excluir como",
+      "expectedItemIds": [
+        "q-delete-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-056",
+      "question": "suporte o com falar como",
+      "expectedItemIds": [
+        "q-support-contact"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-057",
+      "question": "dois fatores autenticação ativar como",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "word-order-changed"
+    },
+    {
+      "id": "case-058",
+      "question": "como conetar o OrbitDesk a minha conta",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-059",
+      "question": "como conectar o DeskOrbit a minha conta",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-060",
+      "question": "como redefenir minha senha",
+      "expectedItemIds": [
+        "q-reset-password"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-061",
+      "question": "como cancelar meu planoo",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-062",
+      "question": "onde baixo a segunda via do boletto",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-063",
+      "question": "como rastrear meu peddido",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-064",
+      "question": "como criar uma contaa",
+      "expectedItemIds": [
+        "q-create-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-065",
+      "question": "como gerar um tokeen da API",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-066",
+      "question": "como configurar um webhok",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-067",
+      "question": "como exportar um relatorioo",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-068",
+      "question": "como falar com o suportee",
+      "expectedItemIds": [
+        "q-support-contact"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-069",
+      "question": "como ativar a autenticacao em dois fatoress",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "misspelling-swapped-syllable"
+    },
+    {
+      "id": "case-070",
+      "question": "como conectar o OrbitDesk na minha conta pfv",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-071",
+      "question": "como redefinir minha senha agr",
+      "expectedItemIds": [
+        "q-reset-password"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-072",
+      "question": "pq como cancelar meu plano",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-073",
+      "question": "como mudar de plano tb?",
+      "expectedItemIds": [
+        "q-change-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-074",
+      "question": "onde baixo a segunda via do boleto c/ pressa",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-075",
+      "question": "qual o prazo de entrega msm?",
+      "expectedItemIds": [
+        "q-delivery-time"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-076",
+      "question": "como rastrear meu pedido dps",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-077",
+      "question": "como criar conta tb",
+      "expectedItemIds": [
+        "q-create-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-078",
+      "question": "como gerar token da API vlw",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-079",
+      "question": "como exportar relatório obg",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-080",
+      "question": "como falar c/ suporte",
+      "expectedItemIds": [
+        "q-support-contact"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-081",
+      "question": "como ativar 2fa",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "abbreviation-informal-portuguese"
+    },
+    {
+      "id": "case-082",
+      "question": "cancelamento do plano",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-083",
+      "question": "assinatura cancelada",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-084",
+      "question": "OrbitDesk conectado à conta",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-085",
+      "question": "conexão do OrbitDesk",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-086",
+      "question": "configuração de webhook",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-087",
+      "question": "exportação de relatório",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-088",
+      "question": "rastreamento do pedido",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-089",
+      "question": "atendimento do suporte",
+      "expectedItemIds": [
+        "q-support-contact"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-090",
+      "question": "cadastro de conta",
+      "expectedItemIds": [
+        "q-create-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-091",
+      "question": "notificação por email",
+      "expectedItemIds": [
+        "q-notifications-email"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-092",
+      "question": "sessões ativas segurança",
+      "expectedItemIds": [
+        "chunk-8"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-093",
+      "question": "permissões de membros",
+      "expectedItemIds": [
+        "chunk-7"
+      ],
+      "expectedRoute": "direct",
+      "category": "verb-noun-family-stemming"
+    },
+    {
+      "id": "case-094",
+      "question": "OrbitDesk conta",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-095",
+      "question": "webhook limite",
+      "expectedItemIds": [
+        "chunk-3"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-096",
+      "question": "boleto vencido",
+      "expectedItemIds": [
+        "chunk-1"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-097",
+      "question": "2FA segurança",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-098",
+      "question": "CSV relatório",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-099",
+      "question": "Pix pagamento",
+      "expectedItemIds": [
+        "q-payment-methods"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-100",
+      "question": "DOCX anexo",
+      "expectedItemIds": [
+        "attachment-formats"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-101",
+      "question": "PIN cartão",
+      "expectedItemIds": [
+        "q-reset-pin"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-102",
+      "question": "token expiram",
+      "expectedItemIds": [
+        "chunk-4"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-103",
+      "question": "OrbitDesk chave",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "rare-discriminative-vs-common"
+    },
+    {
+      "id": "case-104",
+      "question": "redefinir senha",
+      "expectedItemIds": [
+        "q-reset-password"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-105",
+      "question": "redefinir PIN",
+      "expectedItemIds": [
+        "q-reset-pin"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-106",
+      "question": "alterar plano",
+      "expectedItemIds": [
+        "q-change-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-107",
+      "question": "cancelar plano",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-108",
+      "question": "segunda via boleto",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-109",
+      "question": "status pedido",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-110",
+      "question": "prazo entrega",
+      "expectedItemIds": [
+        "q-delivery-time"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-111",
+      "question": "formas pagamento",
+      "expectedItemIds": [
+        "q-payment-methods"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-112",
+      "question": "excluir conta",
+      "expectedItemIds": [
+        "q-delete-account"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-113",
+      "question": "limite webhooks",
+      "expectedItemIds": [
+        "chunk-3"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-neighboring-words"
+    },
+    {
+      "id": "case-114",
+      "question": "e como redefinir?",
+      "expectedItemIds": [
+        "q-reset-pin"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "Esqueci o PIN do cartão",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-115",
+      "question": "qual o valor?",
+      "expectedItemIds": [
+        "q-shipping-cost"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "frete do pedido",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-116",
+      "question": "como mudar?",
+      "expectedItemIds": [
+        "q-change-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "plano de assinatura",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-117",
+      "question": "onde fica?",
+      "expectedItemIds": [
+        "chunk-2"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "nota fiscal",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-118",
+      "question": "qual o limite?",
+      "expectedItemIds": [
+        "chunk-3"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "webhooks ativos",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-119",
+      "question": "como ativar?",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "autenticação dois fatores",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-120",
+      "question": "como exportar?",
+      "expectedItemIds": [
+        "q-export-report"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "relatório em CSV",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-121",
+      "question": "quanto custa?",
+      "expectedItemIds": [
+        "q-shipping-cost"
+      ],
+      "expectedRoute": "direct",
+      "category": "ambiguous-previous-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "frete",
+            "answer": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "case-122",
+      "question": "prazo de entrega e formas de pagamento",
+      "expectedItemIds": [
+        "q-delivery-time",
+        "q-payment-methods"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-123",
+      "question": "como cancelar o plano e segunda via do boleto",
+      "expectedItemIds": [
+        "q-cancel-plan",
+        "q-invoice-download"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-124",
+      "question": "como criar conta e ativar autenticação em dois fatores",
+      "expectedItemIds": [
+        "q-create-account",
+        "q-two-factor"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-125",
+      "question": "como rastrear pedido e quanto custa o frete",
+      "expectedItemIds": [
+        "q-track-order",
+        "q-shipping-cost"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-126",
+      "question": "como gerar token da API e configurar webhook",
+      "expectedItemIds": [
+        "q-api-token",
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-127",
+      "question": "como excluir conta e por quanto tempo guardam dados",
+      "expectedItemIds": [
+        "q-delete-account",
+        "q-data-retention"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-128",
+      "question": "como exportar relatório e desativar notificações",
+      "expectedItemIds": [
+        "q-export-report",
+        "q-notifications-email"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-129",
+      "question": "como falar com suporte e qual o horário de atendimento",
+      "expectedItemIds": [
+        "q-support-contact",
+        "q-office-hours"
+      ],
+      "expectedRoute": "combined",
+      "category": "two-topic-combined"
+    },
+    {
+      "id": "case-130",
+      "question": "como redefinir?",
+      "expectedItemIds": [
+        "q-reset-password",
+        "q-reset-pin"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-131",
+      "question": "como mexer no plano?",
+      "expectedItemIds": [
+        "q-change-plan",
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-132",
+      "question": "como funciona o pagamento?",
+      "expectedItemIds": [
+        "q-payment-methods",
+        "q-invoice-download"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-133",
+      "question": "qual a informação de entrega?",
+      "expectedItemIds": [
+        "q-delivery-time",
+        "q-shipping-cost"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-134",
+      "question": "informações de atendimento",
+      "expectedItemIds": [
+        "q-support-contact",
+        "q-office-hours"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-135",
+      "question": "como funciona o token?",
+      "expectedItemIds": [
+        "q-api-token",
+        "chunk-4"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-136",
+      "question": "como baixar os dados?",
+      "expectedItemIds": [
+        "q-export-report",
+        "q-data-retention"
+      ],
+      "expectedRoute": "direct",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-137",
+      "question": "como usar a API?",
+      "expectedItemIds": [
+        "q-api-token",
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "model",
+      "category": "near-duplicate-margin"
+    },
+    {
+      "id": "case-138",
+      "question": "o que fazer se o boleto vencer",
+      "expectedItemIds": [
+        "chunk-1"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-139",
+      "question": "nota fiscal disponível",
+      "expectedItemIds": [
+        "chunk-2"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-140",
+      "question": "limite de webhooks ativos",
+      "expectedItemIds": [
+        "chunk-3"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-141",
+      "question": "tokens da API expiram",
+      "expectedItemIds": [
+        "chunk-4"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-142",
+      "question": "limite de armazenamento",
+      "expectedItemIds": [
+        "storage-limit"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-143",
+      "question": "formatos de anexo aceitos",
+      "expectedItemIds": [
+        "attachment-formats"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-144",
+      "question": "quem pode remover membros",
+      "expectedItemIds": [
+        "chunk-7"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-145",
+      "question": "encerrar sessões ativas",
+      "expectedItemIds": [
+        "chunk-8"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-146",
+      "question": "anexo acima de 25 MB",
+      "expectedItemIds": [
+        "storage-limit"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-147",
+      "question": "arquivos ZIP não aceitos",
+      "expectedItemIds": [
+        "attachment-formats"
+      ],
+      "expectedRoute": "direct",
+      "category": "answer-only-in-document-chunk"
+    },
+    {
+      "id": "case-148",
+      "question": "Qual a cor do logotipo oficial?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-149",
+      "question": "Vocês têm aplicativo para Windows?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-150",
+      "question": "Como integrar com Salesforce?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-151",
+      "question": "Qual o CNPJ da empresa?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-152",
+      "question": "Vocês oferecem desconto para estudantes?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-153",
+      "question": "Qual a previsão do tempo?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-154",
+      "question": "Como funciona o programa de afiliados?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-155",
+      "question": "Vocês têm loja física?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-156",
+      "question": "Qual o horário do metrô?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-157",
+      "question": "Como cancelar um voo?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-158",
+      "question": "Vocês vendem ingressos para shows?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-159",
+      "question": "Qual a senha do Wi-Fi?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-160",
+      "question": "Como instalar no Linux?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-161",
+      "question": "Vocês aceitam criptomoedas?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-162",
+      "question": "Como fazer bolo de cenoura?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "question-with-no-answer"
+    },
+    {
+      "id": "case-163",
+      "question": "Como exportar relatório em XML?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-164",
+      "question": "Qual o prazo de entrega para Portugal?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-165",
+      "question": "Como pagar com criptomoeda?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-166",
+      "question": "Como redefinir senha por SMS?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-167",
+      "question": "Qual o limite de armazenamento para vídeos?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-168",
+      "question": "Como configurar webhook para Slack?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-169",
+      "question": "Vocês têm suporte 24 horas?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-170",
+      "question": "Como ativar 2FA por SMS?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-171",
+      "question": "Qual o preço do plano Enterprise?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-172",
+      "question": "Como devolver produto após 30 dias?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-173",
+      "question": "Como trocar o e-mail da conta?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-174",
+      "question": "Quantos usuários o plano inclui?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "looks-answerable-but-unsupported"
+    },
+    {
+      "id": "case-175",
+      "question": "Como configurar autenticação em dois fatores?",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-176",
+      "question": "Como gerar token da API?",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-177",
+      "question": "Como configurar webhook com endpoint?",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "direct",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-178",
+      "question": "Qual o limite de armazenamento por conta?",
+      "expectedItemIds": [
+        "storage-limit"
+      ],
+      "expectedRoute": "direct",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-179",
+      "question": "Como deixar meu login mais seguro com código do celular?",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "model",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-180",
+      "question": "Preciso de uma senha para meu programa acessar o sistema",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "model",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-181",
+      "question": "Como avisar meu outro sistema quando algo acontecer?",
+      "expectedItemIds": [
+        "q-webhook-setup"
+      ],
+      "expectedRoute": "model",
+      "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-182",
+      "question": "Quanto espaço tenho para guardar anexos?",
+      "expectedItemIds": [
+        "storage-limit"
+      ],
+      "expectedRoute": "model",
+      "category": "technical-vs-lay"
+    }
+  ]
+}

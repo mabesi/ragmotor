@@ -4,17 +4,45 @@
   "description": "Lightweight RAG engine that answers questions from a knowledge base provided by the host system: meaning-based search, tolerance for badly written questions, and direct answers from the base before calling the model.",
   "type": "module",
   "main": "./src/index.js",
+  "types": "./src/index.d.ts",
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
   },
+  "sideEffects": false,
   "files": [
-    "src",
-    "README.md",
-    "LICENSE"
+    "./src",
+    "./README.md",
+    "./README.pt-BR.md",
+    "./LICENSE",
+    "./docs/assets/logo.webp",
+    "./docs/assets/banner.webp"
   ],
   "scripts": {
     "test": "node --test",
-    "test:watch": "node --test --watch"
+    "test:watch": "node --test --watch",
+    "evaluate": "node scripts/evaluate-retrieval.mjs"
+  },
+  "keywords": [
+    "rag",
+    "retrieval",
+    "bm25",
+    "bm25f",
+    "search",
+    "knowledge-base",
+    "faq",
+    "question-answering",
+    "portuguese",
+    "llm",
+    "local-first",
+    "nodejs",
+    "esm"
+  ],
+  "homepage": "https://github.com/mabesi/ragmotor#readme",
+  "bugs": {
+    "url": "https://github.com/mabesi/ragmotor/issues"
   },
   "engines": {
     "node": ">=18"

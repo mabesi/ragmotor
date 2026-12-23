@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRagMotor, buildLexicon, resolveQuestion } from '../src/index.js';
 
-test('camada 1: sinonimo do dono resolve para o termo do produto', () => {
+test('layer 1: owner synonym resolves to the product term', () => {
   const lexicon = buildLexicon({
     terms: { product: ['AideHandle'], synonyms: { AideHandle: ['ajuda'] } }
   });
@@ -12,7 +12,7 @@ test('camada 1: sinonimo do dono resolve para o termo do produto', () => {
   assert.deepEqual(resolved.tokens, ['pedir', 'aidehandle']);
 });
 
-test('camada 2: semelhanca reconhece aidhande, andehandle, coneçao e conetar', () => {
+test('layer 2: similarity recognizes aidhande, andehandle, coneçao and conetar', () => {
   const lexicon = buildLexicon({
     terms: { product: ['AideHandle'] }
   });
@@ -31,7 +31,7 @@ test('camada 2: semelhanca reconhece aidhande, andehandle, coneçao e conetar', 
   assert.deepEqual(conetar.tokens, ['conectar']);
 });
 
-test('camada 2: escrita errada na pergunta encontra resposta direta', async () => {
+test('layer 2: misspelled question finds a direct answer', async () => {
   const motor = createRagMotor({
     base: {
       qa: [
@@ -51,13 +51,13 @@ test('camada 2: escrita errada na pergunta encontra resposta direta', async () =
   assert.match(aid.text, /AideHandle/);
 });
 
-test('sílaba trocada em termo conhecido reconhece o termo', () => {
+test('swapped syllable in a known term is recognized', () => {
   const lexicon = buildLexicon({ terms: { product: ['AideHandle'] } });
   const resolved = resolveQuestion('handleaide', lexicon);
   assert.deepEqual(resolved.tokens, ['aidehandle']);
 });
 
-test('camada 3: modelo entende a pergunta quando nada casou', async () => {
+test('layer 3: model understands the question when nothing matched', async () => {
   const calls = [];
   const motor = createRagMotor({
     base: {
@@ -85,7 +85,7 @@ test('camada 3: modelo entende a pergunta quando nada casou', async () => {
   assert.match(calls[0].system, /Base de conhecimento/);
 });
 
-test('empate entre palavras proximas devolve opcoes sem chamar modelo nem chutar tema', async () => {
+test('near-tie between words returns options without calling the model or guessing the topic', async () => {
   let modelCalled = false;
   const motor = createRagMotor({
     base: {

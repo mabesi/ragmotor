@@ -165,7 +165,7 @@ export function matchCandidates(token, candidates, options = {}) {
     const lengthDelta = Math.abs(termNorm.length - normalizedToken.length);
     const maxLen = Math.max(termNorm.length, normalizedToken.length);
     if (lengthDelta > Math.max(2, Math.ceil(maxLen * 0.4))) continue;
-    const score = stringSimilarity(normalizedToken, termNorm);
+    const score = stringSimilarity(token, candidate.term ?? termNorm);
     if (score >= threshold) {
       scored.push({ ...candidate, normalized: termNorm, score });
     }

@@ -28,7 +28,7 @@ function motorWithResponse(text, extra = {}) {
   });
 }
 
-test('pedido ao modelo junta regras, termos, contexto e nivel', async () => {
+test('model request joins rules, terms, context, and level', async () => {
   let captured;
   const motor = createRagMotor({
     base,
@@ -80,7 +80,7 @@ test('pedido ao modelo junta regras, termos, contexto e nivel', async () => {
   assert.equal(captured.messages[0].content, 'Como configurar isso na API?');
 });
 
-test('contexto anterior so acompanha quando a pergunta precisa', async () => {
+test('previous context is included only when the question needs it', async () => {
   let captured;
   const motor = createRagMotor({
     base,
@@ -107,7 +107,7 @@ test('contexto anterior so acompanha quando a pergunta precisa', async () => {
   assert.match(captured.system, /tema=cadastro/);
 });
 
-test('saida sempre limpa: sem marcacao crua, rota solta ou link cru', async () => {
+test('output is always clean: no raw markup, loose route, or raw link', async () => {
   const motor = motorWithResponse(
     '**Veja** [Ajuda](/ajuda) para *conectar* sua conta `/rota/interna` [x] https://foo.bar/baz <b>agora</b>'
   );
@@ -122,7 +122,7 @@ test('saida sempre limpa: sem marcacao crua, rota solta ou link cru', async () =
   assert.deepEqual(result.links, [{ name: 'Ajuda', address: '/ajuda' }]);
 });
 
-test('modelo sem resposta vira semResposta sem vazar marcador interno', async () => {
+test('model no-answer becomes semResposta without leaking the internal marker', async () => {
   const motor = motorWithResponse('SEM_RESPOSTA');
   const result = await motor.ask('xyzabc');
   assert.equal(result.semResposta, true);
@@ -130,7 +130,7 @@ test('modelo sem resposta vira semResposta sem vazar marcador interno', async ()
   assert.match(result.text, /^Não foi capaz de encontrar uma resposta para a pergunta\./);
 });
 
-test('erro de cota: padronizado com tempo de espera e sem vazar chave', async () => {
+test('quota error is standardized with wait time and without leaking the key', async () => {
   const apiKey = 'chave-secreta-123';
   const motor = createRagMotor({
     base,
@@ -155,7 +155,7 @@ test('erro de cota: padronizado com tempo de espera e sem vazar chave', async ()
   assert.ok(!JSON.stringify(result).includes(apiKey));
 });
 
-test('erro temporario: falha do provedor pede nova tentativa', async () => {
+test('temporary error: provider failure asks for retry', async () => {
   const motor = createRagMotor({
     base,
     model: {
@@ -177,7 +177,7 @@ test('erro temporario: falha do provedor pede nova tentativa', async () => {
   assert.equal(result.text, undefined);
 });
 
-test('erro temporario de rede tambem e padronizado', async () => {
+test('temporary network error is also standardized', async () => {
   const motor = createRagMotor({
     base,
     model: {
@@ -195,7 +195,7 @@ test('erro temporario de rede tambem e padronizado', async () => {
   assert.equal(result.error.retryable, true);
 });
 
-test('erro de configuracao: chave invalida e problema do dono', async () => {
+test('configuration error: invalid key is an owner problem', async () => {
   const apiKey = 'chave-invalida-xyz';
   const motor = createRagMotor({
     base,
@@ -219,7 +219,7 @@ test('erro de configuracao: chave invalida e problema do dono', async () => {
   assert.ok(!JSON.stringify(result).includes(apiKey));
 });
 
-test('erro de configuracao: chave ausente nem chama o provedor', async () => {
+test('configuration error: missing key does not call the provider', async () => {
   let called = false;
   const motor = createRagMotor({
     base,
@@ -239,7 +239,7 @@ test('erro de configuracao: chave ausente nem chama o provedor', async () => {
   assert.equal(result.error.ownerProblem, true);
 });
 
-test('adaptador OpenCode Go usa endpoint e Bearer configurados', async () => {
+test('OpenCode Go adapter uses the configured endpoint and Bearer', async () => {
   const calls = [];
   const motor = createRagMotor({
     base,
@@ -265,7 +265,7 @@ test('adaptador OpenCode Go usa endpoint e Bearer configurados', async () => {
   assert.ok(!JSON.stringify(result).includes('chave-opencode'));
 });
 
-test('aviso de termo inconsistente entre contexto e base', async () => {
+test('inconsistent term warning between context and base', async () => {
   const motor = createRagMotor({
     base: {
       qa: [

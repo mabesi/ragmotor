@@ -1,6 +1,6 @@
 # RM-004 — Local-first retrieval, evaluation, and standardized project structure
 
-Status: approved
+Status: done
 Owner decision date: 2026-12-22
 Target package: `ragmotor`
 Current released version at approval: `0.1.1`
@@ -399,7 +399,7 @@ Default field weights, before BM25 saturation:
 | Chunk | body | 1.0 |
 
 The exact defaults may be tuned only through the evaluation fixture, and the
-final values must be documented in `docs/retrieval.md` and the change record.
+final values must be documented in `docs/guide/03-recognition-and-retrieval.md` and the change record.
 
 ### 9.2 Scoring requirements
 

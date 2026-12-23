@@ -198,27 +198,32 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
   const resolutions = [...phraseResolutions];
   const ambiguities = [];
   const tokens = [];
+  const tokenDetails = [];
   const layersUsed = new Set(phraseResolutions.map((resolution) => resolution.layer));
 
   for (const token of content) {
     const normalizedToken = normalizeComparable(token);
     const exactEntry = lexicon.entries.get(normalizedToken);
     if (exactEntry) {
-      tokens.push(normalizeComparable(exactEntry.canonical));
+      const canonicalToken = normalizeComparable(exactEntry.canonical);
+      tokens.push(canonicalToken);
+      const layer = exactEntry.layer === 'synonym' ? 'synonym' : 'exact';
       resolutions.push({
         original: token,
-        layer: exactEntry.layer === 'synonym' ? 'synonym' : 'exact',
+        layer,
         term: exactEntry.term,
         canonical: exactEntry.canonical,
         score: 1
       });
-      layersUsed.add(exactEntry.layer === 'synonym' ? 'synonym' : 'exact');
+      tokenDetails.push({ token: canonicalToken, original: token, layer, score: 1 });
+      layersUsed.add(layer);
       continue;
     }
 
     const synonymEntry = lexicon.synonymsMap.get(normalizedToken);
     if (synonymEntry) {
-      tokens.push(normalizeComparable(synonymEntry.canonical));
+      const canonicalToken = normalizeComparable(synonymEntry.canonical);
+      tokens.push(canonicalToken);
       resolutions.push({
         original: token,
         layer: 'synonym',
@@ -227,6 +232,7 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
         score: 1,
         synonym: synonymEntry.synonym
       });
+      tokenDetails.push({ token: canonicalToken, original: token, layer: 'synonym', score: 1 });
       layersUsed.add('synonym');
       continue;
     }
@@ -240,6 +246,7 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
         canonical: token,
         score: 1
       });
+      tokenDetails.push({ token: normalizedToken, original: token, layer: 'exact', score: 1 });
       layersUsed.add('exact');
       continue;
     }
@@ -259,17 +266,25 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
         options: match.options.map((option) => option.term),
         score: match.best?.score ?? 0
       });
+      tokenDetails.push({ token, original: token, layer: 'similarity', score: match.best?.score ?? 0, tie: true });
       layersUsed.add('similarity');
       continue;
     }
 
     if (match.best) {
-      tokens.push(normalizeComparable(match.best.canonical));
+      const canonicalToken = normalizeComparable(match.best.canonical);
+      tokens.push(canonicalToken);
       resolutions.push({
         original: token,
         layer: 'similarity',
         term: match.best.term,
         canonical: match.best.canonical,
+        score: match.best.score
+      });
+      tokenDetails.push({
+        token: canonicalToken,
+        original: token,
+        layer: 'similarity',
         score: match.best.score
       });
       layersUsed.add('similarity');
@@ -283,6 +298,7 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
       canonical: token,
       score: 0
     });
+    tokenDetails.push({ token: normalizedToken, original: token, layer: 'none', score: 0 });
   }
 
   return {
@@ -290,6 +306,7 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
     normalizedWithPhrases: phraseText,
     allTokens,
     tokens: tokens.filter(Boolean),
+    tokenDetails: tokenDetails.filter((detail) => detail.token),
     resolutions,
     ambiguities,
     layersUsed: [...layersUsed]

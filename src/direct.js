@@ -1,149 +1,144 @@
-import { normalizeText, tokensMatch } from './normalizer.js';
-import { stringSimilarity } from './similarity.js';
+import { normalizeText } from './normalizer.js';
 import { sanitizeText } from './sanitize.js';
 
-function tokenCoverage(queryTokens, targetTokens) {
-  if (queryTokens.length === 0) return 0;
-  let count = 0;
-  for (const token of queryTokens) {
-    if (targetTokens.some((other) => tokensMatch(token, other))) count += 1;
-  }
-  return count / queryTokens.length;
-}
-
-function jaccard(a, b) {
-  if (a.length === 0 && b.length === 0) return 0;
-  const setA = new Set(a);
-  const setB = new Set(b);
-  let intersection = 0;
-  for (const token of setA) {
-    if (setB.has(token)) intersection += 1;
-  }
-  const union = setA.size + setB.size - intersection;
-  return union === 0 ? 0 : intersection / union;
-}
-
-export function findDirectQA({ queryNorm, queryTokens, candidates }) {
-  let best = null;
-  for (const candidate of candidates) {
-    if (candidate.type !== 'qa') continue;
-    const item = candidate.item;
-    const coverage = tokenCoverage(queryTokens, item.questionTokens);
-    const reverseCoverage = tokenCoverage(item.questionTokens, queryTokens);
-    const stringSim = stringSimilarity(queryNorm, item.questionNorm);
-    const jac = jaccard(queryTokens, item.questionTokens);
-    const combined = 0.58 * coverage + 0.22 * stringSim + 0.2 * jac;
-    const isDirect =
-      (coverage >= 0.8 && combined >= 0.7) ||
-      (stringSim >= 0.86 && coverage >= 0.6) ||
-      (queryTokens.length > 0 && coverage === 1 && reverseCoverage >= 0.6 && combined >= 0.66);
-
-    if (isDirect) {
-      const record = { ...candidate, directScore: combined, directCoverage: coverage };
-      if (!best || record.directScore > best.directScore) best = record;
-    }
-  }
-  return best;
-}
-
-export function findDirectChunk({ queryNorm, queryTokens, candidates }) {
-  let best = null;
-  for (const candidate of candidates) {
-    if (candidate.type !== 'chunk') continue;
-    const chunk = candidate.item;
-    const coverage = tokenCoverage(queryTokens, chunk.textTokens);
-    const titleCoverage = tokenCoverage(queryTokens, chunk.titleTokens);
-    const phraseMatch =
-      queryNorm.length >= 4 &&
-      (chunk.textNorm.includes(queryNorm) || chunk.titleNorm.includes(queryNorm));
-    const combinedCoverage = Math.max(coverage, titleCoverage);
-    const isDirect =
-      phraseMatch ||
-      (combinedCoverage >= 0.75 && candidate.bodyScore >= 0.55) ||
-      (combinedCoverage === 1 && queryTokens.length >= 2);
-
-    if (isDirect) {
-      const record = {
-        ...candidate,
-        directScore: candidate.score + (phraseMatch ? 0.5 : 0),
-        directCoverage: combinedCoverage
-      };
-      if (!best || record.directScore > best.directScore) best = record;
-    }
-  }
-  return best;
-}
-
-function coveredTokens(picks) {
-  const covered = [];
-  for (const pick of picks) {
-    const tokens = candidateTokens(pick);
-    for (const token of tokens) {
-      if (!covered.some((existing) => tokensMatch(existing, token))) covered.push(token);
-    }
-  }
-  return covered;
-}
-
-function candidateTokens(candidate) {
+function normalizedAnswerKey(candidate) {
   if (candidate.type === 'qa') {
-    return [...candidate.item.questionTokens, ...candidate.item.answerTokens];
+    return candidate.item.answerNormFull ?? normalizeText(candidate.item.answer);
   }
-  return candidate.item.textTokens;
+  return candidate.item.textNormFull ?? normalizeText(candidate.item.text);
 }
 
-function contributesNew(candidate, currentCovered, queryTokens) {
-  const tokens = candidateTokens(candidate);
-  return queryTokens.some(
-    (queryToken) =>
-      tokens.some((token) => tokensMatch(queryToken, token)) &&
-      !currentCovered.some((covered) => tokensMatch(queryToken, covered))
+function isSameItem(a, b) {
+  return a.type === b.type && a.item.id === b.item.id;
+}
+
+function isDuplicateSameAnswer(a, b) {
+  const keyA = normalizedAnswerKey(a);
+  const keyB = normalizedAnswerKey(b);
+  return Boolean(keyA && keyB && keyA === keyB);
+}
+
+export function findExactQA(queryPhrase, base) {
+  const normalizedQuery = normalizeText(queryPhrase);
+  if (!normalizedQuery || !base?.qa) return null;
+  for (const item of base.qa) {
+    if (item.questionNormFull === normalizedQuery) return item;
+    if (Array.isArray(item.aliasNorms) && item.aliasNorms.includes(normalizedQuery)) return item;
+  }
+  return null;
+}
+
+export function findCompetitor(top, candidates) {
+  for (const candidate of candidates) {
+    if (candidate === top || isSameItem(candidate, top)) continue;
+    if (isDuplicateSameAnswer(candidate, top)) continue;
+    return candidate;
+  }
+  return null;
+}
+
+export function computeMargin(top, competitor, retrieval) {
+  if (!competitor) {
+    return {
+      delta: null,
+      ratio: null,
+      pass: true,
+      competitorId: null,
+      competitorScore: null
+    };
+  }
+  const delta = top.score - competitor.score;
+  const ratio = competitor.score > 0 ? top.score / competitor.score : Number.POSITIVE_INFINITY;
+  const pass = delta >= retrieval.directMarginDelta && ratio >= retrieval.directMarginRatio;
+  return {
+    delta,
+    ratio: Number.isFinite(ratio) ? ratio : null,
+    pass,
+    competitorId: competitor.item.id,
+    competitorScore: competitor.score
+  };
+}
+
+function isMultiPartQuery(queryPhrase, rawQuestion) {
+  const source = typeof rawQuestion === 'string' && rawQuestion.trim() ? rawQuestion : queryPhrase;
+  if (!source) return false;
+  if (/[,;]/.test(source)) return true;
+  return /\s+e\s+/i.test(source);
+}
+
+function candidateTermContributions(candidate) {
+  const map = new Map();
+  for (const matched of candidate.matchedTerms ?? []) {
+    const contribution = (matched.idf ?? 0) * (matched.weight ?? 0);
+    const existing = map.get(matched.termIndex) ?? 0;
+    if (contribution > existing) map.set(matched.termIndex, contribution);
+  }
+  return map;
+}
+
+function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestion) {
+  if (!isMultiPartQuery(queryPhrase, rawQuestion)) return null;
+  const usable = candidates.filter(
+    (candidate) =>
+      !candidate.weakFuzzy &&
+      !candidate.weakFuzzyStem &&
+      candidate.weightedCoverage >= 0.2 &&
+      candidate.score >= retrieval.minEvidenceFloor
   );
-}
-
-export function findCombinedAnswer({ queryTokens, candidates }) {
-  if (queryTokens.length < 2) return null;
-
-  const usable = candidates.filter((candidate) => {
-    const tokens = candidateTokens(candidate);
-    const coverage = tokenCoverage(queryTokens, tokens);
-    return coverage >= 0.25 && candidate.score >= 0.25;
-  });
-
   if (usable.length < 2) return null;
 
-  const picks = [];
-  let covered = [];
+  const totalQueryIdf = usable[0].totalQueryIdf ?? 0;
+  if (totalQueryIdf <= 0) return null;
 
-  for (const candidate of usable) {
-    if (picks.length >= 3) break;
-    const tokens = candidateTokens(candidate);
-    const overlap = tokenCoverage(tokens, covered);
-    const newCoverage = contributesNew(candidate, covered, queryTokens);
-    if (picks.length === 0) {
-      const queryCoverage = tokenCoverage(queryTokens, tokens);
-      if (queryCoverage >= 0.25) {
-        picks.push(candidate);
-        covered = coveredTokens(picks);
+  const picks = [];
+  const covered = new Map();
+
+  while (picks.length < 3) {
+    let best = null;
+    let bestGain = 0;
+    for (const candidate of usable) {
+      if (picks.includes(candidate)) continue;
+      const contributions = candidateTermContributions(candidate);
+      let newWeight = 0;
+      let overlapWeight = 0;
+      for (const [termIndex, contribution] of contributions.entries()) {
+        const already = covered.get(termIndex) ?? 0;
+        if (already > 0) overlapWeight += contribution;
+        else newWeight += contribution;
       }
-      continue;
+      if (newWeight <= 0) continue;
+      const gain = newWeight - 0.35 * overlapWeight + 0.02 * Math.min(candidate.score, 5);
+      if (gain > bestGain || (gain === bestGain && best && candidate.score > best.score)) {
+        bestGain = gain;
+        best = candidate;
+      }
     }
-    if (newCoverage && overlap < 0.75) {
-      picks.push(candidate);
-      covered = coveredTokens(picks);
+    if (!best) break;
+    picks.push(best);
+    const contributions = candidateTermContributions(best);
+    for (const [termIndex, contribution] of contributions.entries()) {
+      covered.set(termIndex, Math.max(covered.get(termIndex) ?? 0, contribution));
     }
   }
 
   if (picks.length < 2 || picks.length > 3) return null;
-  const unionCoverage = tokenCoverage(queryTokens, covered);
-  if (unionCoverage < 0.85) return null;
 
-  // Every pick must contribute at least one query token.
   for (const pick of picks) {
     const others = picks.filter((entry) => entry !== pick);
-    const otherCovered = coveredTokens(others);
-    if (!contributesNew(pick, otherCovered, queryTokens)) return null;
+    const otherCovered = new Set();
+    for (const other of others) {
+      for (const termIndex of candidateTermContributions(other).keys()) otherCovered.add(termIndex);
+    }
+    const contributes = [...candidateTermContributions(pick).keys()].some(
+      (termIndex) => !otherCovered.has(termIndex)
+    );
+    if (!contributes) return null;
   }
+
+  let unionWeight = 0;
+  for (const contribution of covered.values()) unionWeight += contribution;
+  const unionCoverage = Math.min(1, unionWeight / totalQueryIdf);
+  if (unionCoverage < retrieval.combinedWeightedCoverage) return null;
 
   return { picks, coverage: unionCoverage };
 }
@@ -175,36 +170,149 @@ export function formatCombinedAnswer(picks, knownLinks = []) {
   return sanitizeText(parts.join('\n\n'), { links, knownLinks });
 }
 
-export function answerDirect({ queryNorm, queryTokens, candidates, knownLinks }) {
-  const qa = findDirectQA({ queryNorm, queryTokens, candidates });
-  if (qa) {
-    const cleaned = sanitizeText(qa.item.answer, {
-      links: qa.item.links ?? [],
+function sanitizeDirectItem(candidate, knownLinks) {
+  const rawText = candidate.type === 'qa' ? candidate.item.answer : candidate.item.text;
+  const cleaned = sanitizeText(rawText, {
+    links: candidate.item.links ?? [],
+    knownLinks
+  });
+  const item =
+    candidate.type === 'qa'
+      ? {
+          type: 'qa',
+          id: candidate.item.id,
+          question: candidate.item.question,
+          topic: candidate.item.topic
+        }
+      : {
+          type: 'chunk',
+          id: candidate.item.id,
+          title: candidate.item.title,
+          theme: candidate.item.theme
+        };
+  return { text: cleaned.text, links: cleaned.links, item };
+}
+
+function evaluateQAEligibility(candidate, candidates, retrieval, multiPart) {
+  if (!candidate) return { eligible: false, reason: 'no-qa-candidate' };
+  if (candidate.weakFuzzyStem || candidate.weakFuzzy) return { eligible: false, reason: 'weak-fuzzy' };
+  if (candidate.weightedCoverage < retrieval.directWeightedCoverage) {
+    return { eligible: false, reason: 'weighted-coverage' };
+  }
+  if (multiPart && candidate.weightedCoverage < 0.85) {
+    return { eligible: false, reason: 'partial-multipart' };
+  }
+  if (!candidate.strongFieldMatched && !candidate.phraseMatch) {
+    return { eligible: false, reason: 'no-strong-field' };
+  }
+  if (
+    !candidate.phraseMatch &&
+    (candidate.strongFieldWeightedCoverage ?? 0) < retrieval.directWeightedCoverage
+  ) {
+    return { eligible: false, reason: 'strong-field-coverage' };
+  }
+  if (candidate.score < retrieval.minEvidenceFloor) {
+    return { eligible: false, reason: 'score-floor' };
+  }
+  const competitor = findCompetitor(candidate, candidates);
+  const margin = computeMargin(candidate, competitor, retrieval);
+  if (!margin.pass) return { eligible: false, reason: 'margin', margin };
+  return { eligible: true, margin };
+}
+
+function evaluateChunkEligibility(candidate, candidates, retrieval, multiPart) {
+  if (!candidate) return { eligible: false, reason: 'no-chunk-candidate' };
+  if (candidate.weakFuzzyStem || candidate.weakFuzzy) return { eligible: false, reason: 'weak-fuzzy' };
+  if (candidate.weightedCoverage < retrieval.chunkWeightedCoverage) {
+    return { eligible: false, reason: 'weighted-coverage' };
+  }
+  if (multiPart && candidate.weightedCoverage < 0.85) {
+    return { eligible: false, reason: 'partial-multipart' };
+  }
+  const strongEvidence =
+    candidate.strongFieldMatched ||
+    candidate.phraseMatch ||
+    candidate.bodyWeightedCoverage >= 0.9;
+  if (!strongEvidence) return { eligible: false, reason: 'no-strong-field' };
+  if (candidate.score < retrieval.minEvidenceFloor) {
+    return { eligible: false, reason: 'score-floor' };
+  }
+  const competitor = findCompetitor(candidate, candidates);
+  const margin = computeMargin(candidate, competitor, retrieval);
+  if (!margin.pass) return { eligible: false, reason: 'margin', margin };
+  return { eligible: true, margin };
+}
+
+export function answerDirect({
+  queryPhrase,
+  question,
+  candidates,
+  knownLinks = [],
+  base,
+  retrieval,
+  exactQa
+}) {
+  const exact = exactQa ?? findExactQA(queryPhrase, base);
+  if (exact) {
+    const cleaned = sanitizeText(exact.answer, {
+      links: exact.links ?? [],
       knownLinks
     });
     return {
       match: 'qa',
       text: cleaned.text,
       links: cleaned.links,
-      items: [{ type: 'qa', id: qa.item.id, question: qa.item.question, topic: qa.item.topic }]
+      items: [{ type: 'qa', id: exact.id, question: exact.question, topic: exact.topic }],
+      decision: {
+        route: 'direct',
+        reason: 'exact-question-or-alias',
+        topCandidateId: exact.id,
+        weightedCoverage: 1,
+        margin: null
+      }
     };
   }
 
-  const chunk = findDirectChunk({ queryNorm, queryTokens, candidates });
-  if (chunk) {
-    const cleaned = sanitizeText(chunk.item.text, {
-      links: chunk.item.links ?? [],
-      knownLinks
-    });
+  const multiPart = isMultiPartQuery(queryPhrase, question);
+  const qaCandidate = candidates.find((candidate) => candidate.type === 'qa');
+  const qaEvaluation = evaluateQAEligibility(qaCandidate, candidates, retrieval, multiPart);
+  if (qaEvaluation.eligible) {
+    const cleaned = sanitizeDirectItem(qaCandidate, knownLinks);
+    return {
+      match: 'qa',
+      text: cleaned.text,
+      links: cleaned.links,
+      items: [cleaned.item],
+      decision: {
+        route: 'direct',
+        reason: 'qa-evidence',
+        topCandidateId: qaCandidate.item.id,
+        weightedCoverage: qaCandidate.weightedCoverage,
+        margin: qaEvaluation.margin
+      }
+    };
+  }
+
+  const chunkCandidate = candidates.find((candidate) => candidate.type === 'chunk');
+  const chunkEvaluation = evaluateChunkEligibility(chunkCandidate, candidates, retrieval, multiPart);
+  if (chunkEvaluation.eligible) {
+    const cleaned = sanitizeDirectItem(chunkCandidate, knownLinks);
     return {
       match: 'chunk',
       text: cleaned.text,
       links: cleaned.links,
-      items: [{ type: 'chunk', id: chunk.item.id, title: chunk.item.title, theme: chunk.item.theme }]
+      items: [cleaned.item],
+      decision: {
+        route: 'direct',
+        reason: 'chunk-evidence',
+        topCandidateId: chunkCandidate.item.id,
+        weightedCoverage: chunkCandidate.weightedCoverage,
+        margin: chunkEvaluation.margin
+      }
     };
   }
 
-  const combined = findCombinedAnswer({ queryTokens, candidates });
+  const combined = selectCombinedCandidates(candidates, queryPhrase, retrieval, question);
   if (combined) {
     const cleaned = formatCombinedAnswer(combined.picks, knownLinks);
     return {
@@ -215,9 +323,18 @@ export function answerDirect({ queryNorm, queryTokens, candidates, knownLinks })
         type: pick.type,
         id: pick.item.id,
         label: labelForCandidate(pick)
-      }))
+      })),
+      decision: {
+        route: 'combined',
+        reason: 'combined-weighted-coverage',
+        topCandidateId: combined.picks[0].item.id,
+        weightedCoverage: combined.coverage,
+        margin: null
+      }
     };
   }
 
   return null;
 }
+
+export { isMultiPartQuery };

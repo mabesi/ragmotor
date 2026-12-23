@@ -9,7 +9,7 @@ const base = {
   ]
 };
 
-test('sem resposta com sugestao de palavra semelhante', async () => {
+test('no answer with a similar-word suggestion', async () => {
   const motor = createRagMotor({ base });
   const result = await motor.ask('como conecao a conta');
 
@@ -21,7 +21,7 @@ test('sem resposta com sugestao de palavra semelhante', async () => {
   assert.ok(result.topics.includes('conexão'));
 });
 
-test('sem resposta sem palavra semelhante oferece tema, pergunta vizinha e contato por ultimo', async () => {
+test('no answer without a similar word offers topic, nearby question, and contact last', async () => {
   const motor = createRagMotor({
     base,
     contact: { name: 'Suporte', address: '/suporte' }

@@ -23,7 +23,7 @@ const base = {
   ]
 };
 
-test('resposta direta sem modelo devolve resposta guardada da base', async () => {
+test('direct answer without model returns the stored base answer', async () => {
   let modelCalled = false;
   const motor = createRagMotor({
     base,
@@ -49,7 +49,7 @@ test('resposta direta sem modelo devolve resposta guardada da base', async () =>
   assert.equal(modelCalled, false);
 });
 
-test('documento solto e fatiado por assunto e trecho responde sozinho', async () => {
+test('loose document is sliced by topic and a chunk answers on its own', async () => {
   const motor = createRagMotor({ base });
   const stats = motor.getStats();
   assert.equal(stats.chunkCount, 2);
@@ -61,7 +61,7 @@ test('documento solto e fatiado por assunto e trecho responde sozinho', async ()
   assert.doesNotMatch(result.text, /trocar de plano/i);
 });
 
-test('base ja fatiada e tratada igual a documento solto', async () => {
+test('pre-sliced base is handled like a loose document', async () => {
   const motor = createRagMotor({
     base: {
       chunks: [
@@ -76,7 +76,7 @@ test('base ja fatiada e tratada igual a documento solto', async () => {
   assert.match(result.text, /segunda via do boleto/i);
 });
 
-test('dois itens juntos respondem sem modelo e sao entregues organizados', async () => {
+test('two items together answer without model and are delivered organized', async () => {
   let modelCalled = false;
   const motor = createRagMotor({
     base,
@@ -103,7 +103,7 @@ test('dois itens juntos respondem sem modelo e sao entregues organizados', async
   assert.equal(modelCalled, false);
 });
 
-test('contexto anterior desempata tema ambiguo', async () => {
+test('previous context breaks an ambiguous topic tie', async () => {
   const motor = createRagMotor({
     base: {
       chunks: [
@@ -126,7 +126,7 @@ test('contexto anterior desempata tema ambiguo', async () => {
   assert.match(address.text, /alterar o endereço/i);
 });
 
-test('sinonimo do dono e primeira camada de reconhecimento', async () => {
+test('owner synonym is the first recognition layer', async () => {
   const motor = createRagMotor({
     base,
     terms: {

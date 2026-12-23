@@ -108,6 +108,15 @@ function formatContext(context) {
   return lines.join('\n');
 }
 
+function formatEvidence(evidence) {
+  return evidence
+    .map((entry) => {
+      const label = entry.type === 'qa' ? 'Pergunta' : 'Documento';
+      return `[${entry.type}:${entry.id}] ${label}: ${entry.title}\n${entry.text}`;
+    })
+    .join('\n\n');
+}
+
 function formatBaseContext(candidates, base) {
   const sections = [];
   const seen = new Set();
@@ -120,30 +129,40 @@ function formatBaseContext(candidates, base) {
   for (const candidate of candidates.slice(0, 8)) {
     if (candidate.type === 'qa') {
       const item = candidate.item;
-      add(`qa:${item.id}`, `Pergunta: ${item.question}\nResposta: ${item.answer}`);
+      add(`qa:${item.id}`, `[qa:${item.id}] Pergunta: ${item.question}\nResposta: ${item.answer}`);
     } else {
       const chunk = candidate.item;
       add(
         `chunk:${chunk.id}`,
-        `Documento: ${chunk.title}${chunk.theme ? ` (tema: ${chunk.theme})` : ''}\n${chunk.text}`
+        `[chunk:${chunk.id}] Documento: ${chunk.title}${chunk.theme ? ` (tema: ${chunk.theme})` : ''}\n${chunk.text}`
       );
     }
   }
 
   if (sections.length === 0) {
-    for (const item of base.qa.slice(0, 12)) {
-      add(`qa:${item.id}`, `Pergunta: ${item.question}\nResposta: ${item.answer}`);
+    for (const item of base.qa.slice(0, 4)) {
+      add(`qa:${item.id}`, `[qa:${item.id}] Pergunta: ${item.question}\nResposta: ${item.answer}`);
     }
-    for (const chunk of base.chunks.slice(0, 12)) {
-      add(`chunk:${chunk.id}`, `Documento: ${chunk.title}\n${chunk.text}`);
+    for (const chunk of base.chunks.slice(0, 4)) {
+      add(`chunk:${chunk.id}`, `[chunk:${chunk.id}] Documento: ${chunk.title}\n${chunk.text}`);
     }
   }
   return sections.join('\n\n');
 }
 
-function formatLinks(base, candidates) {
+function formatLinks(base, candidates, evidence) {
   const links = [];
-  for (const item of [...(candidates ?? []).map((candidate) => candidate.item), ...base.qa, ...base.chunks]) {
+  const itemIds = new Set((evidence ?? []).map((entry) => `${entry.type}:${entry.id}`));
+  const sourceItems = [];
+  for (const candidate of candidates ?? []) {
+    if (itemIds.size === 0 || itemIds.has(`${candidate.type}:${candidate.item.id}`)) {
+      sourceItems.push(candidate.item);
+    }
+  }
+  if (sourceItems.length === 0 && itemIds.size === 0) {
+    sourceItems.push(...base.qa, ...base.chunks);
+  }
+  for (const item of sourceItems) {
     for (const link of item.links ?? []) {
       if (!links.some((existing) => existing.address === link.address && existing.name === link.name)) {
         links.push(link);
@@ -158,6 +177,7 @@ export function assembleModelRequest({
   level,
   context,
   candidates,
+  evidence,
   base,
   terms,
   termContext,
@@ -175,8 +195,10 @@ export function assembleModelRequest({
             .join(', ')
       : '';
 
-  const baseContext = formatBaseContext(candidates, base);
-  const linkList = formatLinks(base, candidates);
+  const baseContext = Array.isArray(evidence)
+    ? formatEvidence(evidence)
+    : formatBaseContext(candidates, base);
+  const linkList = formatLinks(base, candidates, evidence);
   const ownerTerms = Array.isArray(terms)
     ? terms
         .map((entry) => (typeof entry === 'string' ? entry : `${entry.term}${entry.synonyms?.length ? ` (${entry.synonyms.join(', ')})` : ''}`))

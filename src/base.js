@@ -1,5 +1,11 @@
-import { tokenize } from './normalizer.js';
+import { normalizeText, tokenize } from './normalizer.js';
 import { chunkDocuments } from './chunker.js';
+import { buildRetrievalIndex } from './retrieval/index.js';
+
+const MAX_ALIASES = 20;
+const MAX_KEYWORDS = 30;
+const ALIAS_KEYS = ['aliases', 'alternativeQuestions', 'perguntasAlternativas'];
+const KEYWORD_KEYS = ['keywords', 'palavrasChave'];
 
 function normalizeLinks(links) {
   if (!Array.isArray(links)) return [];
@@ -12,6 +18,42 @@ function normalizeLinks(links) {
     .filter((link) => link.name && link.address);
 }
 
+function normalizeStringList(value, cap) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const entry of value) {
+    if (typeof entry !== 'string') continue;
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    const key = normalizeText(trimmed);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(trimmed);
+    if (result.length >= cap) break;
+  }
+  return result;
+}
+
+function readOwnList(object, keys, cap) {
+  if (!object || typeof object !== 'object') return undefined;
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(object, key)) {
+      return normalizeStringList(object[key], cap);
+    }
+  }
+  return undefined;
+}
+
+function readList(object, keys, cap) {
+  const own = readOwnList(object, keys, cap);
+  return own ?? [];
+}
+
+function slugify(value) {
+  return normalizeText(value).replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
+}
+
 function normalizeQAItem(item, index) {
   if (!item || typeof item !== 'object') return null;
   const question = String(
@@ -22,14 +64,21 @@ function normalizeQAItem(item, index) {
   ).trim();
   if (!question || !answer) return null;
   const topic = String(item.topic ?? item.tema ?? item.subject ?? '').trim();
+  const aliases = readList(item, ALIAS_KEYS, MAX_ALIASES);
+  const keywords = readList(item, KEYWORD_KEYS, MAX_KEYWORDS);
   return {
     id: String(item.id ?? `qa-${index + 1}`),
     question,
     questionTokens: tokenize(question),
     questionNorm: tokenize(question).join(' '),
+    questionNormFull: normalizeText(question),
     answer,
     answerTokens: tokenize(answer),
     answerNorm: tokenize(answer).join(' '),
+    answerNormFull: normalizeText(answer),
+    aliases,
+    aliasNorms: aliases.map((alias) => normalizeText(alias)),
+    keywords,
     topic,
     links: normalizeLinks(item.links ?? item.vinculos)
   };
@@ -40,6 +89,8 @@ function normalizeChunk(chunk, index) {
   if (!text) return null;
   const title = String(chunk.title ?? chunk.titulo ?? '').trim();
   const theme = String(chunk.theme ?? chunk.tema ?? chunk.topic ?? '').trim();
+  const aliases = readList(chunk, ALIAS_KEYS, MAX_ALIASES);
+  const keywords = readList(chunk, KEYWORD_KEYS, MAX_KEYWORDS);
   return {
     id: String(chunk.id ?? `chunk-${index + 1}`),
     title,
@@ -48,8 +99,12 @@ function normalizeChunk(chunk, index) {
     text,
     textTokens: tokenize(text),
     textNorm: tokenize(text).join(' '),
+    textNormFull: normalizeText(text),
     titleTokens: tokenize(`${title} ${theme}`),
     titleNorm: tokenize(`${title} ${theme}`).join(' '),
+    aliases,
+    aliasNorms: aliases.map((alias) => normalizeText(alias)),
+    keywords,
     links: normalizeLinks(chunk.links)
   };
 }
@@ -122,7 +177,20 @@ function deriveTopics(qa, chunks) {
     .map(([token]) => token);
 }
 
-export function prepareBase(base) {
+function inheritChunkMetadata(chunk, doc) {
+  if (!chunk || typeof chunk !== 'object') return chunk;
+  const docAliases = readList(doc, ALIAS_KEYS, MAX_ALIASES);
+  const docKeywords = readList(doc, KEYWORD_KEYS, MAX_KEYWORDS);
+  const ownAliases = readOwnList(chunk, ALIAS_KEYS, MAX_ALIASES);
+  const ownKeywords = readOwnList(chunk, KEYWORD_KEYS, MAX_KEYWORDS);
+  return {
+    ...chunk,
+    aliases: ownAliases !== undefined ? ownAliases : docAliases,
+    keywords: ownKeywords !== undefined ? ownKeywords : docKeywords
+  };
+}
+
+export function prepareBase(base, options = {}) {
   const rawQA = collectRawQA(base);
   const qa = rawQA.map(normalizeQAItem).filter(Boolean);
 
@@ -130,30 +198,75 @@ export function prepareBase(base) {
   const rawChunks = [];
   for (const doc of rawDocuments) {
     if (doc && Array.isArray(doc.chunks)) {
+      let chunkIndex = 0;
       for (const chunk of doc.chunks) {
+        const baseChunk = typeof chunk === 'string' ? { text: chunk } : chunk;
+        const withMetadata = inheritChunkMetadata(baseChunk, doc);
+        const title = withMetadata?.title ?? doc.title;
+        let id = withMetadata?.id;
+        if (!id && doc.id) {
+          const suffix = slugify(title || `trecho-${chunkIndex + 1}`);
+          id = `${doc.id}:${suffix || `trecho-${chunkIndex + 1}`}`;
+        }
         rawChunks.push({
-          ...(typeof chunk === 'string' ? { text: chunk } : chunk),
-          title: chunk?.title ?? doc.title,
-          links: chunk?.links ?? doc.links
+          ...withMetadata,
+          id,
+          title,
+          links: withMetadata?.links ?? doc.links
         });
+        chunkIndex += 1;
       }
     } else if (doc && Array.isArray(doc.trechos)) {
+      let chunkIndex = 0;
       for (const chunk of doc.trechos) {
+        const baseChunk = typeof chunk === 'string' ? { text: chunk } : chunk;
+        const withMetadata = inheritChunkMetadata(baseChunk, doc);
+        const title = withMetadata?.title ?? doc.title;
+        let id = withMetadata?.id;
+        if (!id && doc.id) {
+          const suffix = slugify(title || `trecho-${chunkIndex + 1}`);
+          id = `${doc.id}:${suffix || `trecho-${chunkIndex + 1}`}`;
+        }
         rawChunks.push({
-          ...(typeof chunk === 'string' ? { text: chunk } : chunk),
-          title: chunk?.title ?? doc.title,
-          links: chunk?.links ?? doc.links
+          ...withMetadata,
+          id,
+          title,
+          links: withMetadata?.links ?? doc.links
         });
+        chunkIndex += 1;
       }
-    } else {
-      rawChunks.push(...chunkDocuments([doc]));
+    } else if (doc) {
+      const docAliases = readList(doc, ALIAS_KEYS, MAX_ALIASES);
+      const docKeywords = readList(doc, KEYWORD_KEYS, MAX_KEYWORDS);
+      const generated = chunkDocuments([doc]);
+      generated.forEach((chunk, chunkIndex) => {
+        let id = chunk.id;
+        if (!id && doc.id) {
+          const suffix = slugify(chunk.title || `trecho-${chunkIndex + 1}`);
+          id = `${doc.id}:${suffix || `trecho-${chunkIndex + 1}`}`;
+        }
+        rawChunks.push({
+          ...chunk,
+          id,
+          aliases: docAliases,
+          keywords: docKeywords,
+          links: chunk.links ?? doc.links
+        });
+      });
     }
   }
   const chunks = rawChunks.map(normalizeChunk).filter(Boolean);
 
-  return {
+  const prepared = {
     qa,
     chunks,
     topics: deriveTopics(qa, chunks)
   };
+
+  prepared.index = buildRetrievalIndex(prepared, {
+    lexicon: options.lexicon,
+    protectedTerms: options.protectedTerms
+  });
+
+  return prepared;
 }
