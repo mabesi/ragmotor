@@ -22,7 +22,7 @@ The host supplies the base in memory to `createRagMotor` or `updateBase`. ragmot
 - `aliases`: optional string array, alternative questions; cap 20 per item.
 - `keywords`: optional string array, discriminative terms; cap 30 per item; not answer text.
 - `topic`: optional; used for topic/context boosts, combined labels, no-answer topics.
-- `links`: optional `{ name, address }[]`; returned separately from `text`.
+- `links`: optional `{ name, address }[]`; returned separately from `text` and used as fallback host-supplied deeper material for advanced answers.
 
 Compatibility names accepted: `pergunta`, `q`, `title`; `resposta`, `a`, `text`, `content`; `alternativeQuestions`, `perguntasAlternativas`; `palavrasChave`; `tema`, `subject`; `vinculos`.
 
@@ -47,7 +47,7 @@ Compatibility names accepted: `pergunta`, `q`, `title`; `resposta`, `a`, `text`,
 
 ## Host responsibilities
 
-The host owns content quality, public/internal content separation, privacy, unanswered-question storage, rate limiting, rendering, and model key management.
+The host owns content quality, public/internal content separation, privacy, conversation storage (supplying up to the last 8 interactions plus a short summary with topic changes marked and keeping the returned `contextSummary`), unanswered-question storage, rate limiting, rendering, deeper material for advanced answers (`deeperMaterial`), and model key management. Final answer text from the motor is always zero-backstage: backstage/origin mentions, ids/slugs, raw/encoded links, and quota/provider wording never ship.
 
 ## Related
 

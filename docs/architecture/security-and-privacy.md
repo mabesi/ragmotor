@@ -24,7 +24,7 @@
 
 ## Output and link sanitization
 
-The motor removes raw markdown, HTML tags, code fences, loose routes, and raw URLs from `text`, and returns links separately as `{ name, address }`.
+The motor removes raw markdown, HTML tags, code fences, loose routes, raw URLs, percent-encoded link fragments, internal ids/slugs, and backstage/origin mentions (knowledge base, FAQ, sources, models/providers, quota) from `text`, and returns links separately as `{ name, address }`. The hard zero-backstage gate recomposes without them or returns the host standard no-answer; quota/provider wording always becomes no-answer.
 
 The host must still:
 
@@ -54,7 +54,7 @@ Use synthetic bases and clearly fake keys.
 
 ## Conversation context
 
-Conversation context is supplied by the host per call and is not stored by the motor. Send only the minimum recent interactions and summary needed for the current question, and follow your privacy policy for what the host retains.
+Conversation context is supplied by the host per call and is not stored by the motor. The host sends the last 6–8 interactions plus a short summary with topic changes marked; the motor uses it to disambiguate/sustain dialogue and returns an updated `contextSummary` for the host to keep. Follow your privacy policy for what the host retains and what appears in interactions/summary. Backstage mentions in context are not repeated in final answers.
 
 ---
 

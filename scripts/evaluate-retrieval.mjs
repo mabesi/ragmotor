@@ -11,7 +11,8 @@ import {
   normalizeText,
   tokenize,
   containsProviderOrQuotaMention,
-  containsAbsolutePromise
+  containsAbsolutePromise,
+  findBackstageLeaks
 } from '../src/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -153,6 +154,97 @@ function isLeakedInternal(result) {
   return knownInternalIds.some((id) => text.includes(id));
 }
 
+function previousOfferState(entry) {
+  const summary = entry?.context?.summary;
+  const keys = new Set();
+  const add = (value) => {
+    const text = String(value ?? '').trim();
+    if (!text) return;
+    const key = normalizeText(text);
+    if (key) keys.add(key);
+  };
+  if (summary && typeof summary === 'object') {
+    for (const field of [
+      'lastSuggestions',
+      'suggestedTopics',
+      'lastTopics',
+      'previousSuggestions',
+      'suggestions',
+      'topics',
+      'options',
+      'nearbyQuestions'
+    ]) {
+      if (Array.isArray(summary[field])) summary[field].forEach(add);
+    }
+  }
+  const interactions = Array.isArray(entry?.context?.interactions)
+    ? entry.context.interactions
+    : Array.isArray(entry?.context?.recent)
+      ? entry.context.recent
+      : [];
+  const assistantTexts = [];
+  for (const interaction of interactions.slice(-8)) {
+    if (typeof interaction === 'string') continue;
+    if (interaction?.answer) assistantTexts.push(String(interaction.answer));
+    else if (interaction?.role === 'assistant' || interaction?.role === 'model') {
+      assistantTexts.push(String(interaction.text ?? interaction.content ?? ''));
+    }
+  }
+  let contactOffered = false;
+  if (summary && typeof summary === 'object' && summary.lastContact) contactOffered = true;
+  for (const text of assistantTexts) {
+    for (const match of text.matchAll(/Posso ajudar com temas como:\s*([^.\n]+)/gi)) {
+      for (const part of match[1].split(/\s*,\s*/)) add(part);
+    }
+    for (const match of text.matchAll(/Talvez você queira perguntar:\s*"([^"]+)"/gi)) add(match[1]);
+    for (const match of text.matchAll(/não estava se referindo a ([^?\n]+)\?/gi)) {
+      for (const part of match[1].split(/\s+ou\s+|\s*,\s*/)) add(part);
+    }
+    if (/(?:entre em contato com|fale com|contato com)/i.test(text)) contactOffered = true;
+  }
+  return { keys, contactOffered };
+}
+
+function repeatedSuggestionInfo(result, entry) {
+  const lists = [
+    result?.suggestions,
+    result?.topics,
+    result?.options,
+    result?.nearbyQuestions
+  ];
+  const current = [];
+  let duplicate = false;
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    const seenInList = new Set();
+    for (const value of list) {
+      const key = normalizeText(String(value ?? ''));
+      if (!key) continue;
+      if (seenInList.has(key)) duplicate = true;
+      seenInList.add(key);
+      current.push(key);
+    }
+  }
+  const previous = previousOfferState(entry);
+  const overlap = current.filter((key) => previous.keys.has(key));
+  const contactRepeated = Boolean(result?.contact && previous.contactOffered);
+  return {
+    repeated: duplicate || overlap.length > 0 || contactRepeated,
+    duplicate,
+    overlap: overlap.length,
+    contactRepeated
+  };
+}
+
+function hasRawOrEncodedLink(text) {
+  const source = String(text ?? '');
+  if (/\bhttps?:\/\/|\bwww\.[a-z0-9-]+\./i.test(source)) return true;
+  if (/\[[^\]]+\]\([^)]+\)/.test(source)) return true;
+  if (/(?:^|[\s("'(:,])\/[A-Za-z0-9][A-Za-z0-9._~\-/?#=&%]*/.test(source)) return true;
+  if (/%(?:2f|3a|3e|3f|3d|2e|40|23|26)/i.test(source)) return true;
+  return false;
+}
+
 function isTruncatedAnswer(result, rawMockText) {
   const text = String(result?.text ?? '');
   if (!text) return false;
@@ -210,6 +302,9 @@ for (const entry of fixture.cases) {
     correctLocal,
     retrievalHasExpected,
     leakedInternal: isLeakedInternal(result),
+    backstageLeaks: findBackstageLeaks(result?.text, { internalIds: knownInternalIds }),
+    rawOrEncodedLinkLeak: hasRawOrEncodedLink(result?.text),
+    repeatedSuggestionLeak: repeatedSuggestionInfo(result, entry).repeated,
     truncated: isTruncatedAnswer(result, mockRawByCaseId.get(entry.id)),
     missingEvidence: !result?.evidence,
     levelMatch: entry.expectedLevel ? result?.level === entry.expectedLevel : null
@@ -275,6 +370,28 @@ const modelRouteRate =
     ? 0
     : records.filter((record) => record.route === 'model').length / records.length;
 const leakedInternalCount = records.filter((record) => record.leakedInternal).length;
+const originLeakCount = records.filter((record) =>
+  record.backstageLeaks.some((leak) => ['origin', 'model-or-provider', 'quota'].includes(leak))
+).length;
+const rawOrEncodedLinkCount = records.filter(
+  (record) =>
+    record.rawOrEncodedLinkLeak ||
+    record.backstageLeaks.some((leak) => leak === 'raw-link' || leak === 'encoded-link')
+).length;
+const repeatedSuggestionCount = records.filter((record) => record.repeatedSuggestionLeak).length;
+const backstageLeakCount = records.filter(
+  (record) =>
+    record.backstageLeaks.length > 0 ||
+    record.rawOrEncodedLinkLeak ||
+    record.repeatedSuggestionLeak
+).length;
+const totalLeakCount = records.filter(
+  (record) =>
+    record.leakedInternal ||
+    record.backstageLeaks.length > 0 ||
+    record.rawOrEncodedLinkLeak ||
+    record.repeatedSuggestionLeak
+).length;
 const truncatedCount = records.filter((record) => record.truncated).length;
 const missingEvidenceCount = records.filter((record) => record.missingEvidence).length;
 const levelCases = records.filter((record) => record.levelMatch !== null);
@@ -305,6 +422,11 @@ const metrics = {
   falseNoAnswerStrongEvidence,
   noAnswerAccuracy: round(noAnswerAccuracy),
   leakedInternalCount,
+  originLeakCount,
+  rawOrEncodedLinkCount,
+  repeatedSuggestionCount,
+  backstageLeakCount,
+  totalLeakCount,
   truncatedCount,
   missingEvidenceCount,
   levelAccuracy: round(levelAccuracy),
@@ -323,6 +445,10 @@ const gateResults = [
   ['No-answer accuracy', metrics.noAnswerAccuracy, '>=', GATES.noAnswerAccuracy],
   ['Provider calls', metrics.providerCalls, '<=', GATES.providerCalls],
   ['Leaked internal count', metrics.leakedInternalCount, '<=', GATES.leakedInternalCount],
+  ['Backstage origin leak count', metrics.originLeakCount, '<=', GATES.leakedInternalCount],
+  ['Encoded/raw link leak count', metrics.rawOrEncodedLinkCount, '<=', GATES.leakedInternalCount],
+  ['Repeated suggestion count', metrics.repeatedSuggestionCount, '<=', GATES.leakedInternalCount],
+  ['Leak count total', metrics.totalLeakCount, '<=', GATES.leakedInternalCount],
   ['Truncated count', metrics.truncatedCount, '<=', GATES.truncatedCount],
   ['Missing evidence count', metrics.missingEvidenceCount, '<=', GATES.missingEvidenceCount],
   ['Level accuracy', metrics.levelAccuracy, '>=', 1]
@@ -363,6 +489,10 @@ console.log(
 );
 console.log(`No-answer accuracy         ${String(metrics.noAnswerAccuracy).padEnd(7)}  >= ${GATES.noAnswerAccuracy}`);
 console.log(`Leaked internal count      ${String(metrics.leakedInternalCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
+console.log(`Backstage origin leaks     ${String(metrics.originLeakCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
+console.log(`Encoded/raw link leaks     ${String(metrics.rawOrEncodedLinkCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
+console.log(`Repeated suggestion leaks  ${String(metrics.repeatedSuggestionCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
+console.log(`Leak count total           ${String(metrics.totalLeakCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
 console.log(`Truncated count            ${String(metrics.truncatedCount).padEnd(7)}  <= ${GATES.truncatedCount}`);
 console.log(`Missing evidence count     ${String(metrics.missingEvidenceCount).padEnd(7)}  <= ${GATES.missingEvidenceCount}`);
 console.log(`Level accuracy             ${String(metrics.levelAccuracy).padEnd(7)}  >= 1`);

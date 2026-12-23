@@ -55,7 +55,12 @@ test('model request joins rules, terms, context, and level', async () => {
         { question: 'Pergunta 2', answer: 'Resposta 2' },
         { question: 'Pergunta 3', answer: 'Resposta 3' },
         { question: 'Pergunta 4', answer: 'Resposta 4' },
-        { question: 'Pergunta 5', answer: 'Resposta 5' }
+        { question: 'Pergunta 5', answer: 'Resposta 5' },
+        { question: 'Pergunta 6', answer: 'Resposta 6' },
+        { question: 'Pergunta 7', answer: 'Resposta 7' },
+        { question: 'Pergunta 8', answer: 'Resposta 8' },
+        { question: 'Pergunta 9', answer: 'Resposta 9' },
+        { question: 'Pergunta 10', answer: 'Resposta 10' }
       ],
       summary: { level: 'intermediario', topic: 'conta' }
     }
@@ -72,8 +77,10 @@ test('model request joins rules, terms, context, and level', async () => {
   assert.match(captured.system, /AideHandle/);
   assert.match(captured.system, /AideHandle e a ferramenta de ajuda/);
   assert.match(captured.system, /Use frases curtas/);
-  assert.match(captured.system, /Pergunta 5/);
-  assert.doesNotMatch(captured.system, /Pergunta 1/);
+  assert.match(captured.system, /Pergunta 3/);
+  assert.match(captured.system, /Pergunta 10/);
+  assert.doesNotMatch(captured.system, /Pergunta 1\n/);
+  assert.doesNotMatch(captured.system, /Pergunta 2\n/);
   assert.match(captured.system, /nivel=intermediario/);
   assert.match(captured.system, /tema=conta/);
   assert.match(captured.system, /Nivel da resposta: avancado/);
@@ -258,7 +265,7 @@ test('OpenCode Go adapter uses the configured endpoint and Bearer', async () => 
   });
   const result = await motor.ask('xyzabc');
   assert.equal(result.source, 'model');
-  assert.equal(result.text, 'Resposta via OpenCode Go.');
+  assert.equal(result.text, 'Resposta.');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://opencode.ai/zen/go/v1/chat/completions');
   assert.equal(calls[0].options.headers.authorization, 'Bearer chave-opencode');

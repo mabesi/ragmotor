@@ -31,6 +31,7 @@ const motor = createRagMotor({
   termContext: 'Acme is the help tool.',
   writingRules: ['Use short sentences.'],
   contact: { name: 'Support', address: '/support' },
+  deeperMaterial: { name: 'Advanced TLS guide', address: '/guides/tls' },
   model: {
     provider: 'opencode-go',
     model: 'glm-5',
@@ -57,7 +58,8 @@ function renderResult(result) {
   if (!result.ok) {
     return renderVisitorSafeError(result.error);
   }
-  const html = escapeHtml(result.text).replace(/\n/g, '<br>');
+  const parts = Array.isArray(result.parts) ? result.parts : [result.text];
+  const html = parts.map((part) => escapeHtml(part).replace(/\n/g, '<br>')).join('<br><br>');
   const links = result.links
     .map((link) => `<a href="${escapeAttribute(link.address)}">${escapeHtml(link.name)}</a>`)
     .join(' ');
@@ -65,7 +67,7 @@ function renderResult(result) {
 }
 ```
 
-The motor already removes raw markup, loose routes, and raw URLs from `text`; the host must still escape output and validate link addresses for its rendering context.
+The motor already removes raw markup, loose routes, raw/encoded URLs, backstage/origin mentions, ids, and slugs from `text`, and returns separate `links`. The host must still escape output and validate link addresses for its rendering context. To sustain dialogue, store the conversation in the host and send the last 6–8 interactions plus `result.contextSummary` as `context.summary` on the next call; the motor never stores it.
 
 ## Storing unanswered questions in the host
 

@@ -20,12 +20,13 @@ The model is the last fallback layer, after local retrieval and direct/combined 
 - No intermediate LLM call is made for query expansion, intent classification, or relevance judging.
 - Prompt rules distinguish existing from planned/future status present in evidence and reserve `SEM_RESPOSTA` for truly unsupported questions.
 - Model output truncated mid-sentence is trimmed to the last complete sentence when safe; otherwise a standardized `temporary` error is returned, never cut text.
-- Provider/quota errors remain typed engine events, never visitor answer content; provider/quota wording in model/composed output triggers the final gate's no-answer fallback.
-- Question level drives framing: beginner gets analogy + practical next step; advanced/technical gets precise terminology with no beginner framing/basic analogies.
+- Provider/quota errors remain typed engine events, never visitor answer content; provider/quota wording in model/composed output triggers the final gate's no-answer fallback. Knowledge-base/FAQ/source/model/provider mentions, ids/slugs, and raw/encoded links are removed or rejected by the hard zero-backstage gate on final text.
+- Question level drives framing: beginner gets analogy + practical next step; intermediate gets moderate precision; advanced/technical gets a precise summary plus direction to host-supplied `deeperMaterial`, with no beginner framing/basic analogies. Out-of-scope advanced/technical questions return the context summary plus direction.
+- Prompt context includes up to the last 8 host-supplied interactions and a short summary with marked topic changes, previously offered suggestions, and contact direction; the engine stores no conversation.
 
 ## Writing-rule boundary
 
-The model request carries owner rules: answer only from the base; no absolutes/guarantees; cite screens/buttons/steps only if literally in base; explain technical terms; links by page name, never raw routes; clean output; level follows the question; no-answer marker when unsupported. The motor cleans output and separates links; the host renders safely.
+The model request carries owner rules: answer only from the base; no absolutes/guarantees; never mention base/FAQ/sources/models/providers/quota/ids/slugs; cite screens/buttons/steps only if literally in base; explain technical terms; links by page name, never raw or encoded routes; clean output; level follows the question with deeper-material direction for advanced/technical; no-answer marker when unsupported. The motor cleans output and separates links; the host renders safely.
 
 ## Typed errors
 

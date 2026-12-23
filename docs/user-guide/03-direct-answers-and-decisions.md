@@ -1,6 +1,6 @@
 # 03 — Direct Answers and Decisions
 
-**What you will accomplish:** understand every route, how weighted coverage, evidence floor, competitor margin, duplicate-answer handling, and context limits work, how to configure retrieval, and how to read diagnostics.
+**What you will accomplish:** understand every route, how weighted coverage, evidence floor, competitor margin, duplicate-answer handling, zero-backstage output, message parts, and pure context work, how to configure retrieval, and how to read diagnostics.
 
 ## Routes in order
 
@@ -81,29 +81,41 @@ All of:
 - Every asked part must be covered; neighbouring/partial items are not stitched in.
 - Union weighted coverage must reach `combinedWeightedCoverage`.
 - Output uses `label: answer/body` paragraphs and de-duplicated links.
+- Long composed answers split on sentence boundaries into parts averaging **20–25 words** (including labels); a genuinely long single sentence is kept intact. `result.parts` contains the message parts and `result.text === result.parts.join('\n\n')`.
 
-## Context limits
+## Pure context contract
 
-Previous context is supplied by the host per call:
+The host owns the conversation and supplies context per call: the last **6–8 interactions** plus a short summary, with topic changes marked. The motor receives it, uses it to disambiguate and sustain dialogue, and returns an updated `contextSummary` (also exposed as `summary`) with `level`, `topic`, `previousTopic`, `topicChanged`, `topicChanges`, `recentTopics`, `lastSuggestions`, `lastContact`, and `interactionCount`. The motor stores no conversation, ever.
 
 ```js
 const result = await motor.ask('how do I change it?', {
   context: {
-    interactions: [{ question: 'How do I change my password?', answer: 'Open Profile.' }],
-    summary: { level: 'simples', topic: 'password' }
+    interactions: [
+      { question: 'How do I change my password?', answer: 'Open Profile.' },
+      { question: 'And the PIN?', answer: 'Open Cards.' }
+    ],
+    summary: {
+      level: 'simples',
+      topic: 'card',
+      previousTopic: 'password',
+      topicChanged: true,
+      topicChanges: [{ from: 'password', to: 'card' }]
+    }
   }
 });
+const nextContext = {
+  interactions: [...history, { question, answer: result.text }],
+  summary: result.contextSummary
+};
 ```
 
-Context adds a bounded bonus (up to `1.8`) and breaks ties, but cannot create direct eligibility by itself. The motor stores no conversation.
+Context adds a bounded bonus (up to `1.8`, recency-weighted and summary-aware) and breaks ties, but cannot create direct eligibility by itself.
 
-## Clean output and coherence
+## Zero-backstage output and coherence
 
-Every answer passes a final output gate: IDs/slugs/title prefixes/base mentions/empty placeholders are removed, absolute promises are softened, provider/quota mentions are suppressed (fallback no-answer), repeated closings are deduplicated, contradictory combined facts fall back to the single best item, and weak/off-topic evidence asks a short clarifying question or returns a welcoming no-answer. `result.level` records question-derived level (`simples`/`intermediario`/`avancado`/`tecnico`) and drives prompt framing: beginner gets analogy + next step; advanced gets precision without beginner framing.
+Every final answer — direct, composed, model, no-answer, error path — passes a hard zero-backstage gate: knowledge-base/FAQ/source/model/provider/quota mentions, internal ids/slugs, and raw or encoded links never ship as-is. The gate recomposes without them when safe, or returns the host's standard no-answer; quota/provider mentions always fall back to no-answer. Absolute promises are softened, provider/quota errors stay typed engine events, repeated closings are deduplicated, contradictory combined facts fall back to the single best item, and weak/off-topic evidence asks a short clarifying question or returns a welcoming no-answer.
 
-## Clean output
-
-Visitor text strips internal identifiers (for example `qa:faq-19` and known item ids), document-title prefixes, internal labels, raw Markdown, loose routes, and base meta phrases such as “the base says”. Links remain separate `{ name, address }` data. If cleaning would leave no text, the result becomes a proper no-answer instead of leaking internals.
+No-answer offers only what the base can sustain and never repeats the same topic suggestion or contact direction in sequence with the supplied context. `result.level` records question-derived level (`simples`/`intermediario`/`avancado`/`tecnico`) and drives framing: beginner gets an analogy + next step; intermediate gets moderate precision; advanced/technical gets a precise summary plus a direction to host-supplied `deeperMaterial`, never beginner framing. Out-of-scope advanced/technical questions return the context summary plus direction.
 
 ## Retrieval configuration
 

@@ -28,6 +28,7 @@ Configuration fields:
 | `model` | `ModelConfig` | Provider/model/key and optional adapter options. |
 | `fetch` | `typeof fetch` | Optional fetch implementation. |
 | `retrieval` | `RetrievalConfig` | Ranking/decision thresholds and diagnostics. |
+| `deeperMaterial` | `string \| { name, address } \| object \| array` | Host-supplied deeper material/direction used for advanced/technical answers (aliases: `deeperMaterialLink`, `deepDive`, `advancedMaterial`, `terms.deeperMaterial`). |
 | `noAnswerText` / `noAnswerMessage` / `messages.noAnswer` | `string` | Optional host-customisable main no-answer text (default polite sentence remains otherwise). |
 
 Invalid `retrieval` throws `TypeError` at construction.
@@ -108,19 +109,25 @@ Weak evidence below `weakEvidenceCoverage` or without discriminative evidence tr
 {
   context: {
     interactions: [{ question: '...', answer: '...' }],
-    summary: { level: 'simples', topic: 'account' },
-    topic: 'account',
+    summary: {
+      level: 'simples',
+      topic: 'card',
+      previousTopic: 'password',
+      topicChanged: true,
+      topicChanges: [{ from: 'password', to: 'card' }]
+    },
+    topic: 'card',
     text: '...'
   },
   noAnswerText: 'Optional per-call no-answer text'
 }
 ```
 
-Interactions may be strings or objects with `role`/`text`/`content`/`question`/`answer`. At most the last 4 interactions are used when context is relevant. `summary` may be a string or `{ level, topic }`.
+Interactions may be strings or objects with `role`/`text`/`content`/`question`/`answer`. The host owns conversation storage and supplies up to the last **8** interactions plus a short summary with topic changes marked; the engine uses it to disambiguate/sustain dialogue and stores nothing. `summary` may be a string or an object with `level`, `topic`, `previousTopic`, `topicChanged`, `topicChanges`, `recentTopics`, `lastSuggestions`, `lastContact`, `text`, `summary`, and `interactionCount` (as returned in `result.contextSummary`).
 
 ### Official evidence signal
 
-Every `ask()` result includes `evidence` and `level` (question-derived `simples`/`intermediario`/`avancado`/`tecnico`), and any answer text passes a final output gate: internal ids/slugs/title prefixes/base mentions/empty placeholders are removed, absolute promises are softened, provider/quota mentions are suppressed (fallback no-answer when the gate would empty/expose internals), and combined answers with repeated closings/contradictory facts fall back to the single best item.
+Every `ask()` result includes `evidence`, `level` (question-derived `simples`/`intermediario`/`avancado`/`tecnico`), and an updated `contextSummary` (also exposed as `summary`). Any answer text passes a hard zero-backstage final gate: knowledge-base/FAQ/source/model/provider/quota mentions, internal ids/slugs, raw/encoded links, title prefixes, and empty placeholders never ship as-is; the gate recomposes without them or returns the host standard no-answer (quota/provider mentions always fall back to no-answer). Absolute promises are softened; combined answers deduplicate closings and fall back to the single best item on contradictory facts. Long answers are split on sentence boundaries into `parts` averaging 20–25 words (genuinely long single sentences stay intact). Advanced/technical answers include a precise summary and a direction to host-supplied deeper material.
 
 ```js
 {
@@ -150,7 +157,14 @@ Direct/local:
   source: 'direct',
   match: 'qa' | 'chunk' | 'combined',
   items: [{ type: 'qa' | 'chunk', id, question?, topic?, title?, theme?, label? }],
+  parts: ['Ready answer.'],
   level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
+  contextSummary: {
+    level: 'simples', topic: 'connection', previousTopic: 'account',
+    topicChanged: true, topicChanges: [{ from: 'account', to: 'connection' }],
+    recentTopics: ['connection'], lastSuggestions: [], lastContact: null, interactionCount: 2
+  },
+  summary: { /* same object as contextSummary */ },
   evidence: { hasEvidence: true, strength: 'strong', candidateCount: 2, weightedCoverage: 1 }
 }
 ```
@@ -164,7 +178,10 @@ Model:
   text: 'Ready answer.',
   links: [],
   source: 'model',
+  parts: ['Ready answer.'],
   level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
+  contextSummary: { /* updated summary */ },
+  summary: { /* same object as contextSummary */ },
   evidence: { hasEvidence: true, strength: 'strong' | 'weak' | 'none', candidateCount: 3, weightedCoverage: 0.42 }
 }
 ```
@@ -184,7 +201,10 @@ No answer:
   nearbyQuestions: ['Como conectar a conta?'],
   contact: { name: 'Support', address: '/support' } | null,
   source: 'none',
+  parts: ['Não foi capaz de encontrar uma resposta para a pergunta. ...'],
   level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
+  contextSummary: { /* updated summary; includes lastSuggestions and lastContact */ },
+  summary: { /* same object as contextSummary */ },
   evidence: { hasEvidence: false, strength: 'none', candidateCount: 0, weightedCoverage: 0 }
 }
 ```
@@ -202,11 +222,12 @@ Error:
     retryAfterSeconds: 30 // optional
   },
   level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
+  contextSummary: { /* updated summary */ },
   evidence: { hasEvidence: true, strength: 'weak', candidateCount: 2, weightedCoverage: 0.21 }
 }
 ```
 
-A `temporary` error also covers incomplete/truncated model output that cannot be safely trimmed to the last complete sentence; the motor never returns cut text or partial words. Visitor text strips internal identifiers/known ids/title prefixes/base meta phrases, slugs, and empty placeholders; absolute security promises are softened; if cleaning empties the answer or provider/quota wording appears, the result becomes a no-answer. Combined answers require coherent parts, never repeat a closing sentence, reject contradictory facts, and fall back to the single best item when composition fails. Weak/off-topic evidence below `weakEvidenceCoverage` asks a short clarifying question or returns a welcoming no-answer.
+A `temporary` error also covers incomplete/truncated model output that cannot be safely trimmed to the last complete sentence; the motor never returns cut text or partial words. Visitor text strips internal identifiers/known ids/title prefixes/base meta phrases, slugs, raw/encoded links, and empty placeholders; absolute security promises are softened; backstage/origin references and provider/quota wording are removed or become a host-standard no-answer. No-answer offers only base-sustainable suggestions and never repeats the prior suggestion/contact direction from context. Combined answers require coherent parts, deduplicate closings, reject contradictory facts, and fall back to the single best item when composition fails. Weak/off-topic evidence below `weakEvidenceCoverage` asks a short clarifying question or returns a welcoming no-answer.
 
 Any result may include `warnings: [{ type, term?, variants?, message }]` and, when `retrieval.debug` is true, `diagnostics`:
 
@@ -252,11 +273,13 @@ Model: `getAdapter`, `listProviders`, `createModelClient`, `assembleModelRequest
 
 Retrieval: `stemPortuguese`, `buildProtectedTermSet`, `analyzeToken`, `analyzeTextTokens`, `analyzeQuery`, `buildRetrievalIndex`, `searchIndex`, `analyzeQueryTokensToTerms`, `searchBase`, `searchNearbyQuestions`, `smoothedIdf`, `DEFAULT_FIELD_WEIGHTS`, `BM25_PARAMS`, `MATCH_WEIGHTS`, `DEFAULT_RETRIEVAL_CONFIG`, `validateRetrievalConfig`.
 
-Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `buildLexicon`, `resolveQuestion`, `GENERAL_PORTUGUESE_WORDS`, `normalizeText`, `normalizeQuestion`, `tokenize`, `stringSimilarity`, `damerauLevenshtein`, `phoneticKey`, `sanitizeText`, `containsAbsolutePromise`, `softenAbsolutePromises`, `containsProviderOrQuotaMention`, `detectTermInconsistencies`.
+Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `buildLexicon`, `resolveQuestion`, `GENERAL_PORTUGUESE_WORDS`, `normalizeText`, `normalizeQuestion`, `tokenize`, `stringSimilarity`, `damerauLevenshtein`, `phoneticKey`, `sanitizeText`, `containsAbsolutePromise`, `softenAbsolutePromises`, `containsProviderOrQuotaMention`, `findBackstageLeaks`, `containsBackstageMention`, `removeBackstageSentences`, `detectTermInconsistencies`.
+
+Context/message helpers: `getContextInteractions`, `normalizeDeeperMaterial`, `extractPreviousOffers`, `buildUpdatedContextSummary`, `splitMessageParts`, `formatMessageParts`, `splitSentencesIntoParts`, `countWords`.
 
 ## TypeScript declarations
 
-`src/index.d.ts` declares the motor configuration, QA/document/chunk inputs, aliases/keywords/links, ask options and conversation context, `noAnswerText`, direct/model/no-answer/error results including `semResposta` and `evidence`, no-answer `suggestions`, retrieval configuration and diagnostics, `ask`/`updateBase`/`getTopics`/`getStats`, exported helpers, defaults, and error types.
+`src/index.d.ts` declares the motor configuration including `deeperMaterial`, QA/document/chunk inputs, aliases/keywords/links, ask options and pure conversation context/summary, `noAnswerText`, direct/model/no-answer/error results including `semResposta`, `parts`, `contextSummary`/`summary`, and `evidence`, no-answer `suggestions`, retrieval configuration and diagnostics, `ask`/`updateBase`/`getTopics`/`getStats`, exported gate/context/message helpers, defaults, and error types.
 
 ## Defaults and caps summary
 
@@ -270,7 +293,8 @@ Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `build
 - No-answer `suggestions` are meaningful, level-aware questions/topics, exclude the asked topic, and `options` word suggestions require strong similarity to base/product vocabulary.
 - Every result includes `evidence`; model truncation is repaired to the last complete sentence or returned as a `temporary` error, never cut text.
 - **Level-aware answers:** question level is detected from vocabulary/specificity, recorded as `result.level` on every result, and drives prompt framing (beginner: analogy + next step; advanced/technical: precision without beginner framing or basic analogies).
-- **Final output gate:** strips identifiers/slugs/title prefixes/base mentions/empty placeholders, softens absolute promises, suppresses provider/quota mentions, and falls back to welcoming no-answer if cleaning empties/exposes internals. Weak/off-topic evidence below `weakEvidenceCoverage` clarifies/no-answers instead of answering another topic.
+- **Final output gate:** hard zero-backstage gate strips identifiers/slugs/title prefixes/base/FAQ/source/model/provider/quota mentions/raw or encoded links/empty placeholders, softens absolute promises, and falls back to the host standard no-answer when the answer cannot be safely recomposed. Weak/off-topic evidence below `weakEvidenceCoverage` clarifies/no-answers instead of answering another topic.
+- **Pure context/message contract:** host supplies up to the last 8 interactions plus a short summary with marked topic changes; result returns updated `contextSummary`/`summary` and never stores conversation. Composed parts average 20–25 words (`parts`); genuinely long single sentences stay intact. Advanced/technical answers include summary + `deeperMaterial` direction without beginner framing.
 - Retrieval defaults: see the configuration block above.
 
 ---

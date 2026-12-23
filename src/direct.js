@@ -2,6 +2,7 @@ import { normalizeText, tokenize } from './normalizer.js';
 import { containsAbsolutePromise, sanitizeText } from './sanitize.js';
 import { hasDiscriminativeMatch } from './retrieval/evidence.js';
 import { stemPortuguese } from './retrieval/stemmer.js';
+import { splitSentences, countWords, splitSentencesIntoParts } from './message.js';
 
 function normalizedAnswerKey(candidate) {
   if (candidate.type === 'qa') {
@@ -224,10 +225,6 @@ function labelForCandidate(candidate) {
   return candidate.item.theme || 'Informacao';
 }
 
-function splitSentences(text) {
-  const matches = String(text ?? '').match(/[^.!?…]+[.!?…]+(?:["')\]]+)?|[^.!?…]+$/g);
-  return (matches ?? []).map((sentence) => sentence.trim()).filter(Boolean);
-}
 
 function normalizedSentenceSet(text) {
   return splitSentences(text).map((sentence) => normalizeText(sentence));
@@ -335,7 +332,7 @@ export function formatCombinedAnswer(picks, knownLinks = [], sanitizeOptions = {
       knownLinks,
       ...sanitizeOptions
     });
-    if (!cleaned.text) return { text: '', links: [] };
+    if (!cleaned.text) return { text: '', links: [], parts: [] };
     const sentences = splitSentences(cleaned.text);
     const kept = [];
     for (let index = 0; index < sentences.length; index += 1) {
@@ -348,7 +345,7 @@ export function formatCombinedAnswer(picks, knownLinks = [], sanitizeOptions = {
       seenSentences.add(normalized);
       kept.push(sentence);
     }
-    if (kept.length === 0) return { text: '', links: [] };
+    if (kept.length === 0) return { text: '', links: [], parts: [] };
     const lastKept = normalizeText(kept[kept.length - 1]);
     if (lastKept) seenClosings.add(lastKept);
     for (const link of cleaned.links) {
@@ -356,13 +353,33 @@ export function formatCombinedAnswer(picks, knownLinks = [], sanitizeOptions = {
         links.push(link);
       }
     }
-    parts.push(`${label}: ${kept.join(' ')}`);
+
+    // Split long composed parts around 20-25 words per message, always on
+    // sentence boundaries; a genuinely long single sentence stays intact.
+    const labelWords = countWords(`${label}:`);
+    const target = Math.max(8, 22 - labelWords);
+    const min = Math.max(4, 20 - labelWords);
+    const max = Math.max(8, 25 - labelWords);
+    const chunks = splitSentencesIntoParts(kept, { target, min, max });
+    for (const chunk of chunks) {
+      parts.push(`${label}: ${chunk}`);
+    }
   }
-  return sanitizeText(parts.join('\n\n'), {
+  const sanitized = sanitizeText(parts.join('\n\n'), {
     links,
     knownLinks,
     ...sanitizeOptions
   });
+  return {
+    text: sanitized.text,
+    links: sanitized.links,
+    parts: sanitized.text
+      ? sanitized.text
+          .split(/\n\s*\n/)
+          .map((part) => part.trim())
+          .filter(Boolean)
+      : []
+  };
 }
 
 function fallbackSingleBest(picks, knownLinks, sanitizeOptions) {

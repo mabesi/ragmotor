@@ -18,7 +18,7 @@ Only after local rules fail: no exact question/alias, no safe direct QA, no safe
 
 - Improve base quality: clear questions, real aliases, discriminative keywords, concrete topics.
 - Add aliases for paraphrases users actually ask.
-- Provide recent context from the host when questions are ambiguous.
+- Provide the last 6–8 interactions plus a short summary with topic changes marked; the motor returns `result.contextSummary` for the host to send back.
 - Measure with `npm run evaluate` and keep the margin rule; do not lower thresholds blindly.
 
 ## How do aliases differ from synonyms and keywords?
@@ -43,7 +43,7 @@ The index is in memory and built from the host base. There is no fixed hard cap 
 
 ## Does the motor store conversations or questions?
 
-No. The motor is pure and in-memory. Conversation context is supplied per call by the host; unanswered questions are returned to the host, which decides whether to store them.
+No. The motor is pure and in-memory. Conversation context is supplied per call by the host (last 6–8 interactions plus a short summary); the motor returns an updated summary and stores nothing. Unanswered questions are returned to the host, which decides whether to store them.
 
 ## Can I use it without a model?
 

@@ -169,9 +169,23 @@ export interface ConversationInteraction {
   answer?: string;
 }
 
+export interface ContextTopicChange {
+  from: string;
+  to: string;
+}
+
 export interface ConversationSummary {
   level?: string;
   topic?: string;
+  previousTopic?: string;
+  topicChanged?: boolean;
+  topicChanges?: ContextTopicChange[];
+  recentTopics?: string[];
+  lastSuggestions?: string[];
+  lastContact?: { name?: string | null; address?: string | null } | null;
+  text?: string;
+  summary?: string;
+  interactionCount?: number;
 }
 
 export interface AskContext {
@@ -180,6 +194,23 @@ export interface AskContext {
   summary?: string | ConversationSummary;
   topic?: string;
   text?: string;
+}
+
+export interface DeeperMaterialLink {
+  name?: string;
+  label?: string;
+  address?: string;
+  url?: string;
+  href?: string;
+}
+
+export interface DeeperMaterialInput {
+  text?: string;
+  description?: string;
+  name?: string;
+  address?: string;
+  url?: string;
+  links?: DeeperMaterialLink[];
 }
 
 export interface AskOptions {
@@ -271,6 +302,10 @@ export interface RagMotorConfig {
   model?: ModelConfig;
   fetch?: typeof fetch;
   retrieval?: RetrievalConfig;
+  deeperMaterial?: string | DeeperMaterialInput | DeeperMaterialLink | Array<string | DeeperMaterialInput | DeeperMaterialLink>;
+  deeperMaterialLink?: string | DeeperMaterialInput | DeeperMaterialLink | Array<string | DeeperMaterialInput | DeeperMaterialLink>;
+  deepDive?: string | DeeperMaterialInput | DeeperMaterialLink | Array<string | DeeperMaterialInput | DeeperMaterialLink>;
+  advancedMaterial?: string | DeeperMaterialInput | DeeperMaterialLink | Array<string | DeeperMaterialInput | DeeperMaterialLink>;
   noAnswerText?: string;
   noAnswerMessage?: string;
   messages?: { noAnswer?: string };
@@ -329,6 +364,9 @@ export interface BaseAnswerResult {
     label?: string;
   }>;
   level?: string;
+  parts?: string[];
+  contextSummary?: ConversationSummary;
+  summary?: ConversationSummary;
   warnings?: AnswerWarning[];
   diagnostics?: Diagnostics;
   evidence: EvidenceInfo;
@@ -347,6 +385,9 @@ export interface NoAnswerResult {
   contact: { name: string; address: string | null } | null;
   source: 'none';
   level?: string;
+  parts?: string[];
+  contextSummary?: ConversationSummary;
+  summary?: ConversationSummary;
   warnings?: AnswerWarning[];
   diagnostics?: Diagnostics;
   evidence: EvidenceInfo;
@@ -355,6 +396,8 @@ export interface NoAnswerResult {
 export interface ErrorResult {
   ok: false;
   error: RagMotorErrorPayload;
+  contextSummary?: ConversationSummary;
+  summary?: ConversationSummary;
   warnings?: AnswerWarning[];
   diagnostics?: Diagnostics;
   evidence: EvidenceInfo;
@@ -614,6 +657,43 @@ export function sanitizeText(
 export function containsAbsolutePromise(text: string): boolean;
 export function softenAbsolutePromises(text: string): string;
 export function containsProviderOrQuotaMention(text: string): boolean;
+export function findBackstageLeaks(text: string, options?: { internalIds?: string[] }): string[];
+export function containsBackstageMention(text: string, options?: { internalIds?: string[] }): boolean;
+export function removeBackstageSentences(text: string, options?: { internalIds?: string[] }): string;
+export function getContextInteractions(context?: AskContext): Array<{
+  role?: string;
+  text?: string;
+  question?: string;
+  answer?: string;
+}>;
+export function normalizeDeeperMaterial(input?: unknown): {
+  text: string;
+  links: Link[];
+};
+export function extractPreviousOffers(context?: AskContext): {
+  suggestions: Set<string>;
+  contactKeys: Set<string>;
+  contactOffered: boolean;
+};
+export function buildUpdatedContextSummary(input: {
+  question: string;
+  level: string;
+  context?: AskContext;
+  base: PreparedBase;
+  candidates?: SearchCandidate[];
+  result?: AskResult;
+}): ConversationSummary;
+export function splitSentences(text: string): string[];
+export function countWords(text: string): number;
+export function splitSentencesIntoParts(
+  sentences: string[],
+  options?: { target?: number; min?: number; max?: number }
+): string[];
+export function splitMessageParts(text: string, options?: { target?: number; min?: number; max?: number }): string[];
+export function formatMessageParts(
+  text: string,
+  options?: { target?: number; min?: number; max?: number }
+): { parts: string[]; text: string };
 export function detectTermInconsistencies(input: {
   terms?: TermsInput | Array<string | TermEntry>;
   synonyms?: Record<string, string | string[]>;

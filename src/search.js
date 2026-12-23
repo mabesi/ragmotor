@@ -73,9 +73,9 @@ export function contextTokens(context) {
   if (!context) return { tokens: [], topicTokens: [] };
   const parts = [];
   const interactions = Array.isArray(context.interactions)
-    ? context.interactions.slice(-4)
+    ? context.interactions.slice(-8)
     : Array.isArray(context.recent)
-      ? context.recent.slice(-4)
+      ? context.recent.slice(-8)
       : [];
   for (const interaction of interactions) {
     if (typeof interaction === 'string') parts.push(interaction);
@@ -91,7 +91,13 @@ export function contextTokens(context) {
   if (typeof context.text === 'string') parts.push(context.text);
   if (typeof context.summary === 'string') parts.push(context.summary);
   else if (context.summary && typeof context.summary === 'object') {
-    parts.push(context.summary.topic ?? '', context.summary.level ?? '');
+    parts.push(
+      context.summary.topic ?? '',
+      context.summary.level ?? '',
+      context.summary.text ?? '',
+      context.summary.summary ?? '',
+      context.summary.previousTopic ?? ''
+    );
   }
   if (context.topic) parts.push(String(context.topic));
   const all = tokenize(parts.join(' '));

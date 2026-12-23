@@ -49,6 +49,14 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Clean output, coherent composition, level-aware answers](../versions/v0.4/changes/0001-clean-output-coherence.md)
   - [0002 — Release ragmotor 0.4.0](../versions/v0.4/changes/0002-release-0-4-0.md)
 
+## v0.5 — Zero backstage gate and pure context contract (in development)
+
+- **Version:** v0.5 in development; no npm release or package version bump (current published remains `0.4.0`)
+- **Features:**
+  - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/new-features/0001-zero-backstage-context.md)
+- **Change blocks:**
+  - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/changes/0001-zero-backstage-context.md)
+
 ## Pending work
 
 See [next-steps.md](next-steps.md) for the single canonical backlog.

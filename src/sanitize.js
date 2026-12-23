@@ -17,6 +17,14 @@ function normalizeAddress(address) {
   return String(address ?? '').trim();
 }
 
+function decodeSafe(address) {
+  try {
+    return decodeURIComponent(String(address ?? ''));
+  } catch {
+    return String(address ?? '');
+  }
+}
+
 function addLink(links, name, address) {
   const safeName = cleanLinkName(name);
   const safeAddress = normalizeAddress(address);
@@ -79,6 +87,81 @@ export function containsProviderOrQuotaMention(text) {
   );
 }
 
+const BACKSTAGE_ORIGIN_PATTERNS = [
+  /\b(?:base(?:\s+de\s+conhecimento)?|knowledge\s+base|faq|frequently\s+asked\s+questions|perguntas\s+frequentes)\b/gi,
+  /\b(?:fonte|fontes|source|sources)\b/gi
+];
+
+const BACKSTAGE_MODEL_PATTERNS = [
+  /\b(?:modelo|modelos|model|models|llm|provedor|provedores|provider|providers)\b/gi,
+  /\b(?:openai|anthropic|gemini|google\s+ai|groq|mistral|openrouter|opencode[- ]?go|chatgpt|claude|gpt(?:-[a-z0-9.]+)?)\b/gi
+];
+
+const SLUG_PATTERN = /\b[a-z0-9]+(?:-[a-z0-9]+){2,}\b/i;
+const SLUG_COLON_PATTERN = /\b[a-z0-9]+(?:-[a-z0-9]+)+\s*:/i;
+const INTERNAL_REFERENCE_PATTERN = /\b(?:qa|chunk|faq|doc|item)[:_-][A-Za-z0-9][A-Za-z0-9._-]*\b/i;
+const RAW_LINK_PATTERN = /(?:\bhttps?:\/\/|\bwww\.[a-z0-9-]+\.|\[[^\]]+\]\([^)]+\)|(?:^|[\s("'(:,])\/[A-Za-z0-9][A-Za-z0-9._~\-/?#=&%]*)/i;
+const ENCODED_LINK_PATTERN = /(?:%(?:2f|3a|3f|3d|2e|40|23|26)|https?%3a|www%2e)/i;
+
+function hasRawOrEncodedLink(text) {
+  const source = String(text ?? '');
+  return RAW_LINK_PATTERN.test(source) || ENCODED_LINK_PATTERN.test(source);
+}
+
+function hasInternalReference(text, internalIds = []) {
+  const source = String(text ?? '');
+  if (INTERNAL_REFERENCE_PATTERN.test(source)) return true;
+  if (SLUG_PATTERN.test(source)) return true;
+  if (SLUG_COLON_PATTERN.test(source)) return true;
+  for (const id of internalIds) {
+    const value = String(id ?? '').trim();
+    if (value.length < 2) continue;
+    if (new RegExp(`\\b${escapeRegExp(value)}\\b`, 'i').test(source)) return true;
+  }
+  return false;
+}
+
+export function findBackstageLeaks(text, { internalIds = [] } = {}) {
+  const source = String(text ?? '');
+  if (!source.trim()) return [];
+  const leaks = [];
+  const normalized = normalizeForCheck(source);
+  if (BACKSTAGE_ORIGIN_PATTERNS.some((pattern) => {
+    pattern.lastIndex = 0;
+    return pattern.test(normalized);
+  })) {
+    leaks.push('origin');
+  }
+  if (
+    BACKSTAGE_MODEL_PATTERNS.some((pattern) => {
+      pattern.lastIndex = 0;
+      return pattern.test(normalized);
+    }) ||
+    containsProviderOrQuotaMention(source)
+  ) {
+    leaks.push('model-or-provider');
+  }
+  if (containsProviderOrQuotaMention(source)) leaks.push('quota');
+  if (hasInternalReference(source, internalIds)) leaks.push('internal-reference');
+  if (RAW_LINK_PATTERN.test(source)) leaks.push('raw-link');
+  if (ENCODED_LINK_PATTERN.test(source)) leaks.push('encoded-link');
+  return [...new Set(leaks)];
+}
+
+export function containsBackstageMention(text, options = {}) {
+  return findBackstageLeaks(text, options).length > 0;
+}
+
+export function removeBackstageSentences(text, options = {}) {
+  const source = String(text ?? '').trim();
+  if (!source) return '';
+  const segments = source.match(/[^.!?…\n]+[.!?…]+(?:["')\]]+)?|[^.!?…\n]+$/g) ?? [source];
+  const kept = segments
+    .map((segment) => segment.trim())
+    .filter((segment) => segment && !containsBackstageMention(segment, options));
+  return kept.join(' ').trim();
+}
+
 export function sanitizeText(
   raw,
   { links = [], knownLinks = [], internalIds = [], internalTitles = [] } = {}
@@ -101,11 +184,45 @@ export function sanitizeText(
     return cleanLinkName(label);
   });
 
-  // Convert markdown links to page name + separated link.
+  // Convert markdown links to page name + separated link. Encoded targets are
+  // decoded only to match a known link; unknown encoded targets are dropped.
   text = text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_m, label, href) => {
     const name = cleanLinkName(label);
-    addLink(outputLinks, name, href);
+    let target = normalizeAddress(href);
+    if (ENCODED_LINK_PATTERN.test(target)) {
+      try {
+        target = decodeURIComponent(target);
+      } catch {
+        return name;
+      }
+      const knownDecoded = knownLinks.find(
+        (link) => link.address === target || decodeSafe(link.address) === target
+      );
+      if (knownDecoded) {
+        addLink(outputLinks, knownDecoded.name, knownDecoded.address);
+        return knownDecoded.name;
+      }
+      return name;
+    }
+    addLink(outputLinks, name, target);
     return name;
+  });
+
+  // Remove encoded URL/route fragments before bare URL handling.
+  text = text.replace(/\b(?:https?|ftp)%3a%2f%2f[^\s<>)"']+/gi, ' ');
+  text = text.replace(/[^\s<>)"']*%(?:2f|3a|2e)[^\s<>)"']*/gi, (token) => {
+    let decoded = token;
+    try {
+      decoded = decodeURIComponent(token);
+    } catch {
+      return ' ';
+    }
+    const known = knownLinks.find((link) => link.address === decoded);
+    if (known) {
+      addLink(outputLinks, known.name, known.address);
+      return known.name;
+    }
+    return ' ';
   });
 
   // Bare URLs: replace with a known page name when possible, otherwise remove.
@@ -152,20 +269,24 @@ export function sanitizeText(
     text = text.replace(new RegExp(`["']?${escaped}["']?\\s*:\\s*`, 'gi'), ' ');
   }
 
-  // Remove meta phrases that expose the base as an internal source.
+  // Remove meta phrases that expose the base, FAQ, sources, or model as an
+  // internal origin. Remaining backstage references are handled by the hard
+  // final-output gate.
   let strippedMeta = false;
   const metaPatterns = [
-    /(^|[.!?]\s+)(?:According to|Based on|Per)\s+(?:the\s+)?(?:knowledge\s+)?base[,:]?\s*/gi,
-    /(^|[.!?]\s+)(?:De acordo com|Segundo|Conforme|Com base n[ao]|Na|Pela)\s+(?:a\s+)?base(?:\s+de\s+conhecimento)?[,:]?\s*/gi,
-    /(^|[.!?]\s+)A\s+base(?:\s+de\s+conhecimento)?\s+(?:diz|informa|afirma|indica|mostra|menciona)\s+(?:que\s+)?/gi,
-    /(^|[.!?]\s+)The\s+base(?:\s+of\s+knowledge)?\s+(?:says|states|indicates|shows|mentions)\s+(?:that\s+)?/gi,
-    /(^|[.!?]\s+)A\s+base\s+diz\s*[:,]?\s*/gi,
-    /(^|[.!?]\s+)The\s+base\s+says\s*[:,]?\s*/gi
+    /(^|[.!?]\s+)(?:According to|Based on|Per|From)\s+(?:the\s+|our\s+|this\s+)?(?:model|provider|llm|knowledge\s+base|base|faq|frequently\s+asked\s+questions|sources?|documentation|docs?)[,:]?\s*(?:(?:says|states|indicates|shows|mentions|explains)\s+(?:that\s+)?)?/gi,
+    /(^|[.!?]\s+)(?:De acordo com|Segundo|Conforme|Com base n[ao]|Na|Pela|Da|Nesta|Neste)\s+(?:a\s+|o\s+)?(?:base(?:\s+de\s+conhecimento)?|faq|perguntas\s+frequentes|fonte|fontes|documenta[cç][aã]o|documento|modelo|provedor|llm)[,:]?\s*(?:(?:diz|informa|afirma|indica|mostra|menciona|explica|revela|orienta|recomenda|sugere)\s+(?:que\s+)?)?/gi,
+    /(^|[.!?]\s+)(?:A|O|Nossa|Nosso|Esta|Este|The|Our|This)\s+(?:base(?:\s+de\s+conhecimento)?|faq|fonte|fontes|source|sources|modelo|model|provedor|provider|llm)(?:\s+de\s+(?:modelo|modelos|linguagem|ia|ai))?\s+(?:diz|informa|afirma|indica|mostra|menciona|explica|revela|orienta|recomenda|sugere|respondeu|disse|informou|afirmou|confirmou|garantiu|falhou|funciona|says|states|indicates|shows|mentions|explains|confirmed|failed)\s*[:,]?\s*(?:que\s+|that\s+)?/gi,
+    /(^|[.!?]\s+)(?:A|O|The|Our)\s+(?:base|faq|fonte|source|modelo|model|provedor|provider|llm)\s*[:\-–—]\s*/gi,
+    /\b(?:de acordo com|segundo|conforme|com base n[ao]|according to|per|based on)\s+(?:a\s+|o\s+|the\s+|our\s+)?(?:base(?:\s+de\s+conhecimento)?|faq|perguntas\s+frequentes|fonte|fontes|source|sources|modelo|model|provedor|provider|llm)\b[,:]?\s*/gi,
+    /\b(?:do|da|dos|das|de|o|a|os|as|the|our|this|um|uma|via|by|from|through|pelo|pela|com)\s+(?:modelo|modelos|model|models|provedor|provedores|provider|providers|llm|openai|anthropic|gemini|google\s+ai|groq|mistral|openrouter|opencode(?:[- ]?go)?|gpt(?:-[a-z0-9.]+)?|chatgpt|claude)\b\s*/gi,
+    /\b(?:modelo|modelos|model|models|provedor|provedores|provider|providers|llm|openai|anthropic|gemini|google\s+ai|groq|mistral|openrouter|opencode(?:[- ]?go)?|gpt(?:-[a-z0-9.]+)?|chatgpt|claude)\b\s*/gi,
+    /\b(?:base(?:\s+de\s+conhecimento)?|faq|perguntas\s+frequentes|fontes?|sources?)\b\s*/gi
   ];
   for (const pattern of metaPatterns) {
     text = text.replace(pattern, (match, prefix) => {
       strippedMeta = true;
-      return prefix;
+      return typeof prefix === 'string' ? prefix : '';
     });
   }
   if (strippedMeta) {
@@ -188,12 +309,15 @@ export function sanitizeText(
     .replace(/[{}]/g, '')
     .replace(/\|/g, ' ');
 
-  // Collapse whitespace while preserving paragraph breaks.
+  // Collapse whitespace while preserving paragraph breaks and clean dangling
+  // separators left by removed identifiers or meta phrases.
   text = text
     .split('\n')
-    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .map((line) => line.replace(/[ \t]+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim())
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
+    .replace(/^[\s:;,\-–—]+/g, '')
+    .replace(/([.!?])\1+/g, '$1')
     .trim();
 
   if (text) {

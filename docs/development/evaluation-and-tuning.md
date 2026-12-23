@@ -14,7 +14,7 @@ CI runs `npm test` and `npm run evaluate` on Node.js 18, 20, and 22 with no secr
 
 ## Fixture categories
 
-The synthetic fixture has 230 cases across the original 15 categories plus 18 real-battery categories (purpose, price, mobile-only, selling/store, privacy, WhatsApp comparison, permissions, authentication/scopes, MCP/API, encryption, limits, moderation, export/retention, future-vs-existing, off-topic, badly written, truncation, and model-evidence):
+The synthetic fixture has **247 cases** across the original 15 categories, 18 real-battery categories, 10 RM-008 regression categories, and 7 RM-010 zero-backstage/context categories (origin direct/composed/model, slug leak, encoded link, repeated suggestion, and 8-interaction dialogue continuation):
 
 - exact question;
 - alias/paraphrase;
@@ -30,7 +30,8 @@ The synthetic fixture has 230 cases across the original 15 categories plus 18 re
 - answer present only in a document chunk;
 - question with no answer in the base;
 - question that looks answerable but is not supported by the base;
-- technical question and lay question on the same topic.
+- technical question and lay question on the same topic;
+- RM-010: origin mentions in direct/composed/model answers, slug leak, encoded link, repeated suggestion/contact with context, and dialogue continuation with 6–8 interactions plus marked topic-change summary.
 
 Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expectedRoute` (`direct`, `combined`, `model`, `no-answer`), and `category`. At least 20% are model/no-answer cases so restraint is measured.
 
@@ -45,6 +46,10 @@ Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expected
 - **Model route rate / model-call rate** — share of cases routed to the model / invoking the mock model.
 - **False no-answer with strong evidence** — answerable cases with expected retrieval evidence that returned `semResposta: true`.
 - **Leaked-internal count** — answers containing internal ids, Markdown markers, or known base item ids.
+- **Backstage origin leaks** — answers mentioning knowledge base, FAQ, sources, models/providers, or quota; target zero.
+- **Encoded/raw link leaks** — answer text containing raw URLs/routes/Markdown links or percent-encoded link fragments; target zero.
+- **Repeated suggestion leaks** — duplicated suggestions or suggestions/contact direction repeated from supplied context; target zero.
+- **Leak count total** — any answer with an internal, origin, link, or repeated-suggestion leak; target zero.
 - **Truncated count** — answers failing complete-sentence checks or delivering a cut mock tail.
 - **Missing-evidence count** — results lacking the official `evidence` object.
 - **No-answer accuracy** — share of expected no-answer cases returning `semResposta: true`.
@@ -59,7 +64,7 @@ Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expected
 - False direct-answer rate <= `0` (zero false direct answers in the evaluation set)
 - Local answer rate >= `0.70`
 - No-answer accuracy >= `0.90`
-- Zero leaked internals, zero truncated answers, zero missing evidence
+- Zero leaked internals, zero backstage origin leaks, zero encoded/raw link leaks, zero repeated suggestion leaks, zero total leaks, zero truncated answers, zero missing evidence
 - Zero real provider calls
 - False no-answer with strong evidence improved versus the recorded 0.2.0 baseline (`6` → `1` in RM-006)
 
@@ -70,6 +75,8 @@ If a gate cannot be met without weakening another gate, stop and report the nume
 RM-004 recorded baseline and final metrics on the same fixture. Baseline gates failed on false direct rate (`0.1316`) and local answer rate (`0.6645`); final passed all gates with false direct rate `0.0000`, local answer rate `0.9226`, direct precision `1.0000`, and no-answer accuracy `1.0000`. See `docs/versions/v0.2/changes/0001-local-first-retrieval.md`.
 
 RM-006 extended the fixture to 230 cases and recorded baseline/final on the same set: false no-answer with strong evidence `6` → `1`, truncated answers `2` → `0`, missing evidence `230` → `0`, local answer rate `0.8883` → `0.8985`, direct recall `0.9824` → `0.9941`, false direct rate `0` → `0`, leaked internals `0` → `0`. See `docs/versions/v0.3/changes/0003-official-evidence-clean-output.md`.
+
+RM-008 extended the fixture to 240 cases with clean-output/composition/level regressions. RM-010 extends it to 247 cases and adds the leak counters above; the final v0.5 block records direct precision `1.0000`, false direct `0`, false no-answer with strong evidence `3`, origin/link/repeated/total leaks `0`, and level accuracy `1.0000`. See `docs/versions/v0.5/changes/0001-zero-backstage-context.md`.
 
 ## Building a private host evaluation set
 
@@ -94,7 +101,7 @@ Raising local answer rate can increase false direct answers. The safe levers are
 
 - better aliases/keywords and base quality;
 - clearer discriminative terms;
-- context supplied by the host;
+- context supplied by the host (last 6–8 interactions plus summary with marked topic changes);
 - documented threshold tuning validated against restraint cases.
 
 ## Next steps

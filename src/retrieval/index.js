@@ -163,38 +163,66 @@ export function buildRetrievalIndex(base, { lexicon, protectedTerms } = {}) {
 }
 
 function contextTokenInfo(context, protectedTerms) {
-  if (!context) return { tokens: new Set(), topicTokens: new Set() };
-  const parts = [];
+  if (!context) return { tokens: new Map(), totalWeight: 0, topicTokens: new Set() };
   const interactions = Array.isArray(context.interactions)
-    ? context.interactions.slice(-4)
+    ? context.interactions.slice(-8)
     : Array.isArray(context.recent)
-      ? context.recent.slice(-4)
+      ? context.recent.slice(-8)
       : [];
-  for (const interaction of interactions) {
-    if (typeof interaction === 'string') parts.push(interaction);
-    else if (interaction && typeof interaction === 'object') {
-      parts.push(
-        interaction.question ?? '',
-        interaction.answer ?? '',
-        interaction.text ?? '',
-        interaction.content ?? ''
+  const tokens = new Map();
+  const addToken = (token, weight) => {
+    const analyzed = analyzeToken(token, { protectedTerms });
+    if (!analyzed) return;
+    for (const key of [analyzed.surface, analyzed.stem]) {
+      if (!key) continue;
+      tokens.set(key, Math.max(tokens.get(key) ?? 0, weight));
+    }
+  };
+  const addText = (text, weight) => {
+    for (const token of tokenize(text)) addToken(token, weight);
+  };
+
+  interactions.forEach((interaction, index) => {
+    const weight = (index + 1) ** 6;
+    if (typeof interaction === 'string') {
+      addText(interaction, weight);
+    } else if (interaction && typeof interaction === 'object') {
+      addText(
+        [
+          interaction.question ?? '',
+          interaction.answer ?? '',
+          interaction.text ?? '',
+          interaction.content ?? ''
+        ].join(' '),
+        weight
       );
     }
+  });
+  if (typeof context.text === 'string') addText(context.text, 36);
+  if (typeof context.summary === 'string') {
+    addText(context.summary, 64);
+  } else if (context.summary && typeof context.summary === 'object') {
+    addText(
+      [
+        context.summary.topic ?? '',
+        context.summary.text ?? '',
+        context.summary.summary ?? '',
+        context.summary.previousTopic ?? ''
+      ].join(' '),
+      64
+    );
+    if (Array.isArray(context.summary.topicChanges)) {
+      for (const change of context.summary.topicChanges) {
+        if (change && typeof change === 'object') {
+          addText(`${change.from ?? ''} ${change.to ?? ''}`, 64);
+        }
+      }
+    }
   }
-  if (typeof context.text === 'string') parts.push(context.text);
-  if (typeof context.summary === 'string') parts.push(context.summary);
-  else if (context.summary && typeof context.summary === 'object') {
-    parts.push(context.summary.topic ?? '');
-  }
-  if (context.topic) parts.push(String(context.topic));
+  if (context.topic) addText(String(context.topic), 100);
 
-  const tokens = new Set();
-  for (const token of tokenize(parts.join(' '))) {
-    const analyzed = analyzeToken(token, { protectedTerms });
-    if (!analyzed) continue;
-    tokens.add(analyzed.surface);
-    tokens.add(analyzed.stem);
-  }
+  let totalWeight = 0;
+  for (const weight of tokens.values()) totalWeight += weight;
 
   const topicParts = [];
   if (typeof context.topic === 'string') topicParts.push(context.topic);
@@ -208,7 +236,7 @@ function contextTokenInfo(context, protectedTerms) {
     topicTokens.add(analyzed.surface);
     topicTokens.add(analyzed.stem);
   }
-  return { tokens, topicTokens };
+  return { tokens, totalWeight, topicTokens };
 }
 
 function recordHasToken(record, surface, stem) {
@@ -493,12 +521,12 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
     const phraseInfo = computePhraseAndProximity(record, queryTerms, queryPhrase);
 
     let contextOverlap = 0;
-    for (const token of contextInfo.tokens) {
-      if (recordHasToken(record, token, token)) contextOverlap += 1;
+    for (const [token, weight] of contextInfo.tokens.entries()) {
+      if (recordHasToken(record, token, token)) contextOverlap += weight;
     }
     const contextBoost =
-      contextOverlap > 0 && contextInfo.tokens.size > 0
-        ? Math.min(1.8, 1.8 * (contextOverlap / contextInfo.tokens.size))
+      contextOverlap > 0 && contextInfo.totalWeight > 0
+        ? Math.min(1.8, 1.8 * (contextOverlap / contextInfo.totalWeight))
         : 0;
 
     let topicOverlap = 0;

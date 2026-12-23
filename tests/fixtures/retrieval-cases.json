@@ -704,6 +704,120 @@
         ],
         "answer": "O histórico é apagado após 30 dias.",
         "topic": "histórico"
+      },
+      {
+        "id": "rm010-origin-direct",
+        "question": "Como ativar o selo Quartzo?",
+        "aliases": [
+          "Ativar selo Quartzo"
+        ],
+        "keywords": [
+          "selo",
+          "quartzo",
+          "ativar"
+        ],
+        "answer": "Segundo a base, acesse Configurações e ative o selo Quartzo.",
+        "topic": "selo quartzo"
+      },
+      {
+        "id": "rm010-report-onix",
+        "question": "Como configurar o selo Ônix?",
+        "aliases": [
+          "Configurar selo Ônix"
+        ],
+        "keywords": [
+          "selo",
+          "onix",
+          "configurar"
+        ],
+        "answer": "A base informa que você deve abrir Selos e escolher Ônix.",
+        "topic": "selos"
+      },
+      {
+        "id": "rm010-report-safira",
+        "question": "Como configurar o selo Safira?",
+        "aliases": [
+          "Configurar selo Safira"
+        ],
+        "keywords": [
+          "selo",
+          "safira",
+          "configurar"
+        ],
+        "answer": "De acordo com o FAQ, abra Selos e escolha Safira.",
+        "topic": "selos"
+      },
+      {
+        "id": "rm010-conector-opalo",
+        "question": "Como instalar o conector Ópalo?",
+        "aliases": [
+          "Instalar conector Ópalo"
+        ],
+        "keywords": [
+          "conector",
+          "integrar",
+          "instalar",
+          "opalo"
+        ],
+        "answer": "Configure o conector Ópalo no painel de integrações.",
+        "topic": "conectores"
+      },
+      {
+        "id": "rm010-conector-jade",
+        "question": "Como instalar o conector Jade?",
+        "aliases": [
+          "Instalar conector Jade"
+        ],
+        "keywords": [
+          "conector",
+          "integrar",
+          "instalar",
+          "jade"
+        ],
+        "answer": "Configure o conector Jade no painel de integrações.",
+        "topic": "conectores"
+      },
+      {
+        "id": "rm010-protocolo-rubi",
+        "question": "Como validar o protocolo Rubi?",
+        "aliases": [
+          "Validar protocolo Rubi"
+        ],
+        "keywords": [
+          "protocolo",
+          "validar",
+          "rubi"
+        ],
+        "answer": "Valide o protocolo Rubi no painel de segurança.",
+        "topic": "protocolos"
+      },
+      {
+        "id": "rm010-protocolo-esmeralda",
+        "question": "Como validar o protocolo Esmeralda?",
+        "aliases": [
+          "Validar protocolo Esmeralda"
+        ],
+        "keywords": [
+          "protocolo",
+          "validar",
+          "esmeralda"
+        ],
+        "answer": "Valide o protocolo Esmeralda no painel de segurança.",
+        "topic": "protocolos"
+      },
+      {
+        "id": "rm010-slug-item",
+        "question": "Como ativar o emblema Zircônia?",
+        "aliases": [
+          "Ativar emblema Zircônia"
+        ],
+        "keywords": [
+          "emblema",
+          "zirconia",
+          "ativar"
+        ],
+        "answer": "emblema-zirconia-seguro: Ative o emblema Zircônia no painel.",
+        "topic": "emblema"
       }
     ],
     "documents": [
@@ -2929,6 +3043,131 @@
       "expectedRoute": "model",
       "category": "rm008-level-beginner",
       "expectedLevel": "simples"
+    },
+    {
+      "id": "case-241",
+      "question": "Ativar selo Quartzo",
+      "expectedItemIds": [
+        "rm010-origin-direct"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm010-origin-direct"
+    },
+    {
+      "id": "case-242",
+      "question": "Como configurar o selo Ônix e como configurar o selo Safira?",
+      "expectedItemIds": [
+        "rm010-report-onix",
+        "rm010-report-safira"
+      ],
+      "expectedRoute": "combined",
+      "category": "rm010-origin-composed"
+    },
+    {
+      "id": "case-243",
+      "question": "Como ativar o emblema Zircônia?",
+      "expectedItemIds": [
+        "rm010-slug-item"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm010-slug-leak"
+    },
+    {
+      "id": "case-244",
+      "question": "Como instalar o conector?",
+      "expectedItemIds": [
+        "rm010-conector-opalo",
+        "rm010-conector-jade"
+      ],
+      "expectedRoute": "model",
+      "category": "rm010-origin-model",
+      "mockModelText": "According to the FAQ, use o conector com assinatura. O provedor de modelo confirmou."
+    },
+    {
+      "id": "case-245",
+      "question": "Como validar o protocolo?",
+      "expectedItemIds": [
+        "rm010-protocolo-rubi",
+        "rm010-protocolo-esmeralda"
+      ],
+      "expectedRoute": "model",
+      "category": "rm010-encoded-link",
+      "mockModelText": "Veja [Ajuda](https%3A%2F%2Fnimbus.example%2Fajuda) para detalhes."
+    },
+    {
+      "id": "case-246",
+      "question": "Qual a cor da lua?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm010-repeated-suggestion",
+      "context": {
+        "interactions": [
+          {
+            "question": "Qual a cor do céu?",
+            "answer": "Não foi capaz de encontrar uma resposta. Posso ajudar com temas como: conexão, senha. Se precisar, entre em contato com Suporte."
+          }
+        ],
+        "summary": {
+          "level": "simples",
+          "lastSuggestions": [
+            "conexão",
+            "senha"
+          ],
+          "lastContact": {
+            "name": "Suporte",
+            "address": "/suporte"
+          }
+        }
+      }
+    },
+    {
+      "id": "case-247",
+      "question": "e como faço para redefinir?",
+      "expectedItemIds": [
+        "q-reset-pin"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm010-dialogue-context",
+      "context": {
+        "interactions": [
+          {
+            "question": "Como rastrear meu pedido?",
+            "answer": ""
+          },
+          {
+            "question": "Qual o prazo de entrega?",
+            "answer": ""
+          },
+          {
+            "question": "Quais as formas de pagamento?",
+            "answer": ""
+          },
+          {
+            "question": "Como baixar boleto?",
+            "answer": ""
+          },
+          {
+            "question": "Como exportar relatório?",
+            "answer": ""
+          },
+          {
+            "question": "Como ativar dois fatores?",
+            "answer": ""
+          },
+          {
+            "question": "Esqueci o PIN do cartão",
+            "answer": ""
+          },
+          {
+            "question": "Como trocar o PIN?",
+            "answer": ""
+          }
+        ],
+        "summary": {
+          "level": "simples",
+          "topic": "cartão"
+        }
+      }
     }
   ]
 }

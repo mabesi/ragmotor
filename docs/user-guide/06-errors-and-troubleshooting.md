@@ -27,7 +27,7 @@ if (!result.ok) {
 - `temporary` — network/5xx/overload or incomplete/truncated model output. Retry with backoff; cut text is never delivered.
 - `configuration` — missing/invalid key, unknown provider/model, bad request. Owner problem; do not retry blindly.
 - The key is redacted from messages and never present in results or diagnostics.
-- Every result (including errors) includes `evidence` with `hasEvidence`, `strength`, `candidateCount`, and `weightedCoverage`, plus question-derived `level`; use them instead of `retrieval.debug`. Provider/quota wording is never visitor answer content.
+- Every result (including errors) includes `evidence` with `hasEvidence`, `strength`, `candidateCount`, and `weightedCoverage`, plus question-derived `level`; use them instead of `retrieval.debug`. The hard zero-backstage gate guarantees provider/quota/base/FAQ/source/model wording, ids, slugs, and raw/encoded links never ship; quota/provider mentions fall back to the host standard no-answer.
 
 ## Why did a question go to the model?
 
@@ -56,7 +56,7 @@ Common reasons:
 - Recognition returned a near-tie requiring clarification.
 - The base does not support the question or common/generic words alone were insufficient.
 - Check `semResposta`, `evidence`, `suggestions`, `options`, `topics`, `nearbyQuestions`, and `contact`.
-- Hosts may customise the main no-answer text with `noAnswerText`, `noAnswerMessage`, `messages.noAnswer`, or per-ask options; defaults are polite and suggestions are level-aware questions/topics without repeating the asked topic.
+- Hosts may customise the main no-answer text with `noAnswerText`, `noAnswerMessage`, `messages.noAnswer`, or per-ask options; defaults are polite and suggestions are level-aware questions/topics from sustainable base content, without repeating the asked topic or the previous turn's suggestion/contact direction when context is supplied.
 
 ## Common integration mistakes
 

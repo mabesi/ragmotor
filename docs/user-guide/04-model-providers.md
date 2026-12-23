@@ -1,6 +1,6 @@
 # 04 — Model Providers
 
-**What you will accomplish:** configure supported providers or a custom adapter, keep the key safe, understand the model fallback boundary, cap evidence, supply writing rules/term context/conversation context, adapt level, and handle standardized provider errors.
+**What you will accomplish:** configure supported providers or a custom adapter, keep the key safe, understand the model fallback boundary, cap evidence, supply writing rules/term context/conversation context/deeper material, adapt level, and handle standardized provider errors.
 
 ## Supported providers
 
@@ -26,6 +26,7 @@ const motor = createRagMotor({
   terms: { product: ['Acme'], synonyms: { Acme: ['help'] } },
   termContext: 'Acme is the help tool.',
   writingRules: ['Use short sentences.', 'Never promise a guarantee.'],
+  deeperMaterial: { name: 'Advanced TLS guide', address: '/guides/tls' },
   model: {
     provider: 'opencode-go',
     model: 'glm-5',
@@ -84,10 +85,11 @@ The model request includes:
 - return the no-answer marker only when the evidence truly does not answer the question;
 - screens, buttons, or steps cited only if literally in the base, otherwise describe the action without inventing names;
 - technical terms explained with simple analogies;
-- links by page name, never raw routes;
-- owner product terms, term context, and writing rules;
-- answer level derived from question vocabulary/specificity and recorded as `result.level`; beginner gets analogy + practical next step, intermediate gets moderate precision, advanced/technical gets precise terminology without beginner framing or basic analogies;
-- recent conversation context only when needed, plus short level/topic summary; no server-side conversation storage.
+- no backstage/origin mentions: no base, FAQ, source, model/provider, quota, internal id, slug, or raw/encoded link in the answer;
+- links by page name, never raw routes or encoded links;
+- owner product terms, term context, writing rules, and host deeper material when configured;
+- answer level derived from question vocabulary/specificity and recorded as `result.level`; beginner gets analogy + practical next step, intermediate gets moderate precision, advanced/technical gets a precise summary plus direction to host-supplied deeper material, never beginner framing or basic analogies;
+- the last 6–8 host-supplied interactions only when relevant, plus a short summary with marked topic changes, previously offered suggestions, and contact direction; no server-side conversation storage.
 
 ```js
 const result = await motor.ask('How do I configure it?', {
@@ -96,7 +98,10 @@ const result = await motor.ask('How do I configure it?', {
     summary: { level: 'simples', topic: 'account' }
   }
 });
+// result.contextSummary (and result.summary) can be sent back as the next context.summary.
 ```
+
+The final gate runs on every model answer too: backstage wording is removed or the answer is recomposed; if it cannot be cleaned, the motor returns the host's standard no-answer. Quota/provider wording never reaches visitors. Technical/advanced answers receive the host-supplied `deeperMaterial` direction when configured (base item links are used as a fallback). `result.parts` contains the message parts after sentence-boundary splitting around 20–25 words; genuinely long single sentences stay intact.
 
 ## Standardized provider errors
 

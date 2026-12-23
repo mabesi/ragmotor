@@ -1,4 +1,10 @@
-# RM-010 — Zero backstage gate and pure context contract
+# Feature 0001 — Zero backstage gate and pure context contract
+
+- **Version:** v0.5
+- **Feature:** 0001
+- **Status:** implemented
+- **Legacy ID:** RM-010
+- **Related block:** [../changes/0001-zero-backstage-context.md](../changes/0001-zero-backstage-context.md)
 
 ## Origin
 

@@ -5,8 +5,18 @@ export {
   sanitizeText,
   containsAbsolutePromise,
   softenAbsolutePromises,
-  containsProviderOrQuotaMention
+  containsProviderOrQuotaMention,
+  findBackstageLeaks,
+  containsBackstageMention,
+  removeBackstageSentences
 } from './sanitize.js';
+export {
+  getContextInteractions,
+  normalizeDeeperMaterial,
+  extractPreviousOffers,
+  buildUpdatedContextSummary
+} from './context.js';
+export { splitMessageParts, formatMessageParts, splitSentencesIntoParts, countWords } from './message.js';
 export { normalizeText, normalizeQuestion, tokenize } from './normalizer.js';
 export { stringSimilarity, damerauLevenshtein, phoneticKey } from './similarity.js';
 export { buildLexicon, resolveQuestion, GENERAL_PORTUGUESE_WORDS } from './lexicon.js';

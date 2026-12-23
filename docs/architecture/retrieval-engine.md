@@ -90,7 +90,7 @@ A query term contributes once per record at its best match quality. BM25F field 
 
 - Phrase: exact normalized phrase `+0.35`; adjacent bigram up to `+0.15` (keywords excluded because they are terms, not prose).
 - Proximity/order: up to `+0.08`.
-- Context: up to `+1.8` (bounded; raised from `0.8` in RM-006 for expanded real-battery bases), proportional to overlap with supplied previous interactions; context breaks ties but never creates direct eligibility alone.
+- Context: up to `+1.8` (bounded; raised from `0.8` in RM-006 for expanded real-battery bases), proportional to recency-weighted overlap with up to the last 8 supplied interactions plus summary/topic tokens; context breaks ties but never creates direct eligibility alone.
 - Topic: up to `+0.2`.
 
 `score = bm25Score + phraseBonus + proximityBonus + contextBoost + topicBoost`. Raw scores are ranking signals, not probabilities.
@@ -103,7 +103,7 @@ A query term contributes once per record at its best match quality. BM25F field 
 
 ## Official evidence signal
 
-Every result carries `evidence = { hasEvidence, strength, candidateCount, weightedCoverage }` and question-derived `level`. `strong` requires a discriminative matched term and weighted coverage >= `0.5`; `weak` requires a discriminative matched term and coverage >= `0.12`; generic product words alone do not qualify. Weak/off-topic evidence below `weakEvidenceCoverage` asks a short clarifying question or returns a welcoming no-answer. The final output gate removes internal ids/slugs/title prefixes/base mentions/empty placeholders, softens absolute promises, suppresses provider/quota wording, and falls back to no-answer when cleaning empties/exposes internals; combined composition checks coherence (closings, contradictions) and falls back to the single best item. Model output truncated mid-sentence is trimmed to the last complete sentence or returned as a `temporary` error.
+Every result carries `evidence = { hasEvidence, strength, candidateCount, weightedCoverage }`, question-derived `level`, and an updated `contextSummary` (alias `summary`) while storing no conversation. `strong` requires a discriminative matched term and weighted coverage >= `0.5`; `weak` requires a discriminative matched term and coverage >= `0.12`; generic product words alone do not qualify. Weak/off-topic evidence below `weakEvidenceCoverage` asks a short clarifying question or returns a welcoming no-answer. The hard final gate removes internal ids/slugs/title prefixes/base/FAQ/source/model/provider/quota mentions/raw or encoded links/empty placeholders, softens absolute promises, and recomposes or falls back to the host standard no-answer when cleaning empties/exposes internals; combined composition checks coherence (closings, contradictions), splits long parts around 20–25 words on sentence boundaries (`parts`), and falls back to the single best item. No-answer offers only base-sustainable suggestions and never repeats prior suggestion/contact direction from context. Advanced/technical answers include summary + host `deeperMaterial` direction; model output truncated mid-sentence is trimmed to the last complete sentence or returned as a `temporary` error.
 
 ## Why no embeddings or vector database
 

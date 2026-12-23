@@ -4,7 +4,15 @@ import { normalizeText, tokenize } from './normalizer.js';
 import { searchBase } from './search.js';
 import { answerDirect, findExactQA, findCompetitor, computeMargin } from './direct.js';
 import { buildNoAnswer } from './no-answer.js';
-import { extractKnownLinksFromBase, sanitizeText, containsProviderOrQuotaMention } from './sanitize.js';
+import {
+  extractKnownLinksFromBase,
+  sanitizeText,
+  containsProviderOrQuotaMention,
+  findBackstageLeaks,
+  removeBackstageSentences
+} from './sanitize.js';
+import { buildUpdatedContextSummary, normalizeDeeperMaterial } from './context.js';
+import { formatMessageParts } from './message.js';
 import { detectTermInconsistencies } from './terms.js';
 import {
   assembleModelRequest,
@@ -199,6 +207,13 @@ export function createRagMotor(config = {}) {
   const termContext = config.termContext ?? config.terms?.context ?? '';
   const writingRules = config.writingRules ?? config.terms?.writingRules ?? [];
   const contact = config.contact;
+  const deeperMaterial = normalizeDeeperMaterial(
+    config.deeperMaterial ??
+      config.deeperMaterialLink ??
+      config.deepDive ??
+      config.advancedMaterial ??
+      config.terms?.deeperMaterial
+  );
   const configuredNoAnswerText =
     config.noAnswerText ?? config.noAnswerMessage ?? config.messages?.noAnswer;
 
@@ -240,7 +255,17 @@ export function createRagMotor(config = {}) {
     }
 
     const base = snapshot.base;
-    const knownLinks = snapshot.knownLinks;
+    const baseKnownLinks = snapshot.knownLinks;
+    const knownLinks = [...baseKnownLinks];
+    for (const link of deeperMaterial.links) {
+      if (
+        !knownLinks.some(
+          (entry) => entry.address === link.address && entry.name === link.name
+        )
+      ) {
+        knownLinks.push(link);
+      }
+    }
     const baseTokenSet = snapshot.baseTokenSet;
     const sanitizeOptions = snapshot.sanitizeOptions;
     const noAnswerText =
@@ -265,6 +290,23 @@ export function createRagMotor(config = {}) {
       queryTokens = tokenize(question);
     }
 
+    const getEffectiveDeeperMaterial = (candidates = []) => {
+      if (deeperMaterial.text || deeperMaterial.links.length > 0) return deeperMaterial;
+      const links = [];
+      const addLink = (link) => {
+        if (!link || !link.name || !link.address) return;
+        if (links.some((entry) => entry.name === link.name && entry.address === link.address)) return;
+        links.push({ name: String(link.name), address: String(link.address) });
+      };
+      for (const candidate of (candidates ?? []).slice(0, 5)) {
+        for (const link of candidate.item?.links ?? []) addLink(link);
+      }
+      if (links.length === 0) {
+        for (const link of baseKnownLinks.slice(0, 2)) addLink(link);
+      }
+      return { text: '', links };
+    };
+
     const buildNoAnswerResult = (candidates = [], extra = {}) =>
       buildNoAnswer({
         query: question,
@@ -278,11 +320,77 @@ export function createRagMotor(config = {}) {
         contact,
         knownLinks,
         level: resultLevel,
-        noAnswerText,
+        noAnswerText: extra.noAnswerText ?? noAnswerText,
         clarificationQuestion: extra.clarificationQuestion,
         internalIds: sanitizeOptions.internalIds,
-        internalTitles: sanitizeOptions.internalTitles
+        internalTitles: sanitizeOptions.internalTitles,
+        context: options.context,
+        deeperMaterial: getEffectiveDeeperMaterial(candidates)
       });
+
+    const gateText = (rawText, rawLinks = []) => {
+      const cleaned = sanitizeText(rawText, {
+        links: rawLinks ?? [],
+        knownLinks,
+        ...sanitizeOptions
+      });
+      let text = cleaned.text;
+      let links = cleaned.links;
+      if (containsProviderOrQuotaMention(text)) {
+        return { rejected: true, text: '', links: [] };
+      }
+      const leaks = findBackstageLeaks(text, { internalIds: sanitizeOptions.internalIds });
+      if (leaks.length > 0) {
+        const recomposedRaw = removeBackstageSentences(text, {
+          internalIds: sanitizeOptions.internalIds
+        });
+        if (!recomposedRaw) return { rejected: true, text: '', links: [] };
+        const recomposed = sanitizeText(recomposedRaw, {
+          links,
+          knownLinks,
+          ...sanitizeOptions
+        });
+        if (
+          !recomposed.text ||
+          findBackstageLeaks(recomposed.text, { internalIds: sanitizeOptions.internalIds }).length > 0
+        ) {
+          return { rejected: true, text: '', links: [] };
+        }
+        text = recomposed.text;
+        links = recomposed.links;
+      }
+      if (containsProviderOrQuotaMention(text)) {
+        return { rejected: true, text: '', links: [] };
+      }
+      return { rejected: !text, text, links };
+    };
+
+    const appendAdvancedDirection = (text, links, level, candidates = []) => {
+      if (level !== 'avancado' && level !== 'tecnico') return { text, links };
+      const material = getEffectiveDeeperMaterial(candidates);
+      if (!material.text && material.links.length === 0) return { text, links };
+      const normalizedText = normalizeText(text);
+      const missingParts = [];
+      if (material.text && !normalizedText.includes(normalizeText(material.text))) {
+        missingParts.push(material.text);
+      }
+      const nextLinks = [...links];
+      for (const link of material.links) {
+        const alreadyMentioned =
+          normalizedText.includes(normalizeText(link.name)) ||
+          normalizedText.includes(normalizeText(link.address));
+        const alreadyLinked = nextLinks.some(
+          (entry) => entry.address === link.address && entry.name === link.name
+        );
+        if (!alreadyMentioned && !alreadyLinked) {
+          missingParts.push(link.name);
+        }
+        if (!alreadyLinked) nextLinks.push(link);
+      }
+      if (missingParts.length === 0) return { text, links: nextLinks };
+      const direction = `Para aprofundar: ${missingParts.join('; ')}.`;
+      return { text: `${text} ${direction}`.trim(), links: nextLinks };
+    };
 
     const finalize = (
       result,
@@ -291,20 +399,44 @@ export function createRagMotor(config = {}) {
       let out = { ...result };
       let gatedFallback = false;
       if (typeof out.text === 'string') {
-        const cleaned = sanitizeText(out.text, {
-          links: out.links ?? [],
-          knownLinks,
-          ...sanitizeOptions
-        });
-        let gateText = cleaned.text;
-        if (gateText && containsProviderOrQuotaMention(gateText)) gateText = '';
-        if (!gateText) {
-          out = buildNoAnswerResult(candidates, { clarificationQuestion: undefined });
+        const gated = gateText(out.text, out.links ?? []);
+        if (gated.rejected) {
+          out = buildNoAnswerResult(candidates, {
+            clarificationQuestion: undefined,
+            noAnswerText: out.semResposta
+              ? 'Não foi capaz de encontrar uma resposta para a pergunta.'
+              : undefined
+          });
           gatedFallback = true;
         } else {
-          out.text = gateText;
-          out.links = cleaned.links;
+          out.text = gated.text;
+          out.links = gated.links;
         }
+      }
+      if (out.ok !== false && out.semResposta !== true && typeof out.text === 'string') {
+        const directed = appendAdvancedDirection(
+          out.text,
+          out.links ?? [],
+          out.level ?? resultLevel,
+          candidates
+        );
+        const postGate = gateText(directed.text, directed.links);
+        if (postGate.rejected) {
+          out = buildNoAnswerResult(candidates, {
+            clarificationQuestion: undefined,
+            noAnswerText: 'Não foi capaz de encontrar uma resposta para a pergunta.'
+          });
+          gatedFallback = true;
+        } else {
+          out.text = postGate.text;
+          out.links = postGate.links;
+          const formatted = formatMessageParts(out.text);
+          out.parts = formatted.parts;
+          out.text = formatted.text;
+        }
+      }
+      if (!out.parts && typeof out.text === 'string') {
+        out.parts = [out.text];
       }
       const evidence =
         out.evidence ??
@@ -314,6 +446,15 @@ export function createRagMotor(config = {}) {
           weightedCoverageOverride: gatedFallback ? undefined : coverage
         });
       const finalResult = { ...out, evidence, level: out.level ?? resultLevel };
+      finalResult.contextSummary = buildUpdatedContextSummary({
+        question,
+        level: finalResult.level,
+        context: options.context,
+        base,
+        candidates,
+        result: finalResult
+      });
+      finalResult.summary = finalResult.contextSummary;
       const effectiveRoute = gatedFallback ? 'no-answer' : route;
       if (retrieval.debug && effectiveRoute && !finalResult.diagnostics) {
         finalResult.diagnostics = buildDiagnostics({
@@ -472,7 +613,8 @@ export function createRagMotor(config = {}) {
       terms,
       termContext,
       writingRules,
-      config
+      config,
+      deeperMaterial
     });
 
     let response;

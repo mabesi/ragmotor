@@ -1,6 +1,12 @@
 import { findSimilarWordsForTokens } from './lexicon.js';
 import { searchNearbyQuestions } from './search.js';
-import { sanitizeText } from './sanitize.js';
+import { sanitizeText, findBackstageLeaks } from './sanitize.js';
+import {
+  extractPreviousOffers,
+  normalizeSummary,
+  normalizeDeeperMaterial,
+  getContextInteractions
+} from './context.js';
 import { normalizeText, tokenize } from './normalizer.js';
 import { normalizeComparable } from './similarity.js';
 import { detectLevel } from './model/prompt.js';
@@ -43,14 +49,6 @@ function buildAllowedVocabulary(base, lexicon) {
     for (const token of tokenize(
       `${chunk.title} ${chunk.theme} ${chunk.text} ${(chunk.aliases ?? []).join(' ')} ${(chunk.keywords ?? []).join(' ')}`
     )) add(token);
-  }
-  for (const entry of lexicon?.ownerCandidates ?? []) {
-    add(entry.term);
-    add(entry.canonical);
-    add(entry.normalized);
-  }
-  for (const entry of lexicon?.entries?.values?.() ?? []) {
-    if (entry.source === 'owner') add(entry.term);
   }
   return allowed;
 }
@@ -137,15 +135,30 @@ export function buildNoAnswer({
   noAnswerText,
   clarificationQuestion,
   internalIds = [],
-  internalTitles = []
+  internalTitles = [],
+  context,
+  deeperMaterial
 }) {
   const askedTopicKeys = detectAskedTopicKeys(base, query);
   const allowedVocabulary = buildAllowedVocabulary(base, lexicon);
+  const previousOffers = extractPreviousOffers(context);
+  const previousSummary = normalizeSummary(context?.summary);
+  const normalizedPreviousSuggestions = previousOffers.suggestions;
+  const isRepeatedSuggestion = (value) => {
+    const key = normalizeText(value);
+    return Boolean(key && normalizedPreviousSuggestions.has(key));
+  };
+  const isTechnicalLevel = level === 'avancado' || level === 'tecnico';
+  const isSustainableValue = (value) => {
+    if (!value) return false;
+    if (findBackstageLeaks(value).length > 0) return false;
+    return true;
+  };
 
   const ambiguousOptions = ambiguities.flatMap((ambiguity) => ambiguity.options ?? []);
   let options = [...new Set(ambiguousOptions)];
 
-  if (options.length === 0) {
+  if (!isTechnicalLevel && options.length === 0) {
     const unknownTokens = resolutions
       .filter((resolution) => resolution.layer === 'none' || resolution.layer === 'similarity')
       .map((resolution) => resolution.original)
@@ -170,19 +183,35 @@ export function buildNoAnswer({
       .map((resolution) => resolution.term);
     options = [...new Set([...resolvedTerms, ...similarTerms])]
       .filter((option) => !isAskedValue(option, askedTopicKeys))
+      .filter((option) => !isRepeatedSuggestion(option) && isSustainableValue(option))
       .slice(0, 3);
   }
 
   const allTopics = [...new Set(base.topics ?? [])];
-  const topicEntries = allTopics
-    .filter((topic) => !isAskedValue(topic, askedTopicKeys))
-    .map((topic) => ({ value: topic, level: topicLevel(topic, base), score: 0 }));
+  const topicEntries = isTechnicalLevel
+    ? []
+    : allTopics
+        .filter(
+          (topic) =>
+            !isAskedValue(topic, askedTopicKeys) &&
+            !isRepeatedSuggestion(topic) &&
+            isSustainableValue(topic)
+        )
+        .map((topic) => ({
+          value: topic,
+          level: topicLevel(topic, base),
+          score: 0
+        }));
   const topics = orderByLevel(topicEntries, level, (entry) => entry.level)
     .slice(0, 4)
     .map((entry) => entry.value);
 
-  const nearbyRaw = searchNearbyQuestions(queryTokens, queryNorm, base, 6)
+  const nearbyRaw = (isTechnicalLevel
+    ? []
+    : searchNearbyQuestions(queryTokens, queryNorm, base, 8)
+  )
     .filter((entry) => normalizeText(entry.question) !== normalizeText(query))
+    .filter((entry) => !isRepeatedSuggestion(entry.question) && isSustainableValue(entry.question))
     .map((entry) => ({
       ...entry,
       level: detectLevel(entry.question)
@@ -205,7 +234,16 @@ export function buildNoAnswer({
     if (suggestions.length >= 4) break;
   }
 
-  const contactInfo = defaultContact(contact);
+  let contactInfo = defaultContact(contact);
+  if (contactInfo) {
+    const contactKeys = [contactInfo.name, contactInfo.address]
+      .filter(Boolean)
+      .map((value) => normalizeText(value));
+    const repeatedContact =
+      previousOffers.contactOffered ||
+      contactKeys.some((key) => key && previousOffers.contactKeys.has(key));
+    if (repeatedContact) contactInfo = null;
+  }
   const messageParts = [
     typeof noAnswerText === 'string' && noAnswerText.trim()
       ? noAnswerText.trim()
@@ -219,6 +257,35 @@ export function buildNoAnswer({
   }
 
   const extraParts = [];
+  if (isTechnicalLevel) {
+    let summaryText = String(
+      previousSummary.summary ?? previousSummary.text ?? previousSummary.topic ?? ''
+    ).trim();
+    if (!summaryText) {
+      const assistantMessages = getContextInteractions(context)
+        .filter((entry) => entry.answer || entry.role === 'assistant' || entry.role === 'model')
+        .map((entry) => entry.answer ?? entry.text ?? '')
+        .filter(Boolean);
+      const lastAssistant = assistantMessages[assistantMessages.length - 1];
+      if (lastAssistant) {
+        summaryText = (lastAssistant.match(/[^.!?…]+[.!?…]?/) ?? [lastAssistant])[0].trim();
+      }
+    }
+    if (summaryText) {
+      const normalizedSummary = /[.!?…]$/.test(summaryText) ? summaryText : `${summaryText}.`;
+      extraParts.push(`Resumo: ${normalizedSummary}`);
+    }
+    const hostMaterial = normalizeDeeperMaterial(deeperMaterial);
+    const materialParts = [];
+    if (hostMaterial.text) materialParts.push(hostMaterial.text);
+    for (const link of hostMaterial.links) {
+      materialParts.push(`[${link.name}](${link.address})`);
+    }
+    if (materialParts.length > 0) {
+      const direction = materialParts.join(' ');
+      extraParts.push(`Para aprofundar: ${/[.!?…]$/.test(direction) ? direction : `${direction}.`}`);
+    }
+  }
   if (topics.length > 0) {
     extraParts.push(`Posso ajudar com temas como: ${topics.join(', ')}.`);
   }
@@ -230,7 +297,13 @@ export function buildNoAnswer({
       ? `[${contactInfo.name}](${contactInfo.address})`
       : contactInfo.name;
     extraParts.push(`Se precisar, entre em contato com ${contactLabel}.`);
-  } else if (topics.length === 0 && nearby.length === 0) {
+  } else if (
+    topics.length === 0 &&
+    nearby.length === 0 &&
+    !isTechnicalLevel &&
+    !defaultContact(contact) &&
+    !previousOffers.contactOffered
+  ) {
     extraParts.push('Se precisar, entre em contato com o suporte.');
   }
 

@@ -14,7 +14,7 @@ ragmotor is a local-first, pure retrieval engine for FAQ-style questions. It ans
 3. **Pure engine.** No knowledge base, no admin panel, no conversation storage, no unanswered-question storage.
 4. **No heavy RAG stack.** No vector database, no embedding service, no third-party search runtime dependency.
 5. **Model last.** No intermediate model call for query expansion, intent classification, or relevance judging.
-6. **Clean output.** Ready text plus separate links; no raw markup, loose routes, or truncated sentences.
+6. **Zero-backstage clean output.** Ready text plus separate links; no raw markup, loose routes, truncated sentences, or backstage/origin mentions, ids, slugs, or links.
 7. **Standardized errors.** Quota, temporary failure, and configuration problems are typed for the host.
 8. **Deterministic and testable.** Local retrieval and decisions are measured by a repeatable evaluation harness.
 
@@ -32,7 +32,7 @@ ragmotor is a local-first, pure retrieval engine for FAQ-style questions. It ans
 | --- | --- | --- |
 | Knowledge base and product terms | Owns and supplies | Prepares and indexes in memory |
 | Model key and provider account | Owns and supplies | Keeps in memory only; never persists/logs |
-| Conversation context | Supplies per call | Uses when relevant; does not store |
+| Conversation context | Supplies last 6–8 interactions plus summary per call and owns storage | Uses it to disambiguate/sustain dialogue and returns an updated summary; never stores conversation |
 | Unanswered questions | Decides whether/where to store | Returns `semResposta: true` |
 | UI rendering and rate limiting | Owns | Returns clean text and separate links |
 | Local retrieval and decisions | — | Owns |
@@ -41,7 +41,7 @@ ragmotor is a local-first, pure retrieval engine for FAQ-style questions. It ans
 
 ## Local-first decision summary
 
-The motor analyzes the question, resolves owner synonyms/product terms, scores QA items and chunks with BM25F-style field weighting, applies bounded phrase/proximity/context/topic bonuses, and then applies evidence and margin rules. Only when local rules cannot produce a safe answer does it call the configured model with capped, de-duplicated, rank-ordered evidence. Otherwise it returns a no-answer result with options, topics, nearby questions, and contact.
+The motor analyzes the question, resolves owner synonyms/product terms, scores QA items and chunks with BM25F-style field weighting, applies bounded phrase/proximity/context/topic bonuses, and then applies evidence and margin rules. Only when local rules cannot produce a safe answer does it call the configured model with capped, de-duplicated, rank-ordered evidence. Otherwise it returns a no-answer result with base-sustainable options, topics, nearby questions, and contact, without repeating the previous suggestion/contact direction. Every final answer passes the zero-backstage gate; technical answers point to host-supplied deeper material.
 
 ## Related documents
 

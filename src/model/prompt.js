@@ -1,4 +1,10 @@
 import { tokenize } from '../normalizer.js';
+import {
+  getContextInteractions,
+  formatContextSummary,
+  extractPreviousOffers,
+  normalizeDeeperMaterial
+} from '../context.js';
 
 const ADVANCED_TERMS = new Set([
   'api', 'webhook', 'sdk', 'token', 'autenticacao', 'oauth', 'endpoint', 'json',
@@ -24,7 +30,9 @@ const ANAPHORA_TOKENS = new Set([
   'essas', 'este', 'esta', 'estes', 'estas', 'aquele', 'aquela', 'aqueles',
   'aquelas', 'anterior', 'acima', 'tambem', 'igual', 'agora', 'entao', 'depois',
   'antes', 'mesmo', 'outro', 'outra', 'la', 'ali', 'aqui', 'dele', 'dela', 'deles',
-  'delas', 'nele', 'nela', 'nisso', 'nisto', 'disso', 'disto'
+  'delas', 'nele', 'nela', 'nisso', 'nisto', 'disso', 'disto', 'nesse', 'nessa',
+  'nesses', 'nessas', 'desse', 'dessa', 'desses', 'dessas', 'neste', 'nesta',
+  'nestes', 'nestas', 'deste', 'desta', 'destes', 'destas'
 ]);
 
 export function detectLevel(question, context, topicHint = '') {
@@ -50,57 +58,31 @@ export function detectLevel(question, context, topicHint = '') {
 
 export function shouldIncludeContext(question, context) {
   if (!context) return false;
-  const interactions = Array.isArray(context.interactions)
-    ? context.interactions
-    : Array.isArray(context.recent)
-      ? context.recent
-      : [];
+  const interactions = getContextInteractions(context);
   if (interactions.length === 0) return false;
 
   const rawTokens = tokenize(question, { keepStopwords: true });
   if (rawTokens.length <= 3) return true;
   if (rawTokens.some((token) => ANAPHORA_TOKENS.has(token))) return true;
   if (/^\s*(e|mas|entao|agora|depois)\b/i.test(String(question ?? ''))) return true;
-  return false;
-}
-
-function normalizeInteraction(interaction) {
-  if (typeof interaction === 'string') return { role: 'user', text: interaction };
-  if (!interaction || typeof interaction !== 'object') return null;
-  if (interaction.question || interaction.answer) {
-    return {
-      question: String(interaction.question ?? '').trim(),
-      answer: String(interaction.answer ?? '').trim()
-    };
+  const questionTokens = new Set(tokenize(question));
+  for (const interaction of interactions) {
+    const text = interaction.question
+      ? `${interaction.question} ${interaction.answer ?? ''}`
+      : interaction.text;
+    for (const token of tokenize(text)) {
+      if (token.length >= 4 && questionTokens.has(token)) return true;
+    }
   }
-  const role = String(interaction.role ?? interaction.from ?? 'user').toLowerCase();
-  const text = String(interaction.text ?? interaction.content ?? interaction.message ?? '').trim();
-  if (!text) return null;
-  return { role, text };
+  return false;
 }
 
 function formatContext(context) {
   if (!context) return '';
   const lines = [];
-  const summary = context.summary;
-  if (summary) {
-    if (typeof summary === 'string') {
-      lines.push(`Resumo de nivel e tema: ${summary}`);
-    } else if (typeof summary === 'object') {
-      const level = summary.level ? `nivel=${summary.level}` : '';
-      const topic = summary.topic ? `tema=${summary.topic}` : '';
-      const text = [level, topic].filter(Boolean).join(', ');
-      if (text) lines.push(`Resumo de nivel e tema: ${text}`);
-    }
-  }
-  const interactions = Array.isArray(context.interactions)
-    ? context.interactions
-    : Array.isArray(context.recent)
-      ? context.recent
-      : [];
-  for (const raw of interactions.slice(-4)) {
-    const interaction = normalizeInteraction(raw);
-    if (!interaction) continue;
+  const summaryLine = formatContextSummary(context.summary);
+  if (summaryLine) lines.push(`Resumo de nivel, tema e mudancas: ${summaryLine}`);
+  for (const interaction of getContextInteractions(context)) {
     if (interaction.question || interaction.answer) {
       if (interaction.question) lines.push(`Visitante: ${interaction.question}`);
       if (interaction.answer) lines.push(`Assistente: ${interaction.answer}`);
@@ -108,6 +90,13 @@ function formatContext(context) {
       const speaker = interaction.role === 'assistant' || interaction.role === 'model' ? 'Assistente' : 'Visitante';
       lines.push(`${speaker}: ${interaction.text}`);
     }
+  }
+  const previousOffers = extractPreviousOffers(context);
+  if (previousOffers.suggestions.size > 0) {
+    lines.push(`Sugestoes ja oferecidas (nao repetir): ${[...previousOffers.suggestions].join(', ')}`);
+  }
+  if (previousOffers.contactOffered) {
+    lines.push('Direcao de contato ja oferecida (nao repetir nesta sequencia).');
   }
   return lines.join('\n');
 }
@@ -186,18 +175,19 @@ export function assembleModelRequest({
   terms,
   termContext,
   writingRules,
-  config
+  config,
+  deeperMaterial
 }) {
   const includeContext = shouldIncludeContext(question, context);
   const contextText = includeContext ? formatContext(context) : '';
-  const summaryOnly =
-    !includeContext && context?.summary
-      ? typeof context.summary === 'string'
-        ? context.summary
-        : [context.summary.level && `nivel=${context.summary.level}`, context.summary.topic && `tema=${context.summary.topic}`]
-            .filter(Boolean)
-            .join(', ')
-      : '';
+  const summaryOnly = !includeContext ? formatContextSummary(context?.summary) : '';
+  const hostMaterial = normalizeDeeperMaterial(deeperMaterial ?? config?.deeperMaterial);
+  const hostMaterialText = [
+    hostMaterial.text,
+    ...hostMaterial.links.map((link) => `${link.name} (${link.address})`)
+  ]
+    .filter(Boolean)
+    .join('; ');
 
   const baseContext = Array.isArray(evidence)
     ? formatEvidence(evidence)
@@ -222,8 +212,8 @@ export function assembleModelRequest({
   const levelGuidance = {
     simples: 'Use linguagem simples, uma analogia concreta e curta, e termine com um proximo passo pratico. Evite jargoes.',
     intermediario: 'Use linguagem clara com precisao moderada; explique termos tecnicos brevemente, sem excesso de analogias.',
-    avancado: 'Use precisao tecnica e terminologia correta; nao use enquadramento de iniciante nem analogias basicas (nao diga que uma chave e uma senha); va direto ao ponto e destaque condicoes e limites.',
-    tecnico: 'Use precisao tecnica e terminologia correta; nao use enquadramento de iniciante nem analogias basicas (nao diga que uma chave e uma senha); va direto ao ponto e destaque condicoes e limites.'
+    avancado: 'Comece com um resumo tecnico preciso e use terminologia correta; direcione ao material de aprofundamento fornecido pelo dono quando existir; nao use enquadramento de iniciante nem analogias basicas (nao diga que uma chave e uma senha); destaque condicoes e limites.',
+    tecnico: 'Comece com um resumo tecnico preciso e use terminologia correta; direcione ao material de aprofundamento fornecido pelo dono quando existir; nao use enquadramento de iniciante nem analogias basicas (nao diga que uma chave e uma senha); destaque condicoes e limites.'
   };
 
   const system = [
@@ -231,9 +221,11 @@ export function assembleModelRequest({
     'Regras obrigatorias:',
     '- Responda somente com o que esta na base. Nao invente, nao complete com conhecimento externo e nao afirme alem da base.',
     '- Nao use absolutos nem garantias (evite "sempre", "nunca", "com certeza", "garantido").',
+    '- Nunca mencione base de conhecimento, FAQ, fontes, modelos, provedores, cota, identificadores internos ou slugs. Fale apenas do produto e da resposta.',
     '- Cite tela, botao ou passo somente se estiver literalmente na base. Se nao estiver, descreva a acao sem inventar nome.',
     '- Traduza termo tecnico na hora com analogia simples no nivel simples/intermediario; no nivel avancado/tecnico use o termo correto com precisao, sem analogia basica.',
-    '- Ao citar um link, use o nome da pagina em markdown [Nome da pagina](endereco), nunca uma rota crua no texto.',
+    '- Em pergunta avancada/tecnica, comece com resumo preciso e direcione ao material de aprofundamento fornecido pelo dono quando existir; se estiver fora do escopo da base, responda SEM_RESPOSTA sem enquadramento de iniciante.',
+    '- Ao citar um link, use o nome da pagina em markdown [Nome da pagina](endereco), nunca uma rota crua no texto nem link codificado.',
     '- Nao devolva marcacao crua, codigo de bastidor ou formato quebrado.',
     '- Termine a resposta com uma frase completa.',
     '- Use somente a evidencia fornecida. Quando a evidencia distinguir situacao existente de situacao planejada/futura, separe claramente o que ja existe do que esta planejado.',
@@ -242,6 +234,7 @@ export function assembleModelRequest({
     '- Se a base nao contiver resposta suficiente, responda exatamente: SEM_RESPOSTA',
     ownerTerms ? `Termos do produto (nao altere a grafia): ${ownerTerms}` : '',
     termContext ? `Contexto de termos fornecido pelo dono: ${termContext}` : '',
+    hostMaterialText ? `Material de aprofundamento fornecido pelo dono: ${hostMaterialText}` : '',
     rules ? `Regras de redacao do dono:\n${rules}` : '',
     linkList.length > 0
       ? `Links conhecidos da base: ${linkList.map((link) => `${link.name} (${link.address})`).join('; ')}`
