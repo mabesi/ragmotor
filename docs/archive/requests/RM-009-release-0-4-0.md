@@ -1,5 +1,9 @@
 # RM-009 — Release ragmotor 0.4.0
 
+- **Status:** done (historical release request)
+- **Legacy ID:** RM-009
+- **Historical note:** Completed release request for `ragmotor@0.4.0`; current canonical record: [v0.4 block 0002](../../versions/v0.4/changes/0002-release-0-4-0.md).
+
 ## Decision
 
 Approved by the owner on December 23, 2026: publish the RM-008 work

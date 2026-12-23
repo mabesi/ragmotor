@@ -47,6 +47,7 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Clean output, coherent composition, level-aware answers](../versions/v0.4/new-features/0001-clean-output-coherence.md)
 - **Change blocks:**
   - [0001 — Clean output, coherent composition, level-aware answers](../versions/v0.4/changes/0001-clean-output-coherence.md)
+  - [0002 — Release ragmotor 0.4.0](../versions/v0.4/changes/0002-release-0-4-0.md)
 
 ## Pending work
 
