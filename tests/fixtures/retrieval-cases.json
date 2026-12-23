@@ -3,7 +3,8 @@
   "description": "Synthetic support base for retrieval evaluation. No private or customer data.",
   "terms": {
     "product": [
-      "OrbitDesk"
+      "OrbitDesk",
+      "Nimbus"
     ],
     "synonyms": {}
   },
@@ -345,6 +346,252 @@
         ],
         "answer": "Acesse Configurações, abra Notificações e desmarque E-mails de novidades. Notificações de segurança continuam ativas.",
         "topic": "notificações"
+      },
+      {
+        "id": "rb-purpose",
+        "question": "Para que serve o Nimbus?",
+        "aliases": [
+          "O que é o Nimbus?",
+          "Qual a finalidade do Nimbus?"
+        ],
+        "keywords": [
+          "propósito",
+          "plataforma",
+          "atendimento",
+          "vendas"
+        ],
+        "answer": "O Nimbus é uma plataforma de atendimento e vendas online para pequenas empresas.",
+        "topic": "propósito"
+      },
+      {
+        "id": "rb-price",
+        "question": "Quanto custa o plano do Nimbus?",
+        "aliases": [
+          "Qual o preço do Nimbus?",
+          "Quanto custa assinar o Nimbus?"
+        ],
+        "keywords": [
+          "preço",
+          "plano",
+          "custo",
+          "assinatura"
+        ],
+        "answer": "O plano Essencial custa R$ 49 por mês e o plano Profissional custa R$ 99 por mês.",
+        "topic": "preço"
+      },
+      {
+        "id": "rb-mobile",
+        "question": "O Nimbus funciona só no celular?",
+        "aliases": [
+          "Preciso de computador para usar o Nimbus?",
+          "Funciona no celular e no computador?"
+        ],
+        "keywords": [
+          "celular",
+          "computador",
+          "mobile",
+          "acesso"
+        ],
+        "answer": "Não. O Nimbus funciona no celular, no tablet e no computador pelo navegador.",
+        "topic": "acesso"
+      },
+      {
+        "id": "rb-sell",
+        "question": "Dá para vender produtos pelo Nimbus?",
+        "aliases": [
+          "O Nimbus tem loja virtual?",
+          "Posso vender usando o Nimbus?"
+        ],
+        "keywords": [
+          "vender",
+          "loja",
+          "produtos",
+          "vendas"
+        ],
+        "answer": "Sim. Você pode criar uma loja virtual, cadastrar produtos e vender pelo Nimbus.",
+        "topic": "vendas"
+      },
+      {
+        "id": "rb-privacy",
+        "question": "Vocês vendem meus dados?",
+        "aliases": [
+          "O Nimbus comercializa dados pessoais?",
+          "Meus dados são compartilhados?"
+        ],
+        "keywords": [
+          "dados",
+          "privacidade",
+          "vender",
+          "compartilhar"
+        ],
+        "answer": "Não. Não vendemos dados pessoais; usamos os dados apenas para operar o serviço conforme a política de privacidade.",
+        "topic": "privacidade"
+      },
+      {
+        "id": "rb-whatsapp",
+        "question": "O Nimbus é melhor que o WhatsApp?",
+        "aliases": [
+          "O Nimbus substitui o WhatsApp?",
+          "Qual a diferença entre Nimbus e WhatsApp?"
+        ],
+        "keywords": [
+          "WhatsApp",
+          "comparação",
+          "canal",
+          "conversa"
+        ],
+        "answer": "O Nimbus não substitui o WhatsApp. Ele organiza atendimento, pedidos e histórico; o WhatsApp pode ser conectado como canal de conversa.",
+        "topic": "comparação"
+      },
+      {
+        "id": "rb-permissions",
+        "question": "Quem pode remover usuários da equipe?",
+        "aliases": [
+          "Como tirar um membro da equipe?",
+          "Quem tem permissão para excluir usuários?"
+        ],
+        "keywords": [
+          "permissões",
+          "usuários",
+          "equipe",
+          "administrador"
+        ],
+        "answer": "Administradores podem convidar membros e definir permissões de edição ou leitura. Somente administradores podem remover membros da equipe.",
+        "topic": "permissões"
+      },
+      {
+        "id": "rb-auth-scopes",
+        "question": "Quais escopos a autenticação da API suporta?",
+        "aliases": [
+          "Quais permissões o OAuth da API tem?",
+          "Como funcionam os escopos OAuth?"
+        ],
+        "keywords": [
+          "OAuth",
+          "escopos",
+          "autenticação",
+          "API",
+          "leitura",
+          "escrita"
+        ],
+        "answer": "A autenticação usa OAuth 2.0 com escopos de leitura e escrita; o escopo de leitura não altera dados.",
+        "topic": "autenticação"
+      },
+      {
+        "id": "rb-mcp-api",
+        "question": "O Nimbus tem servidor MCP e API?",
+        "aliases": [
+          "Existe API do Nimbus?",
+          "O Nimbus oferece MCP?"
+        ],
+        "keywords": [
+          "MCP",
+          "API",
+          "servidor",
+          "integração"
+        ],
+        "answer": "Sim. O Nimbus oferece API REST e um servidor MCP para integrar ferramentas de IA.",
+        "topic": "API"
+      },
+      {
+        "id": "rb-encryption",
+        "question": "Os dados ficam criptografados?",
+        "aliases": [
+          "Qual a criptografia do Nimbus?",
+          "Meus dados são protegidos?"
+        ],
+        "keywords": [
+          "criptografia",
+          "TLS",
+          "AES",
+          "segurança",
+          "dados"
+        ],
+        "answer": "Sim. Os dados são criptografados em trânsito com TLS e em repouso com AES-256.",
+        "topic": "segurança"
+      },
+      {
+        "id": "rb-limits",
+        "question": "Quantas mensagens posso enviar por mês?",
+        "aliases": [
+          "Qual o limite de mensagens do plano?",
+          "Quantas mensagens o plano inclui?"
+        ],
+        "keywords": [
+          "limite",
+          "mensagens",
+          "plano",
+          "mensal"
+        ],
+        "answer": "O plano Essencial inclui 1.000 mensagens por mês e o Profissional inclui 10.000 mensagens por mês.",
+        "topic": "limites"
+      },
+      {
+        "id": "rb-moderation",
+        "question": "Como funciona a moderação de conteúdo?",
+        "aliases": [
+          "O Nimbus bloqueia mensagens?",
+          "Como denunciar conteúdo?"
+        ],
+        "keywords": [
+          "moderação",
+          "conteúdo",
+          "revisão",
+          "bloqueio"
+        ],
+        "answer": "A moderação analisa mensagens automaticamente e bloqueia conteúdo proibido; casos suspeitos vão para revisão humana.",
+        "topic": "moderação"
+      },
+      {
+        "id": "rb-export-retention",
+        "question": "Como exporto meus dados e por quanto tempo ficam guardados?",
+        "aliases": [
+          "Qual o prazo de retenção de dados?",
+          "Como baixar meus dados do Nimbus?"
+        ],
+        "keywords": [
+          "exportar",
+          "dados",
+          "retenção",
+          "privacidade",
+          "arquivo"
+        ],
+        "answer": "Exporte seus dados em Configurações > Privacidade. Os dados ficam arquivados por 5 anos após o encerramento.",
+        "topic": "retenção"
+      },
+      {
+        "id": "rb-future-voice",
+        "question": "O Nimbus vai ter atendimento por voz em 2027?",
+        "aliases": [
+          "Quando terá atendimento por voz?",
+          "Atendimento por voz está disponível?"
+        ],
+        "keywords": [
+          "voz",
+          "2027",
+          "futuro",
+          "roteiro",
+          "planejado"
+        ],
+        "answer": "O atendimento por voz ainda é planejado para 2027 e não está disponível hoje. Hoje o atendimento é por texto e e-mail.",
+        "topic": "roteiro"
+      },
+      {
+        "id": "rb-mobile-app",
+        "question": "O Nimbus tem aplicativo para celular?",
+        "aliases": [
+          "Tem app do Nimbus?",
+          "Onde baixo o aplicativo?"
+        ],
+        "keywords": [
+          "aplicativo",
+          "app",
+          "iOS",
+          "Android",
+          "celular"
+        ],
+        "answer": "Sim. O aplicativo Nimbus está disponível para iOS e Android.",
+        "topic": "aplicativo"
       }
     ],
     "documents": [
@@ -1686,10 +1933,11 @@
       "id": "case-136",
       "question": "como baixar os dados?",
       "expectedItemIds": [
+        "rb-export-retention",
         "q-export-report",
         "q-data-retention"
       ],
-      "expectedRoute": "direct",
+      "expectedRoute": "model",
       "category": "near-duplicate-margin"
     },
     {
@@ -1760,7 +2008,8 @@
       "id": "case-144",
       "question": "quem pode remover membros",
       "expectedItemIds": [
-        "chunk-7"
+        "chunk-7",
+        "rb-permissions"
       ],
       "expectedRoute": "direct",
       "category": "answer-only-in-document-chunk"
@@ -2052,6 +2301,431 @@
       ],
       "expectedRoute": "model",
       "category": "technical-vs-lay"
+    },
+    {
+      "id": "case-183",
+      "question": "Para que serve o Nimbus?",
+      "expectedItemIds": [
+        "rb-purpose"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-basic-purpose"
+    },
+    {
+      "id": "case-184",
+      "question": "O que é o Nimbus?",
+      "expectedItemIds": [
+        "rb-purpose"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-basic-purpose"
+    },
+    {
+      "id": "case-185",
+      "question": "Qual a finalidade do Nimbus?",
+      "expectedItemIds": [
+        "rb-purpose"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-basic-purpose"
+    },
+    {
+      "id": "case-186",
+      "question": "Quanto custa o plano do Nimbus?",
+      "expectedItemIds": [
+        "rb-price"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-price"
+    },
+    {
+      "id": "case-187",
+      "question": "Qual o preço do Nimbus?",
+      "expectedItemIds": [
+        "rb-price"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-price"
+    },
+    {
+      "id": "case-188",
+      "question": "Quanto eu vou pagar por mês para usar o Nimbus?",
+      "expectedItemIds": [
+        "rb-price"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-price"
+    },
+    {
+      "id": "case-189",
+      "question": "O Nimbus funciona só no celular?",
+      "expectedItemIds": [
+        "rb-mobile"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-mobile-only"
+    },
+    {
+      "id": "case-190",
+      "question": "Preciso de computador para usar o Nimbus?",
+      "expectedItemIds": [
+        "rb-mobile"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-mobile-only"
+    },
+    {
+      "id": "case-191",
+      "question": "Dá para vender produtos pelo Nimbus?",
+      "expectedItemIds": [
+        "rb-sell"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-selling-store"
+    },
+    {
+      "id": "case-192",
+      "question": "Posso vender usando o Nimbus?",
+      "expectedItemIds": [
+        "rb-sell"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-selling-store"
+    },
+    {
+      "id": "case-193",
+      "question": "Vocês vendem meus dados?",
+      "expectedItemIds": [
+        "rb-privacy"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-privacy"
+    },
+    {
+      "id": "case-194",
+      "question": "O Nimbus comercializa dados pessoais?",
+      "expectedItemIds": [
+        "rb-privacy"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-privacy"
+    },
+    {
+      "id": "case-195",
+      "question": "O Nimbus é melhor que o WhatsApp?",
+      "expectedItemIds": [
+        "rb-whatsapp"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-whatsapp-comparison"
+    },
+    {
+      "id": "case-196",
+      "question": "O Nimbus substitui o WhatsApp?",
+      "expectedItemIds": [
+        "rb-whatsapp"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-whatsapp-comparison"
+    },
+    {
+      "id": "case-197",
+      "question": "Quem pode remover usuários da equipe?",
+      "expectedItemIds": [
+        "rb-permissions"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-permissions"
+    },
+    {
+      "id": "case-198",
+      "question": "Quem tem permissão para excluir usuários?",
+      "expectedItemIds": [
+        "rb-permissions"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-permissions"
+    },
+    {
+      "id": "case-199",
+      "question": "Quais escopos a autenticação da API suporta?",
+      "expectedItemIds": [
+        "rb-auth-scopes"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-authentication-scopes"
+    },
+    {
+      "id": "case-200",
+      "question": "Quais permissões o OAuth da API tem?",
+      "expectedItemIds": [
+        "rb-auth-scopes"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-authentication-scopes"
+    },
+    {
+      "id": "case-201",
+      "question": "Como funcionam os escopos OAuth?",
+      "expectedItemIds": [
+        "rb-auth-scopes"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-authentication-scopes"
+    },
+    {
+      "id": "case-202",
+      "question": "O Nimbus tem servidor MCP e API?",
+      "expectedItemIds": [
+        "rb-mcp-api"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-mcp-api"
+    },
+    {
+      "id": "case-203",
+      "question": "Existe API do Nimbus?",
+      "expectedItemIds": [
+        "rb-mcp-api"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-mcp-api"
+    },
+    {
+      "id": "case-204",
+      "question": "Os dados ficam criptografados?",
+      "expectedItemIds": [
+        "rb-encryption"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-encryption"
+    },
+    {
+      "id": "case-205",
+      "question": "Qual a criptografia do Nimbus?",
+      "expectedItemIds": [
+        "rb-encryption"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-encryption"
+    },
+    {
+      "id": "case-206",
+      "question": "Qual o limite de mensagens por mês?",
+      "expectedItemIds": [
+        "rb-limits"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-limits"
+    },
+    {
+      "id": "case-207",
+      "question": "Quantas mensagens o plano inclui?",
+      "expectedItemIds": [
+        "rb-limits"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-limits"
+    },
+    {
+      "id": "case-208",
+      "question": "Como funciona a moderação de conteúdo?",
+      "expectedItemIds": [
+        "rb-moderation"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-moderation"
+    },
+    {
+      "id": "case-209",
+      "question": "O Nimbus bloqueia mensagens?",
+      "expectedItemIds": [
+        "rb-moderation"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-moderation"
+    },
+    {
+      "id": "case-210",
+      "question": "Como exporto meus dados e por quanto tempo ficam guardados?",
+      "expectedItemIds": [
+        "rb-export-retention"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-export-retention"
+    },
+    {
+      "id": "case-211",
+      "question": "Qual o prazo de retenção de dados?",
+      "expectedItemIds": [
+        "rb-export-retention"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-export-retention"
+    },
+    {
+      "id": "case-212",
+      "question": "O Nimbus vai ter atendimento por voz em 2027?",
+      "expectedItemIds": [
+        "rb-future-voice"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-future-vs-existing"
+    },
+    {
+      "id": "case-213",
+      "question": "O atendimento por voz está disponível?",
+      "expectedItemIds": [
+        "rb-future-voice"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-future-vs-existing"
+    },
+    {
+      "id": "case-214",
+      "question": "Quando vocês vão lançar chamada de voz?",
+      "expectedItemIds": [
+        "rb-future-voice"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-future-vs-existing"
+    },
+    {
+      "id": "case-215",
+      "question": "O Nimbus tem aplicativo para celular?",
+      "expectedItemIds": [
+        "rb-mobile-app"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-future-vs-existing"
+    },
+    {
+      "id": "case-216",
+      "question": "Qual o preço de uma bicicleta?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "real-battery-off-topic"
+    },
+    {
+      "id": "case-217",
+      "question": "Como criar uma conta no banco?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "real-battery-off-topic"
+    },
+    {
+      "id": "case-218",
+      "question": "Vocês vendem passagens de avião?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "real-battery-off-topic"
+    },
+    {
+      "id": "case-219",
+      "question": "Qual a previsão do tempo para amanhã?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "real-battery-off-topic"
+    },
+    {
+      "id": "case-220",
+      "question": "Como instalar o aplicativo do metrô?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "real-battery-off-topic"
+    },
+    {
+      "id": "case-221",
+      "question": "Onde compro ingressos para o show?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "real-battery-off-topic"
+    },
+    {
+      "id": "case-222",
+      "question": "p q serve o nimubs?",
+      "expectedItemIds": [
+        "rb-purpose"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-badly-written"
+    },
+    {
+      "id": "case-223",
+      "question": "q qto custa o nimbu?",
+      "expectedItemIds": [
+        "rb-price"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-badly-written"
+    },
+    {
+      "id": "case-224",
+      "question": "dá p vende produto no nimbu?",
+      "expectedItemIds": [
+        "rb-sell"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-badly-written"
+    },
+    {
+      "id": "case-225",
+      "question": "os dado criptografado?",
+      "expectedItemIds": [
+        "rb-encryption"
+      ],
+      "expectedRoute": "direct",
+      "category": "real-battery-badly-written"
+    },
+    {
+      "id": "case-226",
+      "question": "Explique o contrato recorrente para empresas",
+      "expectedItemIds": [
+        "rb-purpose"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-truncation",
+      "mockModelText": "O Nimbus atende empresas. O texto seguinte foi cortado"
+    },
+    {
+      "id": "case-227",
+      "question": "Explique a política comercial para empresas",
+      "expectedItemIds": [
+        "rb-purpose"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-truncation",
+      "mockModelText": "A política comercial começa pelo plano Essencial. Depois o texto foi cortado"
+    },
+    {
+      "id": "case-228",
+      "question": "Gostaria de compreender detalhadamente quais mecanismos avançados de proteção como AES são utilizados atualmente para resguardar nossas informações comerciais confidenciais",
+      "expectedItemIds": [
+        "rb-encryption"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-model-evidence",
+      "mockRequiresExpectedEvidence": true
+    },
+    {
+      "id": "case-229",
+      "question": "Gostaria de saber se vocês possuem integração com o protocolo MCP para conectar assistentes modernos de inteligência artificial aos nossos processos internos distribuídos entre várias filiais regionais com equipes administrativas grandes",
+      "expectedItemIds": [
+        "rb-mcp-api"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-model-evidence",
+      "mockRequiresExpectedEvidence": true
+    },
+    {
+      "id": "case-230",
+      "question": "Gostaria de saber se o Nimbus oferece atendimento por voz durante ligações telefônicas automáticas para clientes que preferem falar em vez de escrever mensagens longas em aplicativos convencionais de celular",
+      "expectedItemIds": [
+        "rb-future-voice"
+      ],
+      "expectedRoute": "model",
+      "category": "real-battery-model-evidence",
+      "mockRequiresExpectedEvidence": true
     }
   ]
 }

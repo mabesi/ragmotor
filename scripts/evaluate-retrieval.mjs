@@ -20,10 +20,15 @@ const GATES = {
   recallAt5: 0.95,
   mrr: 0.85,
   directPrecision: 0.95,
-  falseDirectRate: 0.02,
+  falseDirectRate: 0,
   localAnswerRate: 0.7,
   noAnswerAccuracy: 0.9,
-  providerCalls: 0
+  providerCalls: 0,
+  leakedInternalCount: 0,
+  truncatedCount: 0,
+  missingEvidenceCount: 0,
+  // Baseline measured against the same 230-case fixture with the 0.2.0 implementation.
+  baselineFalseNoAnswerStrongEvidence: 6
 };
 
 function percentile(values, p) {
@@ -40,14 +45,29 @@ function round(value, digits = 4) {
 const caseByQuestion = new Map(fixture.cases.map((entry) => [entry.question, entry]));
 let modelCalls = 0;
 let providerCalls = 0;
+const mockRawByCaseId = new Map();
 
 const mockModelAdapter = {
-  async complete({ messages }) {
+  async complete({ messages, system }) {
     modelCalls += 1;
     const question = messages?.[messages.length - 1]?.content ?? '';
     const entry = caseByQuestion.get(question);
+    if (entry?.mockModelText) {
+      mockRawByCaseId.set(entry.id, entry.mockModelText);
+      return { text: entry.mockModelText };
+    }
     if (entry?.expectedRoute === 'model') {
-      return { text: `Mock model answer for ${entry.id}.` };
+      const expectedIds = entry.expectedItemIds ?? [];
+      const promptText = String(system ?? '');
+      const hasExpectedEvidence =
+        expectedIds.length === 0 ||
+        expectedIds.some(
+          (id) => promptText.includes(`[qa:${id}]`) || promptText.includes(`[chunk:${id}]`)
+        );
+      if (!entry.mockRequiresExpectedEvidence || hasExpectedEvidence) {
+        return { text: `Mock model answer for ${entry.id}.` };
+      }
+      return { text: 'SEM_RESPOSTA' };
     }
     return { text: 'SEM_RESPOSTA' };
   }
@@ -96,6 +116,58 @@ function predictedRoute(result) {
   return 'unknown';
 }
 
+function endsCompleteSentence(text) {
+  return /[.!?…](?:["')\]]+)?\s*$/.test(String(text ?? '').trim());
+}
+
+function findLastBoundaryEnd(text) {
+  const pattern = /[.!?…](?:["')\]]+)?(?=\s|$)/g;
+  let last = -1;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    const end = match.index + match[0].length;
+    if (end < text.length) last = Math.max(last, end);
+  }
+  return last;
+}
+
+const fixtureChunksPrepared = preparedBase.chunks.map((chunk) => chunk.id);
+const knownInternalIds = [
+  ...new Set([
+    ...fixture.base.qa.map((item) => item.id),
+    ...fixtureChunksPrepared
+  ])
+].filter((id) => typeof id === 'string' && id.length >= 4);
+
+function isLeakedInternal(result) {
+  const text = String(result?.text ?? '');
+  if (!text) return false;
+  if (/\b(?:qa|chunk|faq|doc|item)[:_-][A-Za-z0-9][A-Za-z0-9._-]*\b/i.test(text)) return true;
+  if (/[*\[\]`]/.test(text)) return true;
+  return knownInternalIds.some((id) => text.includes(id));
+}
+
+function isTruncatedAnswer(result, rawMockText) {
+  const text = String(result?.text ?? '');
+  if (!text) return false;
+  if (!endsCompleteSentence(text)) return true;
+  if (rawMockText && !endsCompleteSentence(rawMockText)) {
+    const last = findLastBoundaryEnd(rawMockText);
+    const tail = (last > 0 ? rawMockText.slice(last) : rawMockText).trim();
+    const tailTokens = tail.match(/[A-Za-zÀ-ÿ0-9]{3,}/g) ?? [];
+    const lastToken = tailTokens[tailTokens.length - 1];
+    if (lastToken) {
+      const normalizedToken = normalizeText(lastToken);
+      const normalizedResult = normalizeText(text);
+      if (normalizedToken && normalizedResult.includes(normalizedToken)) return true;
+    }
+    const compactResult = normalizeText(text);
+    const compactTail = normalizeText(tail);
+    if (compactTail && compactTail.length >= 4 && compactResult.includes(compactTail)) return true;
+  }
+  return false;
+}
+
 const latencies = [];
 const records = [];
 
@@ -119,15 +191,21 @@ for (const entry of fixture.cases) {
     (route === 'direct' || route === 'combined') &&
     expectedIds.length > 0 &&
     predictedIds.some((id) => expectedIds.includes(id));
+  const retrievalHasExpected = expectedIds.some((id) => rankedIds.slice(0, 5).includes(id));
 
   records.push({
     entry,
     route,
+    result,
     rankedIds,
     predictedIds,
     firstRelevantRank,
     reciprocalRank,
-    correctLocal
+    correctLocal,
+    retrievalHasExpected,
+    leakedInternal: isLeakedInternal(result),
+    truncated: isTruncatedAnswer(result, mockRawByCaseId.get(entry.id)),
+    missingEvidence: !result?.evidence
   });
 }
 
@@ -182,6 +260,17 @@ const noAnswerAccuracy =
     ? 0
     : expectedNoAnswer.filter((record) => record.route === 'no-answer').length / expectedNoAnswer.length;
 
+const falseNoAnswerStrongEvidence = records.filter(
+  (record) => record.retrievalHasExpected && record.route === 'no-answer'
+).length;
+const modelRouteRate =
+  records.length === 0
+    ? 0
+    : records.filter((record) => record.route === 'model').length / records.length;
+const leakedInternalCount = records.filter((record) => record.leakedInternal).length;
+const truncatedCount = records.filter((record) => record.truncated).length;
+const missingEvidenceCount = records.filter((record) => record.missingEvidence).length;
+
 const routeConfusion = {};
 for (const record of records) {
   const expected = record.entry.expectedRoute;
@@ -201,8 +290,13 @@ const metrics = {
   directRecall: round(directRecall),
   falseDirectRate: round(falseDirectRate),
   localAnswerRate: round(localAnswerRate),
+  modelRouteRate: round(modelRouteRate),
   modelCallRate: round(records.length ? modelCalls / records.length : 0),
+  falseNoAnswerStrongEvidence,
   noAnswerAccuracy: round(noAnswerAccuracy),
+  leakedInternalCount,
+  truncatedCount,
+  missingEvidenceCount,
   providerCalls,
   indexBuildMs: round(indexBuildMs, 2),
   queryLatencyP50Ms: round(p50, 3),
@@ -216,11 +310,22 @@ const gateResults = [
   ['False direct rate', metrics.falseDirectRate, '<=', GATES.falseDirectRate],
   ['Local answer rate', metrics.localAnswerRate, '>=', GATES.localAnswerRate],
   ['No-answer accuracy', metrics.noAnswerAccuracy, '>=', GATES.noAnswerAccuracy],
-  ['Provider calls', metrics.providerCalls, '<=', GATES.providerCalls]
+  ['Provider calls', metrics.providerCalls, '<=', GATES.providerCalls],
+  ['Leaked internal count', metrics.leakedInternalCount, '<=', GATES.leakedInternalCount],
+  ['Truncated count', metrics.truncatedCount, '<=', GATES.truncatedCount],
+  ['Missing evidence count', metrics.missingEvidenceCount, '<=', GATES.missingEvidenceCount]
 ];
+if (GATES.baselineFalseNoAnswerStrongEvidence !== null) {
+  gateResults.push([
+    'False no-answer with strong evidence',
+    metrics.falseNoAnswerStrongEvidence,
+    '<',
+    GATES.baselineFalseNoAnswerStrongEvidence
+  ]);
+}
 
 const failed = gateResults.filter(([, value, op, target]) =>
-  op === '>=' ? value < target : value > target
+  op === '>=' ? value < target : op === '<' ? value >= target : value > target
 );
 
 console.log(`Retrieval evaluation — ${fixture.name} (${fixture.cases.length} cases)`);
@@ -235,8 +340,19 @@ console.log(`Direct precision           ${String(metrics.directPrecision).padEnd
 console.log(`Direct recall              ${String(metrics.directRecall).padEnd(7)}`);
 console.log(`False direct rate          ${String(metrics.falseDirectRate).padEnd(7)}  <= ${GATES.falseDirectRate}`);
 console.log(`Local answer rate          ${String(metrics.localAnswerRate).padEnd(7)}  >= ${GATES.localAnswerRate}`);
+console.log(`Model route rate           ${String(metrics.modelRouteRate).padEnd(7)}`);
 console.log(`Model-call rate            ${String(metrics.modelCallRate).padEnd(7)}`);
+console.log(
+  `False no-answer strong ev  ${String(metrics.falseNoAnswerStrongEvidence).padEnd(7)}${
+    GATES.baselineFalseNoAnswerStrongEvidence !== null
+      ? `  < ${GATES.baselineFalseNoAnswerStrongEvidence}`
+      : ''
+  }`
+);
 console.log(`No-answer accuracy         ${String(metrics.noAnswerAccuracy).padEnd(7)}  >= ${GATES.noAnswerAccuracy}`);
+console.log(`Leaked internal count      ${String(metrics.leakedInternalCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
+console.log(`Truncated count            ${String(metrics.truncatedCount).padEnd(7)}  <= ${GATES.truncatedCount}`);
+console.log(`Missing evidence count     ${String(metrics.missingEvidenceCount).padEnd(7)}  <= ${GATES.missingEvidenceCount}`);
 console.log(`Provider calls             ${String(metrics.providerCalls).padEnd(7)}  <= ${GATES.providerCalls}`);
 console.log(`Index build time (ms)      ${metrics.indexBuildMs}`);
 console.log(`Query latency p50 (ms)     ${metrics.queryLatencyP50Ms}`);

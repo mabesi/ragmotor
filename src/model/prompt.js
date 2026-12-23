@@ -232,6 +232,8 @@ export function assembleModelRequest({
     '- Ao citar um link, use o nome da pagina em markdown [Nome da pagina](endereco), nunca uma rota crua no texto.',
     '- Nao devolva marcacao crua, codigo de bastidor ou formato quebrado.',
     '- Termine a resposta com uma frase completa.',
+    '- Use somente a evidencia fornecida. Quando a evidencia distinguir situacao existente de situacao planejada/futura, separe claramente o que ja existe do que esta planejado.',
+    '- Retorne exatamente SEM_RESPOSTA somente quando a evidencia realmente nao responder a pergunta; se houver evidencia relevante, responda o que ela sustenta.',
     `- Nivel da resposta: ${level}. ${levelGuidance[level] ?? levelGuidance.simples}`,
     '- Se a base nao contiver resposta suficiente, responda exatamente: SEM_RESPOSTA',
     ownerTerms ? `Termos do produto (nao altere a grafia): ${ownerTerms}` : '',
@@ -259,4 +261,29 @@ export function parseModelResponse(raw) {
     return { noAnswer: true, text: '' };
   }
   return { noAnswer: false, text };
+}
+
+function endsCompleteSentence(text) {
+  return /[.!?…](?:["')\]]+)?\s*$/.test(text);
+}
+
+export function repairTruncatedModelText(raw) {
+  const text = String(raw ?? '').trim();
+  if (!text) return { status: 'incomplete', text: '' };
+  if (endsCompleteSentence(text)) return { status: 'complete', text };
+
+  let lastBoundaryEnd = -1;
+  const boundaryPattern = /[.!?…](?:["')\]]+)?(?=\s|$)/g;
+  let match;
+  while ((match = boundaryPattern.exec(text)) !== null) {
+    const end = match.index + match[0].length;
+    if (end < text.length) lastBoundaryEnd = Math.max(lastBoundaryEnd, end);
+  }
+  if (lastBoundaryEnd > 0) {
+    const trimmed = text.slice(0, lastBoundaryEnd).trim();
+    if (trimmed && endsCompleteSentence(trimmed)) {
+      return { status: 'repaired', text: trimmed };
+    }
+  }
+  return { status: 'incomplete', text: '' };
 }

@@ -4,7 +4,7 @@
 - **Frozen date:** —
 - **Supersedes:** v0.2
 
-> **Scope note:** v0.3 currently contains documentation and repository-structure standardization only. No runtime or public API change is approved for v0.3, and no release date is set. This specification is a copy of the v0.2 specification with status `in development`; any future product scope requires a separate approved feature proposal.
+> **Scope note:** v0.3 is in development and contains documentation/repository-structure standardization (features 0001–0002) plus the additive RM-006 runtime/API behavior (feature 0003: official `evidence`, clean output, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements, and real-battery evaluation). No npm release, version bump, or release date is set; current published version remains `0.2.0`.
 
 ## Inherited specification (from v0.2)
 
@@ -29,4 +29,6 @@ Version `0.2.0` is the current published release and contains the RM-004 local-f
 
 - [0001 — Project structure standardization](new-features/0001-project-structure-standardization.md) — change block [0001](changes/0001-project-structure-standardization.md)
 - [0002 — Preserve legacy npm README asset paths](new-features/0002-legacy-npm-readme-assets.md) — change block [0002](changes/0002-legacy-npm-readme-assets.md)
-- Documentation/structure only: no npm publication, no package version change (`0.2.0` remains current), no runtime/API/retrieval change.
+- [0003 — Official evidence signal, clean output and real-battery evaluation](new-features/0003-official-evidence-clean-output.md) — change block [0003](changes/0003-official-evidence-clean-output.md)
+- **v0.3 additive runtime behavior (RM-006):** every result includes `evidence` (`hasEvidence`, `strength`, `candidateCount`, `weightedCoverage`); clean output strips internal ids/title prefixes/meta phrases and empties to no-answer; direct/combined selection requires discriminative/part-aware evidence; no-answer suggestions are meaningful/level-aware/customisable; truncated model output is repaired to the last complete sentence or returned as `temporary` error; model evidence falls back to top-ranked candidates and prompt separates existing from planned status; evaluation fixture is 230 cases with new gates.
+- **Release status:** no npm publication and no package version change (`0.2.0` remains current); no release date is set.

@@ -109,7 +109,7 @@ test('previous context is included only when the question needs it', async () =>
 
 test('output is always clean: no raw markup, loose route, or raw link', async () => {
   const motor = motorWithResponse(
-    '**Veja** [Ajuda](/ajuda) para *conectar* sua conta `/rota/interna` [x] https://foo.bar/baz <b>agora</b>'
+    '**Veja** [Ajuda](/ajuda) para *conectar* sua conta `/rota/interna` [x] https://foo.bar/baz <b>agora</b>.'
   );
   const result = await motor.ask('xyzabc');
   assert.equal(result.ok, true);

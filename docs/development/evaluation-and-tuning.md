@@ -14,7 +14,7 @@ CI runs `npm test` and `npm run evaluate` on Node.js 18, 20, and 22 with no secr
 
 ## Fixture categories
 
-The synthetic fixture has 182 cases across 15 categories:
+The synthetic fixture has 230 cases across the original 15 categories plus 18 real-battery categories (purpose, price, mobile-only, selling/store, privacy, WhatsApp comparison, permissions, authentication/scopes, MCP/API, encryption, limits, moderation, export/retention, future-vs-existing, off-topic, badly written, truncation, and model-evidence):
 
 - exact question;
 - alias/paraphrase;
@@ -42,7 +42,11 @@ Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expected
 - **Direct-answer recall** — share of expected-direct cases answered locally.
 - **False direct-answer rate** — share of model/no-answer cases incorrectly answered locally.
 - **Local answer rate** — share of answerable cases answered locally (`direct` + `combined`).
-- **Model-call rate** — share of cases invoking the mock model.
+- **Model route rate / model-call rate** — share of cases routed to the model / invoking the mock model.
+- **False no-answer with strong evidence** — answerable cases with expected retrieval evidence that returned `semResposta: true`.
+- **Leaked-internal count** — answers containing internal ids, Markdown markers, or known base item ids.
+- **Truncated count** — answers failing complete-sentence checks or delivering a cut mock tail.
+- **Missing-evidence count** — results lacking the official `evidence` object.
 - **No-answer accuracy** — share of expected no-answer cases returning `semResposta: true`.
 - **Route confusion** — expected route → predicted route counts.
 - **Index build time** and **query latency p50/p95**.
@@ -52,16 +56,20 @@ Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expected
 - Recall@5 >= `0.95`
 - MRR >= `0.85`
 - Direct-answer precision >= `0.95`
-- False direct-answer rate <= `0.02`
+- False direct-answer rate <= `0` (zero false direct answers in the evaluation set)
 - Local answer rate >= `0.70`
 - No-answer accuracy >= `0.90`
+- Zero leaked internals, zero truncated answers, zero missing evidence
 - Zero real provider calls
+- False no-answer with strong evidence improved versus the recorded 0.2.0 baseline (`6` → `1` in RM-006)
 
 If a gate cannot be met without weakening another gate, stop and report the numeric trade-off instead of silently lowering thresholds.
 
 ## Baseline and final comparison
 
 RM-004 recorded baseline and final metrics on the same fixture. Baseline gates failed on false direct rate (`0.1316`) and local answer rate (`0.6645`); final passed all gates with false direct rate `0.0000`, local answer rate `0.9226`, direct precision `1.0000`, and no-answer accuracy `1.0000`. See `docs/versions/v0.2/changes/0001-local-first-retrieval.md`.
+
+RM-006 extended the fixture to 230 cases and recorded baseline/final on the same set: false no-answer with strong evidence `6` → `1`, truncated answers `2` → `0`, missing evidence `230` → `0`, local answer rate `0.8883` → `0.8985`, direct recall `0.9824` → `0.9941`, false direct rate `0` → `0`, leaked internals `0` → `0`. See `docs/versions/v0.3/changes/0003-official-evidence-clean-output.md`.
 
 ## Building a private host evaluation set
 

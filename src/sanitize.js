@@ -26,7 +26,14 @@ function addLink(links, name, address) {
   }
 }
 
-export function sanitizeText(raw, { links = [], knownLinks = [] } = {}) {
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function sanitizeText(
+  raw,
+  { links = [], knownLinks = [], internalIds = [], internalTitles = [] } = {}
+) {
   const outputLinks = [];
   for (const link of links) {
     if (link && typeof link === 'object') addLink(outputLinks, link.name, link.address);
@@ -74,6 +81,43 @@ export function sanitizeText(raw, { links = [], knownLinks = [] } = {}) {
     }
     return prefix;
   });
+
+  // Remove internal candidate identifiers and known item ids.
+  text = text.replace(/\b(?:qa|chunk|faq|doc|item)[:_-][A-Za-z0-9][A-Za-z0-9._-]*\b/gi, ' ');
+  for (const id of internalIds) {
+    const value = String(id ?? '').trim();
+    if (value.length < 2) continue;
+    text = text.replace(new RegExp(`\\b${escapeRegExp(value)}\\b`, 'gi'), ' ');
+  }
+
+  // Remove internal labels and document-title prefixes used as line prefixes.
+  text = text.replace(/^\s*(?:Documento|Pergunta|Resposta|Fonte|Item|Título|Titulo|Title|Source|QA|Chunk)\s*:\s*/gim, '');
+  for (const title of internalTitles) {
+    const value = String(title ?? '').trim();
+    if (value.length < 2) continue;
+    const escaped = escapeRegExp(value);
+    const prefixPattern = new RegExp(`^\\s*["']?${escaped}["']?\\s*[:\\-–—]\\s*`, 'gim');
+    text = text.replace(prefixPattern, '');
+    text = text.replace(new RegExp(`["']?${escaped}["']?\\s*:\\s*`, 'gi'), ' ');
+  }
+
+  // Remove meta phrases that expose the base as an internal source.
+  let strippedMeta = false;
+  const metaPatterns = [
+    /(^|[.!?]\s+)(?:According to|Based on|Per)\s+(?:the\s+)?(?:knowledge\s+)?base[,:]?\s*/gi,
+    /(^|[.!?]\s+)(?:De acordo com|Segundo|Conforme|Com base n[ao])\s+a\s+base[,:]?\s*/gi,
+    /(^|[.!?]\s+)A\s+base\s+(?:diz|informa|afirma|indica|mostra)\s+que\s+/gi,
+    /(^|[.!?]\s+)The\s+base\s+(?:says|states|indicates|shows)\s+(?:that\s+)?/gi
+  ];
+  for (const pattern of metaPatterns) {
+    text = text.replace(pattern, (match, prefix) => {
+      strippedMeta = true;
+      return prefix;
+    });
+  }
+  if (strippedMeta) {
+    text = text.trimStart().replace(/^([a-zà-ÿ])/, (_m, letter) => letter.toUpperCase());
+  }
 
   // Remove raw markup characters.
   text = text

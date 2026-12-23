@@ -24,9 +24,10 @@ if (!result.ok) {
 ```
 
 - `quota` — rate limit/quota reached. Use `retryAfterSeconds` when present. Never expose provider internals to visitors.
-- `temporary` — network/5xx/overload. Retry with backoff.
+- `temporary` — network/5xx/overload or incomplete/truncated model output. Retry with backoff; cut text is never delivered.
 - `configuration` — missing/invalid key, unknown provider/model, bad request. Owner problem; do not retry blindly.
 - The key is redacted from messages and never present in results or diagnostics.
+- Every result (including errors) includes `evidence` with `hasEvidence`, `strength`, `candidateCount`, and `weightedCoverage`; use it for model/rotation decisions instead of `retrieval.debug`.
 
 ## Why did a question go to the model?
 
@@ -50,11 +51,12 @@ Common reasons:
 
 ## Why did a question go to no-answer?
 
-- The model returned `SEM_RESPOSTA` or an empty response.
+- The model returned `SEM_RESPOSTA`, an empty response, or truncated text with no complete sentence.
 - No model is configured and local rules failed.
 - Recognition returned a near-tie requiring clarification.
-- The base does not support the question or common words alone were insufficient.
-- Check `semResposta`, `options`, `topics`, `nearbyQuestions`, and `contact`.
+- The base does not support the question or common/generic words alone were insufficient.
+- Check `semResposta`, `evidence`, `suggestions`, `options`, `topics`, `nearbyQuestions`, and `contact`.
+- Hosts may customise the main no-answer text with `noAnswerText`, `noAnswerMessage`, `messages.noAnswer`, or per-ask options; defaults are polite and suggestions are level-aware questions/topics without repeating the asked topic.
 
 ## Common integration mistakes
 

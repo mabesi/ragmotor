@@ -9,9 +9,24 @@
 3. **Direct chunk** — a complete chunk with title/alias/keyword/exact-phrase evidence or exceptionally strong body coverage.
 4. **Combined** — two or three contributing items for a multi-part question.
 5. **Model** — fallback with capped, de-duplicated, rank-ordered evidence.
-6. **No-answer** — `semResposta: true` with options, topics, nearby questions, and contact.
+6. **No-answer** — `semResposta: true` with meaningful suggestions, topics, nearby questions, optional strong word suggestions, and contact.
 
-`result.source` is `'direct'`, `'model'`, or `'none'`; for local answers `result.match` is `'qa'`, `'chunk'`, or `'combined'`.
+`result.source` is `'direct'`, `'model'`, or `'none'`; for local answers `result.match` is `'qa'`, `'chunk'`, or `'combined'`. Every result also includes the official `evidence` signal.
+
+## Official evidence signal
+
+Every `ask()` result (direct, model, no-answer, and standardized error) includes:
+
+```js
+{
+  hasEvidence: true,        // related base material strong enough to justify model/rotation
+  strength: 'strong',       // 'none' | 'weak' | 'strong'
+  candidateCount: 3,        // retrieved candidates considered
+  weightedCoverage: 0.87    // top candidate weighted coverage (0 when none)
+}
+```
+
+`hasEvidence` is true only for `weak` or `strong` evidence. `strong` requires a discriminative matched term and weighted coverage >= `0.5`; `weak` requires a discriminative matched term and coverage >= `0.12`. Generic product words alone (for example price/account/plan) do not create strong evidence for an off-topic question. Hosts use `result.evidence` for model/rotation decisions without enabling `retrieval.debug`; diagnostics remain internal/debug-only.
 
 ## Weighted coverage and strong fields
 
@@ -38,6 +53,7 @@ All of:
 - no unresolved recognition ambiguity;
 - no weak fuzzy match (a fuzzy-resolved term matching only via stem or only weak fields);
 - `weightedCoverage >= directWeightedCoverage`;
+- at least one discriminative match (generic-only words do not qualify unless phrase-matched);
 - at least one strong-field match, or phrase match;
 - unless phrase match, `strongFieldWeightedCoverage >= directWeightedCoverage`;
 - `score >= minEvidenceFloor`;
@@ -50,6 +66,7 @@ All of:
 
 - no weak fuzzy match;
 - `weightedCoverage >= chunkWeightedCoverage`;
+- at least one discriminative match (generic-only words do not qualify unless phrase-matched);
 - title/alias/keyword match, phrase match, or `bodyWeightedCoverage >= 0.9`;
 - `score >= minEvidenceFloor`;
 - margin passes;
@@ -57,11 +74,11 @@ All of:
 
 ## Combined local answer
 
-- Only for multi-part questions.
-- Two or three items maximum.
-- Usable items need `weightedCoverage >= 0.2` and `score >= minEvidenceFloor`.
+- Only for multi-part questions with at least two clearly asked parts.
+- Two or three items maximum; each pick must cover an asked part and contribute a unique discriminative term.
+- Usable items need `weightedCoverage >= 0.3`, `score >= minEvidenceFloor`, and discriminative or phrase evidence.
 - Greedy selection by newly covered IDF-weighted terms with a redundancy penalty.
-- Every selected item must contribute at least one discriminative term not covered by the others.
+- Every asked part must be covered; neighbouring/partial items are not stitched in.
 - Union weighted coverage must reach `combinedWeightedCoverage`.
 - Output uses `label: answer/body` paragraphs and de-duplicated links.
 
@@ -78,7 +95,11 @@ const result = await motor.ask('how do I change it?', {
 });
 ```
 
-Context adds a bounded bonus (up to `0.8`) and breaks ties, but cannot create direct eligibility by itself. The motor stores no conversation.
+Context adds a bounded bonus (up to `1.8`) and breaks ties, but cannot create direct eligibility by itself. The motor stores no conversation.
+
+## Clean output
+
+Visitor text strips internal identifiers (for example `qa:faq-19` and known item ids), document-title prefixes, internal labels, raw Markdown, loose routes, and base meta phrases such as “the base says”. Links remain separate `{ name, address }` data. If cleaning would leave no text, the result becomes a proper no-answer instead of leaking internals.
 
 ## Retrieval configuration
 
@@ -118,7 +139,7 @@ if (result.diagnostics) {
 }
 ```
 
-Diagnostics include route, top candidate ids/scores, weighted coverage, margin, and matched-term kinds. They never include the model key, full base text, or visitor data beyond the current question's analyzed terms.
+Diagnostics include route, top candidate ids/scores, weighted coverage, margin, and matched-term kinds. They never include the model key, full base text, or visitor data beyond the current question's analyzed terms. Normal host integration should use the official `result.evidence` signal instead of enabling diagnostics.
 
 ## Interpreting results
 

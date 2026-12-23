@@ -1,4 +1,11 @@
-# RM-006 — Official evidence signal, clean output and real-battery evaluation
+# Feature 0003 — Official evidence signal, clean output and real-battery evaluation
+
+- **Version:** v0.3
+- **Feature:** 0003
+- **Status:** implemented
+- **Legacy ID:** RM-006
+- **Related block:** [../changes/0003-official-evidence-clean-output.md](../changes/0003-official-evidence-clean-output.md)
+
 
 ## Context
 

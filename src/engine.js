@@ -6,12 +6,18 @@ import { answerDirect, findExactQA, findCompetitor, computeMargin } from './dire
 import { buildNoAnswer } from './no-answer.js';
 import { extractKnownLinksFromBase, sanitizeText } from './sanitize.js';
 import { detectTermInconsistencies } from './terms.js';
-import { assembleModelRequest, detectLevel, parseModelResponse } from './model/prompt.js';
+import {
+  assembleModelRequest,
+  detectLevel,
+  parseModelResponse,
+  repairTruncatedModelText
+} from './model/prompt.js';
 import { createModelClient } from './model/adapters.js';
 import { classifyProviderError, ERROR_TYPES, RagMotorError, redactSecret } from './errors.js';
 import { analyzeQuery } from './retrieval/analyzer.js';
 import { buildProtectedTermSet } from './retrieval/stemmer.js';
 import { validateRetrievalConfig } from './retrieval/config.js';
+import { computeEvidence } from './retrieval/evidence.js';
 
 function toErrorPayload(error, apiKey) {
   if (error instanceof RagMotorError) return error.toJSON();
@@ -20,13 +26,6 @@ function toErrorPayload(error, apiKey) {
     cause: error
   });
   return classified.toJSON();
-}
-
-function ensureWarnings(result, warnings) {
-  if (warnings && warnings.length > 0) {
-    return { ...result, warnings };
-  }
-  return result;
 }
 
 function computeBaseTokenSet(base) {
@@ -51,12 +50,28 @@ function computeBaseTokenSet(base) {
   return tokens;
 }
 
+function buildSanitizeOptions(base) {
+  const internalIds = [];
+  for (const item of base.qa ?? []) internalIds.push(item.id);
+  for (const chunk of base.chunks ?? []) internalIds.push(chunk.id);
+  const internalTitles = [];
+  for (const chunk of base.chunks ?? []) {
+    if (chunk.title) internalTitles.push(chunk.title);
+    if (chunk.sourceTitle) internalTitles.push(chunk.sourceTitle);
+  }
+  return {
+    internalIds: [...new Set(internalIds.filter(Boolean))],
+    internalTitles: [...new Set(internalTitles.filter((value) => value && value.trim().length >= 2))]
+  };
+}
+
 function buildSnapshot(rawBase, { lexicon, protectedTerms }) {
   const prepared = prepareBase(rawBase ?? {}, { lexicon, protectedTerms });
   return {
     base: prepared,
     knownLinks: extractKnownLinksFromBase(prepared),
-    baseTokenSet: computeBaseTokenSet(prepared)
+    baseTokenSet: computeBaseTokenSet(prepared),
+    sanitizeOptions: buildSanitizeOptions(prepared)
   };
 }
 
@@ -82,7 +97,10 @@ function selectModelEvidence(candidates, base, retrieval) {
     selected.push({
       type,
       id: item.id,
-      title: type === 'qa' ? item.topic || item.question : item.title || item.theme,
+      title:
+        type === 'qa'
+          ? item.topic || item.question
+          : item.title || item.theme,
       text
     });
     return true;
@@ -97,8 +115,16 @@ function selectModelEvidence(candidates, base, retrieval) {
     }
   }
 
+  if (selected.length === 0 && candidates.length > 0) {
+    const fallbackLimit = Math.min(4, retrieval.maxCandidates);
+    for (const candidate of candidates) {
+      if (selected.length >= fallbackLimit) break;
+      const rawText = candidate.type === 'qa' ? candidate.item.answer : candidate.item.text;
+      tryAdd(candidate.type, candidate.item, rawText);
+    }
+  }
+
   if (selected.length === 0) {
-    // Preserve the third recognition layer with a bounded fallback, never the whole base.
     const fallbackLimit = Math.min(4, retrieval.maxCandidates);
     for (const item of base.qa ?? []) {
       if (selected.length >= fallbackLimit) break;
@@ -135,9 +161,7 @@ function buildDiagnostics({ route, candidates, decision, retrieval }) {
     }))
   }));
   const matchedTermKinds = [
-    ...new Set(
-      (top?.matchedTerms ?? []).map((matched) => matched.kind)
-    )
+    ...new Set((top?.matchedTerms ?? []).map((matched) => matched.kind))
   ];
   return {
     route,
@@ -175,6 +199,8 @@ export function createRagMotor(config = {}) {
   const termContext = config.termContext ?? config.terms?.context ?? '';
   const writingRules = config.writingRules ?? config.terms?.writingRules ?? [];
   const contact = config.contact;
+  const configuredNoAnswerText =
+    config.noAnswerText ?? config.noAnswerMessage ?? config.messages?.noAnswer;
 
   let modelClient = null;
   let modelInitError = null;
@@ -216,6 +242,9 @@ export function createRagMotor(config = {}) {
     const base = snapshot.base;
     const knownLinks = snapshot.knownLinks;
     const baseTokenSet = snapshot.baseTokenSet;
+    const sanitizeOptions = snapshot.sanitizeOptions;
+    const noAnswerText =
+      options.noAnswerText ?? options.noAnswerMessage ?? configuredNoAnswerText;
     const warnings = detectTermInconsistencies({
       terms,
       synonyms,
@@ -224,12 +253,37 @@ export function createRagMotor(config = {}) {
       context: options.context
     });
 
+    const finalize = (
+      result,
+      { candidates = [], exact = false, direct = false, coverage, route, decision } = {}
+    ) => {
+      const evidence =
+        result.evidence ??
+        computeEvidence(candidates, {
+          exact,
+          direct,
+          weightedCoverageOverride: coverage
+        });
+      const finalResult = { ...result, evidence };
+      if (retrieval.debug && route && !finalResult.diagnostics) {
+        finalResult.diagnostics = buildDiagnostics({
+          route,
+          candidates,
+          decision,
+          retrieval
+        });
+      }
+      if (warnings && warnings.length > 0) finalResult.warnings = warnings;
+      return finalResult;
+    };
+
     const analyzed = analyzeQuery(question, lexicon, {
       knownTokens: baseTokenSet,
       protectedTerms
     });
     const resolved = analyzed.resolved;
     const queryPhrase = analyzed.normalized;
+    const level = detectLevel(question, options.context);
     let queryTokens = analyzed.tokens.filter(Boolean);
     if (queryTokens.length === 0) {
       queryTokens = tokenize(question);
@@ -239,32 +293,39 @@ export function createRagMotor(config = {}) {
     if (exactQa) {
       const cleaned = sanitizeText(exactQa.answer, {
         links: exactQa.links ?? [],
-        knownLinks
+        knownLinks,
+        ...sanitizeOptions
       });
-      const result = {
-        ok: true,
-        semResposta: false,
-        text: cleaned.text,
-        links: cleaned.links,
-        source: 'direct',
-        match: 'qa',
-        items: [{ type: 'qa', id: exactQa.id, question: exactQa.question, topic: exactQa.topic }]
-      };
-      if (retrieval.debug) {
-        result.diagnostics = {
-          route: 'direct',
-          topCandidateIds: [exactQa.id],
-          topCandidates: [],
-          weightedCoverage: 1,
-          margin: null,
-          matchedTermKinds: []
+      if (cleaned.text) {
+        const exactResult = {
+          ok: true,
+          semResposta: false,
+          text: cleaned.text,
+          links: cleaned.links,
+          source: 'direct',
+          match: 'qa',
+          items: [{ type: 'qa', id: exactQa.id, question: exactQa.question, topic: exactQa.topic }]
         };
+        if (retrieval.debug) {
+          exactResult.diagnostics = {
+            route: 'direct',
+            topCandidateIds: [exactQa.id],
+            topCandidates: [],
+            weightedCoverage: 1,
+            margin: null,
+            matchedTermKinds: []
+          };
+        }
+        return finalize(exactResult, {
+          exact: true,
+          route: 'direct',
+          decision: { weightedCoverage: 1 }
+        });
       }
-      return ensureWarnings(result, warnings);
     }
 
-    if (question.trim() && resolved.ambiguities.length > 0) {
-      const clarification = buildNoAnswer({
+    const buildNoAnswerResult = (candidates = []) =>
+      buildNoAnswer({
         query: question,
         queryNorm: queryPhrase,
         queryTokens,
@@ -272,40 +333,31 @@ export function createRagMotor(config = {}) {
         ambiguities: resolved.ambiguities,
         lexicon,
         base,
-        candidates: [],
+        candidates,
         contact,
-        knownLinks
+        knownLinks,
+        level,
+        noAnswerText,
+        internalIds: sanitizeOptions.internalIds,
+        internalTitles: sanitizeOptions.internalTitles
       });
-      if (retrieval.debug) {
-        clarification.diagnostics = {
-          route: 'no-answer',
-          topCandidateIds: [],
-          topCandidates: [],
-          weightedCoverage: 0,
-          margin: null,
-          matchedTermKinds: []
-        };
-      }
-      return ensureWarnings(clarification, warnings);
+
+    if (question.trim() && resolved.ambiguities.length > 0) {
+      const clarification = buildNoAnswerResult([]);
+      return finalize(clarification, {
+        candidates: [],
+        route: 'no-answer',
+        decision: { weightedCoverage: 0 }
+      });
     }
 
     if (!question.trim() || queryTokens.length === 0) {
-      const noAnswer = buildNoAnswer({
-        query: question,
-        queryNorm: queryPhrase,
-        queryTokens,
-        resolutions: resolved.resolutions,
-        ambiguities: resolved.ambiguities,
-        lexicon,
-        base,
+      const noAnswer = buildNoAnswerResult([]);
+      return finalize(noAnswer, {
         candidates: [],
-        contact,
-        knownLinks
+        route: 'no-answer',
+        decision: { weightedCoverage: 0 }
       });
-      if (retrieval.debug) {
-        noAnswer.diagnostics = buildDiagnostics({ route: 'no-answer', candidates: [], retrieval });
-      }
-      return ensureWarnings(noAnswer, warnings);
     }
 
     const candidates = searchBase({
@@ -322,61 +374,52 @@ export function createRagMotor(config = {}) {
     const direct = answerDirect({
       queryPhrase,
       question,
+      queryTerms: analyzed.terms,
       candidates,
       knownLinks,
+      sanitizeOptions,
       base,
       retrieval,
       exactQa: null
     });
     if (direct) {
-      const result = {
-        ok: true,
-        semResposta: false,
-        text: direct.text,
-        links: direct.links,
-        source: 'direct',
-        match: direct.match,
-        items: direct.items
-      };
-      if (retrieval.debug) {
-        result.diagnostics = buildDiagnostics({
-          route: direct.match === 'combined' ? 'combined' : 'direct',
+      return finalize(
+        {
+          ok: true,
+          semResposta: false,
+          text: direct.text,
+          links: direct.links,
+          source: 'direct',
+          match: direct.match,
+          items: direct.items
+        },
+        {
           candidates,
-          decision: direct.decision,
-          retrieval
-        });
-      }
-      return ensureWarnings(result, warnings);
+          direct: true,
+          coverage: direct.decision?.weightedCoverage,
+          route: direct.match === 'combined' ? 'combined' : 'direct',
+          decision: direct.decision
+        }
+      );
     }
 
     if (modelInitError) {
-      const result = {
-        ok: false,
-        error: toErrorPayload(modelInitError, modelApiKey)
-      };
-      if (retrieval.debug) {
-        result.diagnostics = buildDiagnostics({ route: 'error', candidates, retrieval });
-      }
-      return ensureWarnings(result, warnings);
+      return finalize(
+        {
+          ok: false,
+          error: toErrorPayload(modelInitError, modelApiKey)
+        },
+        { candidates, route: 'error' }
+      );
     }
 
     if (!modelClient) {
-      const noAnswer = buildNoAnswer({
-        query: question,
-        queryNorm: queryPhrase,
-        queryTokens,
-        resolutions: resolved.resolutions,
-        ambiguities: resolved.ambiguities,
-        lexicon,
-        base,
+      const noAnswer = buildNoAnswerResult(candidates);
+      return finalize(noAnswer, {
         candidates,
-        contact,
-        knownLinks
+        route: 'no-answer',
+        decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage }
       });
-      if (retrieval.debug) {
-        noAnswer.diagnostics = buildDiagnostics({ route: 'no-answer', candidates, retrieval });
-      }
-      return ensureWarnings(noAnswer, warnings);
     }
 
     const topCandidate = candidates[0];
@@ -385,11 +428,11 @@ export function createRagMotor(config = {}) {
         ? topCandidate.item.topic
         : `${topCandidate.item.theme} ${topCandidate.item.title}`
       : '';
-    const level = detectLevel(question, options.context, topicHint);
+    const responseLevel = detectLevel(question, options.context, topicHint);
     const evidence = selectModelEvidence(candidates, base, retrieval);
     const request = assembleModelRequest({
       question,
-      level,
+      level: responseLevel,
       context: options.context,
       candidates,
       evidence,
@@ -407,70 +450,72 @@ export function createRagMotor(config = {}) {
         messages: request.messages
       });
     } catch (error) {
-      const result = {
-        ok: false,
-        error: toErrorPayload(error, modelApiKey)
-      };
-      if (retrieval.debug) {
-        result.diagnostics = buildDiagnostics({ route: 'error', candidates, retrieval });
-      }
-      return ensureWarnings(result, warnings);
+      return finalize(
+        {
+          ok: false,
+          error: toErrorPayload(error, modelApiKey)
+        },
+        { candidates, route: 'error' }
+      );
     }
 
     const parsed = parseModelResponse(response?.text);
     if (parsed.noAnswer) {
-      const noAnswer = buildNoAnswer({
-        query: question,
-        queryNorm: queryPhrase,
-        queryTokens,
-        resolutions: resolved.resolutions,
-        ambiguities: resolved.ambiguities,
-        lexicon,
-        base,
-        candidates,
-        contact,
-        knownLinks
-      });
-      const result = { ...noAnswer, level };
-      if (retrieval.debug) {
-        result.diagnostics = buildDiagnostics({ route: 'no-answer', candidates, retrieval });
-      }
-      return ensureWarnings(result, warnings);
+      const noAnswer = buildNoAnswerResult(candidates);
+      return finalize(
+        { ...noAnswer, level: responseLevel },
+        {
+          candidates,
+          route: 'no-answer',
+          decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage }
+        }
+      );
     }
 
-    const cleaned = sanitizeText(parsed.text, { knownLinks });
+    const repaired = repairTruncatedModelText(parsed.text);
+    if (repaired.status === 'incomplete') {
+      const error = new RagMotorError({
+        type: ERROR_TYPES.TEMPORARY,
+        message: 'Resposta do modelo incompleta ou cortada.',
+        retryable: true,
+        ownerProblem: false
+      });
+      return finalize(
+        {
+          ok: false,
+          error: error.toJSON()
+        },
+        { candidates, route: 'error' }
+      );
+    }
+
+    const cleaned = sanitizeText(repaired.text, {
+      knownLinks,
+      ...sanitizeOptions
+    });
     if (!cleaned.text) {
-      const noAnswer = buildNoAnswer({
-        query: question,
-        queryNorm: queryPhrase,
-        queryTokens,
-        resolutions: resolved.resolutions,
-        ambiguities: resolved.ambiguities,
-        lexicon,
-        base,
-        candidates,
-        contact,
-        knownLinks
-      });
-      const result = { ...noAnswer, level };
-      if (retrieval.debug) {
-        result.diagnostics = buildDiagnostics({ route: 'no-answer', candidates, retrieval });
-      }
-      return ensureWarnings(result, warnings);
+      const noAnswer = buildNoAnswerResult(candidates);
+      return finalize(
+        { ...noAnswer, level: responseLevel },
+        {
+          candidates,
+          route: 'no-answer',
+          decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage }
+        }
+      );
     }
 
-    const result = {
-      ok: true,
-      semResposta: false,
-      text: cleaned.text,
-      links: cleaned.links,
-      source: 'model',
-      level
-    };
-    if (retrieval.debug) {
-      result.diagnostics = buildDiagnostics({ route: 'model', candidates, retrieval });
-    }
-    return ensureWarnings(result, warnings);
+    return finalize(
+      {
+        ok: true,
+        semResposta: false,
+        text: cleaned.text,
+        links: cleaned.links,
+        source: 'model',
+        level: responseLevel
+      },
+      { candidates, route: 'model' }
+    );
   }
 
   return {

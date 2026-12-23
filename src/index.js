@@ -8,7 +8,12 @@ export { buildLexicon, resolveQuestion, GENERAL_PORTUGUESE_WORDS } from './lexic
 export { chunkDocument, chunkDocuments } from './chunker.js';
 export { prepareBase } from './base.js';
 export { searchBase, searchNearbyQuestions } from './search.js';
-export { detectLevel, assembleModelRequest, parseModelResponse } from './model/prompt.js';
+export {
+  detectLevel,
+  assembleModelRequest,
+  parseModelResponse,
+  repairTruncatedModelText
+} from './model/prompt.js';
 export { detectTermInconsistencies } from './terms.js';
 export { stemPortuguese, buildProtectedTermSet } from './retrieval/stemmer.js';
 export { analyzeToken, analyzeTextTokens, analyzeQuery } from './retrieval/analyzer.js';

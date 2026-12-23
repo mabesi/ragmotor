@@ -14,10 +14,12 @@ The model is the last fallback layer, after local retrieval and direct/combined 
 ## Evidence sent to the model
 
 - Only candidates above `evidenceMinCoverage`, de-duplicated by item id and normalized answer/body.
-- Capped by `maxCandidates` and `maxEvidenceChars`.
-- Ordered by final rank with source id, type, title/topic, and text.
+- If none passes the evidence floor, fall back to top-ranked candidates (up to four) before any bounded base fallback; the whole base is never sent.
+- Capped by `maxCandidates` and `maxEvidenceChars`, ordered by final rank with source id, type, title/topic, and text.
 - If no candidate passes the floor, a bounded fallback of up to four records is sent; the whole base is never sent.
 - No intermediate LLM call is made for query expansion, intent classification, or relevance judging.
+- Prompt rules distinguish existing from planned/future status present in evidence and reserve `SEM_RESPOSTA` for truly unsupported questions.
+- Model output truncated mid-sentence is trimmed to the last complete sentence when safe; otherwise a standardized `temporary` error is returned, never cut text.
 
 ## Writing-rule boundary
 

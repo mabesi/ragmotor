@@ -184,6 +184,15 @@ export interface AskContext {
 
 export interface AskOptions {
   context?: AskContext;
+  noAnswerText?: string;
+  noAnswerMessage?: string;
+}
+
+export interface EvidenceInfo {
+  hasEvidence: boolean;
+  strength: 'none' | 'weak' | 'strong';
+  candidateCount: number;
+  weightedCoverage: number;
 }
 
 export interface RetrievalConfig {
@@ -260,6 +269,9 @@ export interface RagMotorConfig {
   model?: ModelConfig;
   fetch?: typeof fetch;
   retrieval?: RetrievalConfig;
+  noAnswerText?: string;
+  noAnswerMessage?: string;
+  messages?: { noAnswer?: string };
 }
 
 export interface DiagnosticMatchedTerm {
@@ -317,6 +329,7 @@ export interface BaseAnswerResult {
   level?: string;
   warnings?: AnswerWarning[];
   diagnostics?: Diagnostics;
+  evidence: EvidenceInfo;
 }
 
 export interface NoAnswerResult {
@@ -326,6 +339,7 @@ export interface NoAnswerResult {
   text: string;
   links: Link[];
   options: string[];
+  suggestions: string[];
   topics: string[];
   nearbyQuestions: string[];
   contact: { name: string; address: string | null } | null;
@@ -333,6 +347,7 @@ export interface NoAnswerResult {
   level?: string;
   warnings?: AnswerWarning[];
   diagnostics?: Diagnostics;
+  evidence: EvidenceInfo;
 }
 
 export interface ErrorResult {
@@ -340,6 +355,7 @@ export interface ErrorResult {
   error: RagMotorErrorPayload;
   warnings?: AnswerWarning[];
   diagnostics?: Diagnostics;
+  evidence: EvidenceInfo;
 }
 
 export type AskResult = BaseAnswerResult | NoAnswerResult | ErrorResult;
@@ -591,7 +607,7 @@ export function searchNearbyQuestions(
 
 export function sanitizeText(
   raw: string,
-  options?: { links?: Link[]; knownLinks?: Link[] }
+  options?: { links?: Link[]; knownLinks?: Link[]; internalIds?: string[]; internalTitles?: string[] }
 ): { text: string; links: Link[] };
 export function detectTermInconsistencies(input: {
   terms?: TermsInput | Array<string | TermEntry>;
@@ -614,6 +630,10 @@ export function assembleModelRequest(input: {
   config?: RagMotorConfig;
 }): { system: string; messages: Array<{ role: string; content: string }>; level: string; includeContext: boolean };
 export function parseModelResponse(raw: unknown): { noAnswer: boolean; text: string };
+export function repairTruncatedModelText(raw: unknown): {
+  status: 'complete' | 'repaired' | 'incomplete';
+  text: string;
+};
 
 export function classifyProviderError(input?: {
   status?: number;

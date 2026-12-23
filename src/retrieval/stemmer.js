@@ -59,6 +59,9 @@ export function stemPortuguese(token, protectedTerms) {
       stem = stem.slice(0, -1);
     }
   }
+  if (stem.length >= 5 && stem.endsWith('e')) {
+    stem = stem.slice(0, -1);
+  }
 
   return stem;
 }

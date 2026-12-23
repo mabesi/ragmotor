@@ -29,13 +29,15 @@ This page summarizes delivered milestones and links to the immutable version blo
 
 ## v0.3 — Project structure standardization
 
-- **Version:** v0.3 (in development; documentation/structure only, no npm release in this step)
+- **Version:** v0.3 (in development; documentation/structure plus RM-006 additive runtime behavior, no npm release in this step)
 - **Features:**
   - [0001 — Project structure standardization](../versions/v0.3/new-features/0001-project-structure-standardization.md)
   - [0002 — Preserve legacy npm README asset paths](../versions/v0.3/new-features/0002-legacy-npm-readme-assets.md)
+  - [0003 — Official evidence signal, clean output and real-battery evaluation](../versions/v0.3/new-features/0003-official-evidence-clean-output.md)
 - **Change blocks:**
   - [0001 — Project structure standardization](../versions/v0.3/changes/0001-project-structure-standardization.md)
   - [0002 — Preserve legacy npm README asset paths](../versions/v0.3/changes/0002-legacy-npm-readme-assets.md)
+  - [0003 — Official evidence signal, clean output and real-battery evaluation](../versions/v0.3/changes/0003-official-evidence-clean-output.md)
 
 ## Pending work
 

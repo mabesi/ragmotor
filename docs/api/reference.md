@@ -28,6 +28,7 @@ Configuration fields:
 | `model` | `ModelConfig` | Provider/model/key and optional adapter options. |
 | `fetch` | `typeof fetch` | Optional fetch implementation. |
 | `retrieval` | `RetrievalConfig` | Ranking/decision thresholds and diagnostics. |
+| `noAnswerText` / `noAnswerMessage` / `messages.noAnswer` | `string` | Optional host-customisable main no-answer text (default polite sentence remains otherwise). |
 
 Invalid `retrieval` throws `TypeError` at construction.
 
@@ -107,11 +108,31 @@ Validation ranges: coverage thresholds finite in `[0,1]`; `directMarginRatio >= 
     summary: { level: 'simples', topic: 'account' },
     topic: 'account',
     text: '...'
-  }
+  },
+  noAnswerText: 'Optional per-call no-answer text'
 }
 ```
 
 Interactions may be strings or objects with `role`/`text`/`content`/`question`/`answer`. At most the last 4 interactions are used when context is relevant. `summary` may be a string or `{ level, topic }`.
+
+### Official evidence signal
+
+Every `ask()` result includes `evidence`:
+
+```js
+{
+  hasEvidence: true,       // true only for strong/weak related base evidence
+  strength: 'strong',      // 'none' | 'weak' | 'strong'
+  candidateCount: 2,       // retrieved candidates considered
+  weightedCoverage: 0.86   // top candidate coverage (0 when none)
+}
+```
+
+- `strong`: discriminative matched term and weighted coverage >= `0.5`.
+- `weak`: discriminative matched term and weighted coverage >= `0.12`.
+- `none`: otherwise (including generic product words alone on off-topic questions).
+- Direct results are always `strong` with `hasEvidence: true`.
+- Hosts use `result.evidence` for model/rotation decisions; `retrieval.debug` diagnostics remain optional and internal.
 
 ### Result shapes
 
@@ -125,7 +146,8 @@ Direct/local:
   links: [{ name: 'Settings', address: '/settings' }],
   source: 'direct',
   match: 'qa' | 'chunk' | 'combined',
-  items: [{ type: 'qa' | 'chunk', id, question?, topic?, title?, theme?, label? }]
+  items: [{ type: 'qa' | 'chunk', id, question?, topic?, title?, theme?, label? }],
+  evidence: { hasEvidence: true, strength: 'strong', candidateCount: 2, weightedCoverage: 1 }
 }
 ```
 
@@ -138,7 +160,8 @@ Model:
   text: 'Ready answer.',
   links: [],
   source: 'model',
-  level: 'simples' | 'intermediario' | 'avancado' | 'tecnico'
+  level: 'simples' | 'intermediario' | 'avancado' | 'tecnico',
+  evidence: { hasEvidence: true, strength: 'strong' | 'weak' | 'none', candidateCount: 3, weightedCoverage: 0.42 }
 }
 ```
 
@@ -151,11 +174,13 @@ No answer:
   needsClarification: false,
   text: 'Não foi capaz de encontrar uma resposta para a pergunta. ...',
   links: [],
-  options: ['conexão'],
+  options: ['conexão'],           // strong word suggestions only (base/product vocabulary)
+  suggestions: ['Como conectar a conta?', 'conexão'], // meaningful level-aware topics/questions
   topics: ['conexão'],
   nearbyQuestions: ['Como conectar a conta?'],
   contact: { name: 'Support', address: '/support' } | null,
-  source: 'none'
+  source: 'none',
+  evidence: { hasEvidence: false, strength: 'none', candidateCount: 0, weightedCoverage: 0 }
 }
 ```
 
@@ -170,9 +195,12 @@ Error:
     retryable: true,
     ownerProblem: false,
     retryAfterSeconds: 30 // optional
-  }
+  },
+  evidence: { hasEvidence: true, strength: 'weak', candidateCount: 2, weightedCoverage: 0.21 }
 }
 ```
+
+A `temporary` error also covers incomplete/truncated model output that cannot be safely trimmed to the last complete sentence; the motor never returns cut text or partial words. Visitor text strips internal identifiers/known ids/title prefixes/base meta phrases and renders no raw Markdown/routes; if cleaning empties the answer, the result becomes a no-answer.
 
 Any result may include `warnings: [{ type, term?, variants?, message }]` and, when `retrieval.debug` is true, `diagnostics`:
 
@@ -214,7 +242,7 @@ Returns a copy of known topic/title labels.
 
 Engine and errors: `createRagMotor`, `RagMotorError`, `ERROR_TYPES`, `classifyProviderError`, `parseRetryAfter`.
 
-Model: `getAdapter`, `listProviders`, `createModelClient`, `assembleModelRequest`, `detectLevel`, `parseModelResponse`.
+Model: `getAdapter`, `listProviders`, `createModelClient`, `assembleModelRequest`, `detectLevel`, `parseModelResponse`, `repairTruncatedModelText`.
 
 Retrieval: `stemPortuguese`, `buildProtectedTermSet`, `analyzeToken`, `analyzeTextTokens`, `analyzeQuery`, `buildRetrievalIndex`, `searchIndex`, `analyzeQueryTokensToTerms`, `searchBase`, `searchNearbyQuestions`, `smoothedIdf`, `DEFAULT_FIELD_WEIGHTS`, `BM25_PARAMS`, `MATCH_WEIGHTS`, `DEFAULT_RETRIEVAL_CONFIG`, `validateRetrievalConfig`.
 
@@ -222,7 +250,7 @@ Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `build
 
 ## TypeScript declarations
 
-`src/index.d.ts` declares the motor configuration, QA/document/chunk inputs, aliases/keywords/links, ask options and conversation context, direct/model/no-answer/error results including `semResposta`, retrieval configuration and diagnostics, `ask`/`updateBase`/`getTopics`/`getStats`, exported helpers, defaults, and error types.
+`src/index.d.ts` declares the motor configuration, QA/document/chunk inputs, aliases/keywords/links, ask options and conversation context, `noAnswerText`, direct/model/no-answer/error results including `semResposta` and `evidence`, no-answer `suggestions`, retrieval configuration and diagnostics, `ask`/`updateBase`/`getTopics`/`getStats`, exported helpers, defaults, and error types.
 
 ## Defaults and caps summary
 
@@ -231,7 +259,10 @@ Base/text/sanitization: `prepareBase`, `chunkDocument`, `chunkDocuments`, `build
 - Field weights: QA question 5.0, aliases 4.5, keywords 3.5, topic 2.0, answer 1.0; chunk title 3.0, aliases 4.0, keywords 3.5, body 1.0.
 - Match weights: exact 1.0, synonym 0.98, stem 0.92, fuzzy max 0.85.
 - Fuzzy expansion: max 3 per term, threshold at least 0.78.
-- Bonuses: phrase exact 0.35 / bigram 0.15; proximity/order max 0.08; context max 0.8; topic max 0.2.
+- Bonuses: phrase exact 0.35 / bigram 0.15; proximity/order max 0.08; context max 1.8; topic max 0.2.
+- Direct/combined text strips internal ids, title prefixes, and base meta phrases; links remain structured `{ name, address }`; empty cleaned answers become no-answer.
+- No-answer `suggestions` are meaningful, level-aware questions/topics, exclude the asked topic, and `options` word suggestions require strong similarity to base/product vocabulary.
+- Every result includes `evidence`; model truncation is repaired to the last complete sentence or returned as a `temporary` error, never cut text.
 - Retrieval defaults: see the configuration block above.
 
 ---

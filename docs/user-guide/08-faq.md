@@ -47,7 +47,11 @@ No. The motor is pure and in-memory. Conversation context is supplied per call b
 
 ## Can I use it without a model?
 
-Yes. Omit `config.model`. Local direct/combined answers work, and unresolved questions return `semResposta: true` with options, topics, nearby questions, and contact.
+Yes. Omit `config.model`. Local direct/combined answers work, and unresolved questions return `semResposta: true` with evidence, meaningful suggestions, options, topics, nearby questions, and contact.
+
+## How do I know whether a model no-answer had evidence in the base?
+
+Read `result.evidence`: `hasEvidence` is a boolean, `strength` is `none`, `weak`, or `strong`, `candidateCount` is the retrieved candidate count, and `weightedCoverage` is the top candidate coverage. Use it for model fallback or rotation decisions without enabling `retrieval.debug`.
 
 ## What happens with a tie between similar words?
 

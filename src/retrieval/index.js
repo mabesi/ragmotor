@@ -498,7 +498,7 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
     }
     const contextBoost =
       contextOverlap > 0 && contextInfo.tokens.size > 0
-        ? Math.min(0.8, 0.8 * (contextOverlap / contextInfo.tokens.size))
+        ? Math.min(1.8, 1.8 * (contextOverlap / contextInfo.tokens.size))
         : 0;
 
     let topicOverlap = 0;

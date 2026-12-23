@@ -69,15 +69,19 @@ The model is called only after local direct/combined rules fail. It receives:
 - evidence de-duplicated by item id and normalized answer/body;
 - at most `maxCandidates` entries and `maxEvidenceChars` total characters;
 - evidence ordered by final rank, including source id, type, title/topic, and text;
-- a bounded fallback of up to four records when no candidate passes the evidence floor, never the whole base.
+- no candidate above the floor falls back to the top-ranked candidates (up to four) rather than unrelated first base items; only when retrieval returns nothing does it use a bounded base fallback — never the whole base.
 
 There is no separate model call for query expansion, intent classification, or relevance judging.
+
+Model answers must end in a complete sentence. A cut trailing fragment is trimmed to the last complete sentence; output with no complete sentence returns a standardized `temporary` error and never delivers partial words.
 
 ## Writing rules, terms, context, and level
 
 The model request includes:
 
 - answer only from the base; no invented facts, absolutes, or guarantees;
+- when the base distinguishes existing from planned/future status, separate what exists now from what is planned;
+- return the no-answer marker only when the evidence truly does not answer the question;
 - screens, buttons, or steps cited only if literally in the base, otherwise describe the action without inventing names;
 - technical terms explained with simple analogies;
 - links by page name, never raw routes;
@@ -112,7 +116,7 @@ On failure, `ask` resolves with:
 ```
 
 - `quota`: rate limit/quota reached; retry after `retryAfterSeconds` when present.
-- `temporary`: network/5xx/overload; safe to retry.
+- `temporary`: network/5xx/overload or incomplete/truncated model output; safe to retry.
 - `configuration`: invalid/missing key, unknown provider/model, bad request; owner must fix.
 
 The error result has no `text`; the host renders visitor-safe messages.

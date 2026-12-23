@@ -45,7 +45,7 @@ Stems are matching keys only; stored answers, questions, product terms, and outp
 
 - Tokens shorter than 5 characters and tokens containing digits are not stemmed.
 - Protected product terms/synonyms are returned as normalized surface tokens.
-- Common plural forms are normalized first.
+- Common plural forms are normalized first; final `-e` is removed for tokens of length >= 5 (for example `vende`/`vender` → `vend`).
 - Explicit suffix families include `cancelar/cancelamento/cancelado`, `conectar/conectado/conexão`, `exportar/exportação/exportado`, `configurar/configuração`, `rastrear/rastreamento`, `atender/atendimento`, and `assinar/assinatura`.
 - Near misses stay apart: `plano` ≠ `planta`, `conceito` ≠ `conectar`, `exposto` ≠ `exportar`.
 
@@ -90,7 +90,7 @@ A query term contributes once per record at its best match quality. BM25F field 
 
 - Phrase: exact normalized phrase `+0.35`; adjacent bigram up to `+0.15` (keywords excluded because they are terms, not prose).
 - Proximity/order: up to `+0.08`.
-- Context: up to `+0.8`, proportional to overlap with supplied previous interactions; context breaks ties but never creates direct eligibility alone.
+- Context: up to `+1.8` (bounded; raised from `0.8` in RM-006 for expanded real-battery bases), proportional to overlap with supplied previous interactions; context breaks ties but never creates direct eligibility alone.
 - Topic: up to `+0.2`.
 
 `score = bm25Score + phraseBonus + proximityBonus + contextBoost + topicBoost`. Raw scores are ranking signals, not probabilities.
@@ -100,6 +100,10 @@ A query term contributes once per record at its best match quality. BM25F field 
 - Exact, stem, and synonym hits come from inverted indexes.
 - Fuzzy expansion scans vocabulary only when a query term has no exact, stem, or synonym hit.
 - At most 3 expansions per term; threshold at least `0.78` (adjusted for short terms).
+
+## Official evidence signal
+
+Every result carries `evidence = { hasEvidence, strength, candidateCount, weightedCoverage }`. `strong` requires a discriminative matched term and weighted coverage >= `0.5`; `weak` requires a discriminative matched term and coverage >= `0.12`; generic product words alone do not qualify. The motor also rejects generic-only direct matches and sanitizes visitor output (internal ids, title prefixes, raw Markdown/routes, base meta phrases; empty cleaned answers become no-answer). Model output truncated mid-sentence is trimmed to the last complete sentence or returned as a `temporary` error.
 
 ## Why no embeddings or vector database
 
