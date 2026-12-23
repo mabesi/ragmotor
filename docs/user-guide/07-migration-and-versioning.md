@@ -1,6 +1,16 @@
 # 07 — Migration and Versioning
 
-**What you will accomplish:** upgrade a host from `0.1.1` to `0.2.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0` to `0.3.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+
+## Upgrading from 0.2.0 to 0.3.0
+
+Version `0.3.0` is the release containing RM-006 (official `evidence` on every result, clean visitor output, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements, and the 230-case real-battery evaluation). Its changes are additive and backward compatible at the API level:
+
+- Every result adds `evidence: { hasEvidence, strength, candidateCount, weightedCoverage }`.
+- No-answer results add meaningful `suggestions`; host-customisable text is available via `noAnswerText`/`noAnswerMessage`/`messages.noAnswer`.
+- Direct/combined answers require discriminative/part-aware evidence; neighbouring topics are not stitched in.
+- Model output cut mid-sentence is trimmed to the last complete sentence or returned as a temporary error.
+- Existing fields and stored QA behavior remain compatible.
 
 ## Upgrading from 0.1.1 to 0.2.0
 

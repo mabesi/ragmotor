@@ -1,8 +1,8 @@
 # v0.3
 
-- **Status:** in development
-- **Release version:** none (no npm release in this step; current published version remains `0.2.0`)
-- **Release tag:** —
+- **Status:** frozen (released)
+- **Release version:** `0.3.0`
+- **Release tag:** `v0.3.0`
 - **Specification:** [specification.md](specification.md)
 
 ## Features
@@ -19,4 +19,4 @@
 
 ## Notes
 
-v0.3 is in development with documentation/structure standardization plus the additive RM-006 runtime behavior (official `evidence`, clean output, truncation protection, real-battery evaluation). No npm release, version bump, or release date is approved; current published version remains `0.2.0`. Active work is tracked only in [next-steps.md](../../product/next-steps.md).
+v0.3 is released as `ragmotor@0.3.0` on npm through the Trusted Publisher workflow with provenance. It includes documentation/structure standardization plus the additive RM-006 runtime behavior (official `evidence`, clean output, truncation protection, real-battery evaluation). Release verification is recorded in the v0.3 change block for the release. Active work is tracked only in [next-steps.md](../../product/next-steps.md).

@@ -1,10 +1,11 @@
 # v0.3 Specification
 
-- **Status:** in development
-- **Frozen date:** —
+- **Status:** frozen
+- **Frozen date:** 2026-12-23
 - **Supersedes:** v0.2
+- **Released version:** `0.3.0`
 
-> **Scope note:** v0.3 is in development and contains documentation/repository-structure standardization (features 0001–0002) plus the additive RM-006 runtime/API behavior (feature 0003: official `evidence`, clean output, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements, and real-battery evaluation). No npm release, version bump, or release date is set; current published version remains `0.2.0`.
+> **Release note:** v0.3 is released as `ragmotor@0.3.0` through the Trusted Publisher workflow (OIDC + provenance). It contains documentation/repository-structure standardization (features 0001–0002) plus the additive RM-006 runtime/API behavior (feature 0003: official `evidence`, clean output, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements, and the 230-case real-battery evaluation).
 
 ## Inherited specification (from v0.2)
 
@@ -31,4 +32,4 @@ Version `0.2.0` is the current published release and contains the RM-004 local-f
 - [0002 — Preserve legacy npm README asset paths](new-features/0002-legacy-npm-readme-assets.md) — change block [0002](changes/0002-legacy-npm-readme-assets.md)
 - [0003 — Official evidence signal, clean output and real-battery evaluation](new-features/0003-official-evidence-clean-output.md) — change block [0003](changes/0003-official-evidence-clean-output.md)
 - **v0.3 additive runtime behavior (RM-006):** every result includes `evidence` (`hasEvidence`, `strength`, `candidateCount`, `weightedCoverage`); clean output strips internal ids/title prefixes/meta phrases and empties to no-answer; direct/combined selection requires discriminative/part-aware evidence; no-answer suggestions are meaningful/level-aware/customisable; truncated model output is repaired to the last complete sentence or returned as `temporary` error; model evidence falls back to top-ranked candidates and prompt separates existing from planned status; evaluation fixture is 230 cases with new gates.
-- **Release status:** no npm publication and no package version change (`0.2.0` remains current); no release date is set.
+- **Release status:** published as `ragmotor@0.3.0` on npm through the Trusted Publisher workflow with provenance; no future version or release date is promised.

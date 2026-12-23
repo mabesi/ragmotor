@@ -1,7 +1,7 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-23
-- **Version / scope:** current released `0.2.0`; v0.3 in development with documentation/structure standardization plus additive RM-006 runtime behavior; no npm release in this step
+- **Version / scope:** current released `0.3.0`; v0.3 includes structure standardization, legacy README compatibility, and additive RM-006 runtime behavior (official `evidence`, clean output, truncation protection, real-battery evaluation)
 - **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
 
 This is a derived snapshot only. Canonical sources:
@@ -31,7 +31,7 @@ This is a derived snapshot only. Canonical sources:
 ## Blockers and risks
 
 - **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
-- **v0.3 release risk:** v0.3 contains unreleased documentation/structure and RM-006 additive runtime changes; no version bump, npm publication, or release date is approved without a separate owner release step.
+- **v0.3 release status:** `ragmotor@0.3.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance); no future version scope or release date is approved without a separate owner release step.
 
 ## Open decisions
 
@@ -40,5 +40,6 @@ This is a derived snapshot only. Canonical sources:
 
 ## Release status
 
-- Published npm version: `0.2.0` (tag `v0.2.0`, commit `e771419`, published through Trusted Publisher/OIDC with provenance).
-- No npm publication occurred for v0.3; package version remains `0.2.0`.
+- Published npm version: `0.3.0` (release tag `v0.3.0`; Trusted Publisher/OIDC with provenance).
+- Previous published versions: `0.2.0` (tag `v0.2.0`), `0.1.1`.
+- Release verification evidence is recorded in the v0.3 release change block.

@@ -2,7 +2,7 @@
 
 - **Status:** current
 - **Last reviewed:** 2026-12-23
-- **Current released version:** `0.2.0`
+- **Current released version:** `0.3.0`
 
 ragmotor is a lightweight, dependency-free RAG engine for Node.js that answers questions from a knowledge base supplied by the host system. It performs meaning-based local lexical retrieval first and calls a language model only when local evidence is not enough.
 
@@ -22,12 +22,12 @@ The motor stores no conversations, no unanswered questions, no base files, and n
 
 ## Current released version
 
-Version `0.2.0` is the current published release on npm, containing the RM-004 local-first retrieval work: BM25F-style ranking, light Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, optional diagnostics, TypeScript declarations, and the complete documentation set.
+Version `0.3.0` is the current published release on npm. It includes the RM-004 local-first retrieval work (BM25F-style ranking, light Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, optional diagnostics, TypeScript declarations) plus the RM-006 additive behaviors: official `evidence` on every result, clean visitor output, truncation protection, level-aware no-answer suggestions, and model evidence/prompt refinements.
 
 ## Where to go next
 
 - User guide: [docs/user-guide/README.md](../user-guide/README.md)
-- Frozen v0.2 specification: [docs/versions/v0.2/specification.md](../versions/v0.2/specification.md)
-- Current development version: [docs/versions/v0.3/README.md](../versions/v0.3/README.md)
+- Frozen v0.3 specification: [docs/versions/v0.3/specification.md](../versions/v0.3/specification.md)
+- Released v0.3 version page: [docs/versions/v0.3/README.md](../versions/v0.3/README.md)
 - Canonical backlog: [docs/product/next-steps.md](next-steps.md)
 - Project status snapshot: [docs/product/project-status.md](project-status.md)

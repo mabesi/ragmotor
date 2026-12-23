@@ -71,7 +71,7 @@ const result = await motor.ask('como vincular a conta?');
 
 <div align="justify">
 
-A versão publicada atual é `ragmotor@0.2.0` no npm, com recuperação local BM25F, stemming de português, aliases/palavras-chave, respostas diretas por margem, `updateBase`, configuração de recuperação, diagnósticos e declarações TypeScript. A padronização de documentação e estrutura do repositório da v0.3 está concluída no repositório, sem nova publicação no npm. O trabalho ativo e as decisões abertas do dono ficam somente em [Próximos passos](docs/product/next-steps.md); o retrato derivado está em [Status do projeto](docs/product/project-status.md).
+A versão publicada atual é `ragmotor@0.3.0` no npm, com recuperação local BM25F, stemming de português, aliases/palavras-chave, respostas diretas por margem, `updateBase`, configuração de recuperação, diagnósticos, declarações TypeScript, sinal oficial de `evidence`, saída limpa para visitantes, proteção contra truncamento, sugestões de no-answer por nível e avaliação real-battery. O trabalho ativo e as decisões abertas do dono ficam somente em [Próximos passos](docs/product/next-steps.md); o retrato derivado está em [Status do projeto](docs/product/project-status.md).
 
 </div>
 

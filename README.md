@@ -71,7 +71,7 @@ const result = await motor.ask('how do i link my account?');
 
 <div align="justify">
 
-The current published release is `ragmotor@0.2.0` on npm, including local-first BM25F retrieval, Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, diagnostics, and TypeScript declarations. The v0.3 documentation and repository-structure standardization is complete in the repository with no new npm release. Active work and open owner decisions live only in [Next Steps](docs/product/next-steps.md); the derived snapshot is [Project Status](docs/product/project-status.md).
+The current published release is `ragmotor@0.3.0` on npm, including local-first BM25F retrieval, Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, diagnostics, TypeScript declarations, official `evidence` signals, clean visitor output, truncation protection, level-aware no-answer suggestions, and real-battery evaluation. Active work and open owner decisions live only in [Next Steps](docs/product/next-steps.md); the derived snapshot is [Project Status](docs/product/project-status.md).
 
 </div>
 

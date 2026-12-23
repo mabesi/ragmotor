@@ -27,9 +27,9 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Local-first retrieval](../versions/v0.2/changes/0001-local-first-retrieval.md)
   - [0002 — Publish version 0.2.0](../versions/v0.2/changes/0002-publish-version-0-2-0.md)
 
-## v0.3 — Project structure standardization
+## v0.3 — ragmotor 0.3.0 (released, includes RM-006)
 
-- **Version:** v0.3 (in development; documentation/structure plus RM-006 additive runtime behavior, no npm release in this step)
+- **Version:** v0.3 — released as `ragmotor@0.3.0` on npm through Trusted Publisher (OIDC + provenance); includes RM-006 official evidence/clean output.
 - **Features:**
   - [0001 — Project structure standardization](../versions/v0.3/new-features/0001-project-structure-standardization.md)
   - [0002 — Preserve legacy npm README asset paths](../versions/v0.3/new-features/0002-legacy-npm-readme-assets.md)
