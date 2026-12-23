@@ -1,0 +1,12 @@
+export { createRagMotor } from './engine.js';
+export { RagMotorError, ERROR_TYPES, classifyProviderError, parseRetryAfter } from './errors.js';
+export { getAdapter, listProviders, createModelClient } from './model/adapters.js';
+export { sanitizeText } from './sanitize.js';
+export { normalizeText, normalizeQuestion, tokenize } from './normalizer.js';
+export { stringSimilarity, damerauLevenshtein, phoneticKey } from './similarity.js';
+export { buildLexicon, resolveQuestion, GENERAL_PORTUGUESE_WORDS } from './lexicon.js';
+export { chunkDocument, chunkDocuments } from './chunker.js';
+export { prepareBase } from './base.js';
+export { searchBase } from './search.js';
+export { detectLevel, assembleModelRequest, parseModelResponse } from './model/prompt.js';
+export { detectTermInconsistencies } from './terms.js';
