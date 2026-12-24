@@ -56,6 +56,7 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/new-features/0001-zero-backstage-context.md)
 - **Change blocks:**
   - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/changes/0001-zero-backstage-context.md)
+  - [0002 — Release ragmotor 0.5.0](../versions/v0.5/changes/0002-release-0-5-0.md)
 
 ## Pending work
 

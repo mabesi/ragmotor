@@ -1,5 +1,9 @@
 # RM-011 — Release ragmotor 0.5.0
 
+- **Status:** done (historical release request)
+- **Legacy ID:** RM-011
+- **Historical note:** Completed release request for `ragmotor@0.5.0`; current canonical record: [v0.5 block 0002](../../versions/v0.5/changes/0002-release-0-5-0.md).
+
 Owner approved publishing 0.5.0 on December 23, 2026, after RM-010
 (zero backstage gate and pure context contract, 74 tests green).
 

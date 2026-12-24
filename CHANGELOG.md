@@ -12,6 +12,7 @@ RM-010 — zero backstage gate and pure context contract:
 - Sustainable offers: no-answer suggestions/topics/nearby questions come only from base-supported content and never repeat the prior suggestion or contact direction in sequence.
 - Message size: long composed/model answers split on sentence boundaries into `parts` averaging 20–25 words; genuinely long single sentences stay intact.
 - Level with direction: technical/advanced questions get a precise summary plus host-supplied `deeperMaterial` direction; out-of-scope advanced questions return summary plus direction without beginner framing.
+- Published as `ragmotor@0.5.0` on npm through GitHub Actions Trusted Publisher/OIDC with provenance.
 
 ## 0.4.0 — 2026-12-23
 

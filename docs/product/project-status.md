@@ -11,7 +11,8 @@ This is a derived snapshot only. Canonical sources:
 - [Proposals](../proposals/README.md) — proposal lifecycle.
 - [Documentation index](../README.md) — detailed documentation map.
 - [Guide](../user-guide/README.md) — user-facing guide.
-- [v0.5 change block 0001](../versions/v0.5/changes/0001-zero-backstage-context.md) — latest RM-010 zero backstage/context/leak-counter evidence.
+- [v0.5 change block 0002](../versions/v0.5/changes/0002-release-0-5-0.md) — release `0.5.0`, workflow/npm/consumer verification evidence.
+- [v0.5 change block 0001](../versions/v0.5/changes/0001-zero-backstage-context.md) — RM-010 zero backstage/context/leak-counter evidence.
 - [v0.4 change block 0002](../versions/v0.4/changes/0002-release-0-4-0.md) — release `0.4.0`, workflow/npm/consumer verification evidence.
 - [v0.4 change block 0001](../versions/v0.4/changes/0001-clean-output-coherence.md) — RM-008 clean output/coherence/level evidence.
 - [v0.3 change block 0004](../versions/v0.3/changes/0004-release-0-3-0.md) — release `0.3.0`, workflow/npm/consumer verification evidence.
@@ -26,7 +27,7 @@ This is a derived snapshot only. Canonical sources:
 | Versions | 5 | v0.1, v0.2, v0.3, v0.4, v0.5 |
 | Active proposals in `docs/proposals/` | 0 | Proposal 0001 moved to v0.3 feature 0001 and implemented |
 | Approved features in `new-features/` | 8 | v0.1: 2, v0.2: 1, v0.3: 3, v0.4: 1, v0.5: 1 |
-| Immutable change blocks | 12 | v0.1: 3, v0.2: 2, v0.3: 4, v0.4: 2, v0.5: 1 |
+| Immutable change blocks | 13 | v0.1: 3, v0.2: 2, v0.3: 4, v0.4: 2, v0.5: 2 |
 | Active next steps | 3 | NS-002, NS-003, NS-004 |
 | Open owner decisions | 2 | NS-002, NS-003 |
 | Pending validations | 1 | NS-004 |
@@ -46,4 +47,4 @@ This is a derived snapshot only. Canonical sources:
 
 - Published npm version: `0.5.0` (release tag `v0.5.0`; Trusted Publisher/OIDC with provenance).
 - Previous published versions: `0.4.0` (tag `v0.4.0`), `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
-- Release verification evidence is recorded in the v0.5 release change block.
+- Release verification evidence is recorded in [v0.5 change block 0002](../versions/v0.5/changes/0002-release-0-5-0.md).

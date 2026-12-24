@@ -12,6 +12,7 @@
 ## Change blocks
 
 - [0001 — Zero backstage gate and pure context contract](changes/0001-zero-backstage-context.md)
+- [0002 — Release ragmotor 0.5.0](changes/0002-release-0-5-0.md)
 
 ## Release notes — 0.5.0
 
@@ -23,4 +24,4 @@
 
 ## Notes
 
-v0.5 is released as `ragmotor@0.5.0` on npm through the Trusted Publisher workflow with provenance. Release verification is recorded in the v0.5 change block for the release. Active work is tracked only in [next-steps.md](../../product/next-steps.md).
+v0.5 is released as `ragmotor@0.5.0` on npm through the Trusted Publisher workflow with provenance. Release verification is recorded in [change block 0002](changes/0002-release-0-5-0.md). Active work is tracked only in [next-steps.md](../../product/next-steps.md).
