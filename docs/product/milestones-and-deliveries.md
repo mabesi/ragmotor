@@ -58,10 +58,10 @@ This page summarizes delivered milestones and links to the immutable version blo
   - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/changes/0001-zero-backstage-context.md)
   - [0002 — Release ragmotor 0.5.0](../versions/v0.5/changes/0002-release-0-5-0.md)
 
-## Post-0.5.0 — Diagnostics, typed relations, compound expressions (unreleased)
+## 0.6.0 — diagnostics, typed relations, compound expressions (released, includes RM-012)
 
-- **Version:** post-`0.5.0` development; package version remains `0.5.0`, no npm publication or version bump
-- **Record:** [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](../changes/RM-012-diagnostics-typed-relations-expressions.md)
+- **Version:** released as `ragmotor@0.6.0` on npm through Trusted Publisher (OIDC + provenance); includes RM-012 rejection diagnostics, typed relations, compound expressions, 290-case battery, and documentation audit.
+- **Record:** [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](../changes/RM-012-diagnostics-typed-relations-expressions.md); release evidence in docs/changes/RM-013-release-0-6-0.md (added after publication)
 
 ## Pending work
 

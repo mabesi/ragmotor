@@ -71,7 +71,7 @@ const result = await motor.ask('how do i link my account?');
 
 <div align="justify">
 
-The current published release is `ragmotor@0.5.0` on npm, including local-first BM25F retrieval, Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, diagnostics, TypeScript declarations, official `evidence` signals, hard zero-backstage output, pure context contract with updated summary, sustainable offers, message parts, level-aware answers and direction, and real-battery evaluation with zero-leak counters. Active work and open owner decisions live only in [Next Steps](docs/product/next-steps.md); the derived snapshot is [Project Status](docs/product/project-status.md). Post-0.5.0 changes in this repository add granular debug diagnostics, typed relations for aliases and synonyms, compound-expression recognition, and an expanded 290-case evaluation battery; they remain unreleased pending a separate owner release decision.
+The current published release is `ragmotor@0.6.0` on npm, including local-first BM25F retrieval, Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, diagnostics, TypeScript declarations, official `evidence` signals, hard zero-backstage output, pure context contract with updated summary, sustainable offers, message parts, level-aware answers and direction, granular debug diagnostics with real-flow reason codes, typed relations with confidence, compound-expression recognition, and the expanded 290-case evaluation battery with zero-leak counters. Active work and open owner decisions live only in [Next Steps](docs/product/next-steps.md); the derived snapshot is [Project Status](docs/product/project-status.md).
 
 </div>
 

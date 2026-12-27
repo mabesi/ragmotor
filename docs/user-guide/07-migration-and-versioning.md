@@ -1,12 +1,14 @@
 # 07 — Migration and Versioning
 
-**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0`/`0.3.0`/`0.4.0` to `0.5.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0`/`0.3.0`/`0.4.0`/`0.5.0` to `0.6.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+
+## Upgrading from 0.5.0 to 0.6.0
+
+Version `0.6.0` is the release containing RM-012: granular debug rejection diagnostics with real-flow reason codes, typed relations with confidence and direct-authorization rules, compound-expression recognition, and the expanded 290-case evaluation battery; the documentation audit is closed. Changes are additive and backward compatible: untyped alias/synonym strings default to `equivalent`, confidence `1`; diagnostics remain debug-only; visitor output and `evidence` behavior are unchanged. Record: [docs/changes/RM-012](../changes/RM-012-diagnostics-typed-relations-expressions.md).
 
 ## Upgrading from 0.4.0 to 0.5.0
 
 Version `0.5.0` is the release containing RM-010: hard zero-backstage final gate, evaluation leak counters (origin, raw/encoded links, repeated suggestions/contact, total leaks), pure host-owned context contract (up to last 8 interactions plus summary with marked topic changes and returned `contextSummary`/`summary`), sustainable non-repeating no-answer offers, sentence-boundary message `parts` averaging 20–25 words, and technical/advanced summary plus host-supplied `deeperMaterial` direction. Changes are additive and backward compatible; the evaluation fixture grew to 247 cases and all leak counters are gated at zero.
-
-Post-0.5.0 work (RM-012, unreleased, package remains `0.5.0`) adds granular rejection diagnostics with real-flow reason codes, typed relations with confidence and direct-authorization rules, compound-expression recognition, and a 290-case evaluation battery. It is additive/backward compatible: untyped alias/synonym strings default to `equivalent` confidence `1`; diagnostics remain debug-only; visitor output and `evidence` behavior remain unchanged. Record: [docs/changes/RM-012](../changes/RM-012-diagnostics-typed-relations-expressions.md).
 
 ## Upgrading from 0.3.0 to 0.4.0
 

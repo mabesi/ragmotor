@@ -2,6 +2,16 @@
 
 All notable changes to ragmotor are documented here. Version change blocks under `docs/versions/` remain the immutable release paper trail.
 
+## 0.6.0 — 2026-12-27
+
+RM-012 — rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit:
+
+- Granular rejection diagnostics: debug-only `diagnostics` now reports real-flow `reasonCode`/`rejectionCodes`, query detail (tokens, stems, compound expressions, relations, expansions, unmatched tokens), per-field/per-strategy scores, rejected candidates, question-part coverage, composition state, and local-answer evidence without changing results or visitor text.
+- Typed relations with confidence: `equivalent`, `morphological`, `abbreviation`, and `spelling_variant` may sustain a direct answer when remaining evidence suffices; `related`, `broader`, `narrower`, and `opposite` retrieve only and never authorize direct on their own. Untyped aliases/synonyms keep legacy `equivalent` confidence `1` behavior.
+- Compound expressions: host-curated expressions (`segunda via`, `dar baixa`, `não consigo acessar`, `deixar de pagar`) plus conservative automatic seeding are recognized as unit tokens in indexing/querying with diagnostics exposure.
+- Expanded evaluation battery to 290 cases with before/after measurement on the same fixed dataset: direct precision stayed `1.0000`, false direct stayed `0`, local answer rate rose `0.8340` → `0.8826`, false no-answer rate fell `0.0810` → `0.0202`, false no-answer with strong evidence fell `20` → `5`, all leak counts stayed `0`.
+- Full documentation audit closed with no open divergence: README EN/PT-BR, API reference, user guides, evaluation guide, architecture, security, contracts, product/status docs, and links updated to match the code.
+
 ## 0.5.0 — 2026-12-23
 
 RM-010 — zero backstage gate and pure context contract:
