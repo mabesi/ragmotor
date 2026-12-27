@@ -1,7 +1,7 @@
 # Project Status
 
 - **Last reviewed:** 2026-12-27
-- **Version / scope:** current released `0.6.0`; includes RM-012 granular rejection diagnostics, typed relations, compound expressions, 290-case battery, and documentation audit on top of v0.5/RM-010
+- **Version / scope:** current released `0.6.1`; patch fixes npm README metadata so npm renders `README.md` (RM-014), including RM-012 diagnostics/relations/expressions/battery on top of v0.5/RM-010
 - **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
 
 This is a derived snapshot only. Canonical sources:
@@ -38,15 +38,15 @@ This is a derived snapshot only. Canonical sources:
 ## Blockers and risks
 
 - **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
-- **v0.6 release status:** `ragmotor@0.6.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance); no future version scope or release date is approved without a separate owner release step.
+- **v0.6 release status:** `ragmotor@0.6.1` is released on npm through the Trusted Publisher workflow (OIDC + provenance), fixing the npm README metadata; no future version scope or release date is approved without a separate owner release step.
 
 ## Open decisions
 
-- **NS-002:** scope of the next product version after the `0.6.0` release.
+- **NS-002:** scope of the next product version after the `0.6.1` release.
 - **NS-003:** whether to revoke the unused npm granular token created during initial setup (no secret value recorded).
 
 ## Release status
 
-- Published npm version: `0.6.0` (release tag `v0.6.0`; Trusted Publisher/OIDC with provenance).
-- Previous published versions: `0.5.0` (tag `v0.5.0`), `0.4.0` (tag `v0.4.0`), `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
-- Release verification evidence is recorded in [docs/changes/RM-013-release-0-6-0.md](../changes/RM-013-release-0-6-0.md).
+- Published npm version: `0.6.1` (release tag `v0.6.1`; Trusted Publisher/OIDC with provenance).
+- Previous published versions: `0.6.0` (tag `v0.6.0`), `0.5.0` (tag `v0.5.0`), `0.4.0` (tag `v0.4.0`), `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
+- Release verification evidence is recorded in the RM-014 post-release change record (docs/changes/RM-014-npm-readme-fix.md), added after publication; 0.6.0 record: [docs/changes/RM-013-release-0-6-0.md](../changes/RM-013-release-0-6-0.md).

@@ -1,6 +1,10 @@
 # 07 — Migration and Versioning
 
-**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0`/`0.3.0`/`0.4.0`/`0.5.0` to `0.6.0`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+**What you will accomplish:** upgrade a host from `0.1.1`/`0.2.0`/`0.3.0`/`0.4.0`/`0.5.0`/`0.6.0` to `0.6.1`, understand backward-compatible additions and behavior changes in ranking/direct decisions, re-run evaluation before release, and know the versioning expectations.
+
+## Upgrading from 0.6.0 to 0.6.1
+
+Version `0.6.1` is a patch release with no runtime/API behavior changes. It fixes npm README metadata (npm selected `README.pt-BR.md` ahead of `README.md`; the Portuguese README was renamed to `README-pt-BR.md` so `README.md` is selected and rendered on the npm package page). Published asset paths remain unchanged.
 
 ## Upgrading from 0.5.0 to 0.6.0
 

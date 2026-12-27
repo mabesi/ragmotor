@@ -31,7 +31,7 @@ Do not create parallel trees (`docs/guide/`, top-level `docs/changes/`, `docs/de
 - Plans: `YYYY-MM-DD-short-english-slug.md`.
 - Requests: `YYYY-MM-DD-task-name.md`.
 - Decisions archived: `YYYY-MM-DD-short-english-slug.md`.
-- `README.pt-BR.md` is the only translated documentation file; do not create pt-BR variants for agent-facing files.
+- `README-pt-BR.md` is the only translated documentation file; do not create pt-BR variants for agent-facing files.
 
 ## 3. Immutability
 
@@ -64,7 +64,7 @@ Do not create parallel trees (`docs/guide/`, top-level `docs/changes/`, `docs/de
 ## 7. Language policy
 
 - English is canonical for documentation, requests, versions, proposals, plans, change blocks, agent files, code comments, and test descriptions.
-- `README.pt-BR.md` stays synchronized with the English README as the Portuguese user-facing entry point.
+- `README-pt-BR.md` stays synchronized with the English README as the Portuguese user-facing entry point.
 - Portuguese language data and examples remain Portuguese where they are product data (stopwords, abbreviations, stemming examples, host-facing Portuguese answer text).
 
 ## 8. Link checking and package boundary

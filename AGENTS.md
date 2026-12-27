@@ -2,7 +2,7 @@
 
 ## Read-first order
 
-1. `README.md` (and `README.pt-BR.md` when user-facing wording changes)
+1. `README.md` (and `README-pt-BR.md` when user-facing wording changes)
 2. `docs/README.md`
 3. `docs/product/next-steps.md`
 4. `docs/versions/README.md`
@@ -31,7 +31,7 @@
 - **No secrets or private data.** Never add tokens, API keys, passwords, private bases, customer questions, or personal data to code, tests, fixtures, docs, proposals, requests, versions, change blocks, or examples. The model key stays in memory only.
 - **No release or external action without recorded owner approval.** Do not change package version, publish/unpublish/deprecate on npm, retag, enable GitHub Pages, or manage tokens without owner approval recorded in the repository. Publication uses Trusted Publisher/OIDC; never add an npm token.
 - **Evidence before completion.** Nothing is done until tests, evaluation, doc-link check, example, package dry run, and `git diff --check` have actually run as applicable. Do not weaken tests or gates.
-- **Language policy.** Folder/file structure and technical identifiers are English. English is canonical for documentation, agent-facing files, versions, proposals, plans, requests, and change blocks. `README.pt-BR.md` is the synchronized Portuguese user-facing README; do not create pt-BR variants for agent-facing files. Portuguese language data/examples remain Portuguese as product data.
+- **Language policy.** Folder/file structure and technical identifiers are English. English is canonical for documentation, agent-facing files, versions, proposals, plans, requests, and change blocks. `README-pt-BR.md` is the synchronized Portuguese user-facing README; do not create pt-BR variants for agent-facing files. Portuguese language data/examples remain Portuguese as product data.
 - **Immutability.** Frozen specifications and completed change blocks are not edited after landing; corrections require a new block or version.
 - **Link checking.** Every relative Markdown link/image must resolve; run `npm run check:docs`.
 - **Package boundary.** Keep runtime dependencies empty and the npm tarball consumer-only (`src/` including types, both READMEs, `LICENSE`, design logo/banner, `package.json`). Examples, docs, tests, fixtures, scripts, proposals, versions, plans, requests, archive, agent files, and workflows stay out.

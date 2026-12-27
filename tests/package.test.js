@@ -23,7 +23,8 @@ test('package exports, types, metadata, and version match the standardized layou
   assert.equal(pkg.sideEffects, false);
   assert.ok(fs.existsSync(path.join(root, 'src/index.d.ts')));
   assert.ok(pkg.files.includes('./src'));
-  assert.ok(pkg.files.includes('./README.pt-BR.md'));
+  assert.ok(pkg.files.includes('./README.md'));
+  assert.ok(pkg.files.includes('./README-pt-BR.md'));
   assert.ok(pkg.files.includes('./docs/design/assets/logo.webp'));
   assert.ok(pkg.files.includes('./docs/design/assets/banner.webp'));
 
@@ -41,4 +42,16 @@ test('package exports, types, metadata, and version match the standardized layou
     assert.ok(exportName in module, `missing export ${exportName}`);
   }
   assert.equal(typeof module.createRagMotor, 'function');
+});
+
+test('npm README discovery selects README.md at the package root', () => {
+  const files = fs
+    .readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name);
+  const npmReadmeCandidates = files.filter((name) => /^readme(\..*)?$/i.test(name));
+  const markdownCandidates = npmReadmeCandidates.filter((name) => /\.m?a?r?k?d?o?w?n?$/i.test(name));
+  assert.deepEqual(markdownCandidates, ['README.md']);
+  assert.ok(files.includes('README-pt-BR.md'));
+  assert.ok(!files.includes('README.pt-BR.md'));
 });

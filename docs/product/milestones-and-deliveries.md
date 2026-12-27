@@ -63,6 +63,11 @@ This page summarizes delivered milestones and links to the immutable version blo
 - **Version:** released as `ragmotor@0.6.0` on npm through Trusted Publisher (OIDC + provenance); includes RM-012 rejection diagnostics, typed relations, compound expressions, 290-case battery, and documentation audit.
 - **Record:** [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](../changes/RM-012-diagnostics-typed-relations-expressions.md); release evidence in [docs/changes/RM-013-release-0-6-0.md](../changes/RM-013-release-0-6-0.md)
 
+## 0.6.1 — npm README metadata fix (released, includes RM-014)
+
+- **Version:** released as `ragmotor@0.6.1` on npm through Trusted Publisher (OIDC + provenance); patch fixes npm README metadata so the package page selects/renders `README.md` (logo and banner paths intact).
+- **Record:** docs/changes/RM-014-npm-readme-fix.md (added after publication).
+
 ## Pending work
 
 See [next-steps.md](next-steps.md) for the single canonical backlog.

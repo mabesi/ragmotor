@@ -14,5 +14,5 @@ Design documentation covers brand and visual usage for ragmotor.
 ## Related
 
 - [Root README](../../README.md)
-- [Portuguese README](../../README.pt-BR.md)
+- [Portuguese README](../../README-pt-BR.md)
 - [Documentation index](../README.md)

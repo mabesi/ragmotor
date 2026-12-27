@@ -16,7 +16,7 @@ ragmotor is distributed as the npm package `ragmotor` and as source in the GitHu
 `npm pack --dry-run` must contain only consumer files:
 
 - `src/` including `src/index.d.ts` and `src/retrieval/`, `src/model/`
-- `README.md` and `README.pt-BR.md`
+- `README.md` and `README-pt-BR.md`
 - `LICENSE`
 - `docs/design/assets/logo.webp` and `docs/design/assets/banner.webp`
 - `package.json`

@@ -22,7 +22,7 @@ These two canonical files are included in the npm tarball as brand assets; other
 - Keep the logo centered in documentation headers.
 - Preserve aspect ratio and clear space around the mark; do not crop or place text over it.
 - Use on light or neutral backgrounds with sufficient contrast.
-- Keep the English tagline "Answers from your base first. The model only when needed." and the Portuguese mirror in `README.pt-BR.md`.
+- Keep the English tagline "Answers from your base first. The model only when needed." and the Portuguese mirror in `README-pt-BR.md`.
 
 ## Banner usage
 
@@ -39,5 +39,5 @@ These two canonical files are included in the npm tarball as brand assets; other
 
 ## Language and header layout
 
-- English `README.md` and Portuguese `README.pt-BR.md` share the same header structure: centered logo, tagline, balanced centered header link rows, explicit alternate-language link after main header links and before first content section.
+- English `README.md` and Portuguese `README-pt-BR.md` share the same header structure: centered logo, tagline, balanced centered header link rows, explicit alternate-language link after main header links and before first content section.
 - Alternate-language labels: `Leia a versão em Português (Brasil)` in English README; mirrored explicit label in pt-BR.

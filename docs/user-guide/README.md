@@ -43,7 +43,7 @@
 - Every page starts with what you will accomplish and ends with Previous/Next navigation.
 - Code examples are ESM JavaScript and match the implemented API.
 - The model key is never stored, logged, or returned; examples use no real key.
-- Documentation is English; `README.pt-BR.md` is the only translated documentation file.
+- Documentation is English; `README-pt-BR.md` is the only translated documentation file.
 
 ## Related areas
 
