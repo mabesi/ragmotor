@@ -84,7 +84,7 @@ The current published release is `ragmotor@0.6.1` on npm (patch fixing npm READM
 | API | [API overview](docs/api/README.md) · [API reference](docs/api/reference.md) |
 | Development | [Development home](docs/development/README.md) · [Local environment](docs/development/local-environment.md) · [Evaluation and tuning](docs/development/evaluation-and-tuning.md) |
 | Specification and versions | [v0.5 specification](docs/versions/v0.5/specification.md) · [Versions home](docs/versions/README.md) |
-| Changes and features (two clicks) | [v0.5 version page](docs/versions/v0.5/README.md) · [v0.5 feature 0001](docs/versions/v0.5/new-features/0001-zero-backstage-context.md) · [RM-012 change record](docs/changes/RM-012-diagnostics-typed-relations-expressions.md) · [0.6.0 release record](docs/changes/RM-013-release-0-6-0.md) |
+| Changes and features (two clicks) | [v0.5 version page](docs/versions/v0.5/README.md) · [v0.5 feature 0001](docs/versions/v0.5/new-features/0001-zero-backstage-context.md) · [RM-012 change record](docs/changes/RM-012-diagnostics-typed-relations-expressions.md) · [0.6.0 release record](docs/changes/RM-013-release-0-6-0.md) · [0.6.1 README fix record](docs/changes/RM-014-npm-readme-fix.md) |
 | Product and next steps | [Product overview](docs/product/overview.md) · [Milestones](docs/product/milestones-and-deliveries.md) · [Next steps](docs/product/next-steps.md) · [Project status](docs/product/project-status.md) |
 | Architecture and contracts | [Architecture](docs/architecture/README.md) · [Contracts](docs/contracts/README.md) |
 | Design and archive | [Design](docs/design/README.md) · [Archive](docs/archive/README.md) |

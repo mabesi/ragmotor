@@ -6,6 +6,7 @@ All notable changes to ragmotor are documented here. Version change blocks under
 
 - Fix npm README metadata: npm 11 readme discovery uses `glob('{README,README.*}')` and selected `README.pt-BR.md` ahead of `README.md`, so the published root `readmeFilename` was `README.pt-BR.md` (Portuguese content) and package/version README metadata did not represent the English README. Renamed the Portuguese README to `README-pt-BR.md` so it no longer matches npm's root readme glob; `README.md` is now the selected README with logo and banner paths intact.
 - No runtime/API behavior changes; package version patch and documentation links updated.
+- Published as `ragmotor@0.6.1` on npm through GitHub Actions Trusted Publisher/OIDC with provenance.
 
 ## 0.6.0 — 2026-12-27
 

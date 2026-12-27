@@ -84,7 +84,7 @@ A versão publicada atual é `ragmotor@0.6.1` no npm (patch que corrige os metad
 | API | [Visão da API](docs/api/README.md) · [Referência da API](docs/api/reference.md) |
 | Desenvolvimento | [Desenvolvimento](docs/development/README.md) · [Ambiente local](docs/development/local-environment.md) · [Avaliação e ajuste](docs/development/evaluation-and-tuning.md) |
 | Especificação e versões | [Especificação v0.5](docs/versions/v0.5/specification.md) · [Versões](docs/versions/README.md) |
-| Mudanças e features (dois cliques) | [Página da v0.5](docs/versions/v0.5/README.md) · [Feature v0.5 0001](docs/versions/v0.5/new-features/0001-zero-backstage-context.md) · [Registro RM-012](docs/changes/RM-012-diagnostics-typed-relations-expressions.md) · [Registro do release 0.6.0](docs/changes/RM-013-release-0-6-0.md) |
+| Mudanças e features (dois cliques) | [Página da v0.5](docs/versions/v0.5/README.md) · [Feature v0.5 0001](docs/versions/v0.5/new-features/0001-zero-backstage-context.md) · [Registro RM-012](docs/changes/RM-012-diagnostics-typed-relations-expressions.md) · [Registro do release 0.6.0](docs/changes/RM-013-release-0-6-0.md) · [Registro da correção de README 0.6.1](docs/changes/RM-014-npm-readme-fix.md) |
 | Produto e próximos passos | [Visão do produto](docs/product/overview.md) · [Marcos](docs/product/milestones-and-deliveries.md) · [Próximos passos](docs/product/next-steps.md) · [Status do projeto](docs/product/project-status.md) |
 | Arquitetura e contratos | [Arquitetura](docs/architecture/README.md) · [Contratos](docs/contracts/README.md) |
 | Design e arquivo | [Design](docs/design/README.md) · [Arquivo](docs/archive/README.md) |

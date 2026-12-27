@@ -66,7 +66,7 @@ This page summarizes delivered milestones and links to the immutable version blo
 ## 0.6.1 — npm README metadata fix (released, includes RM-014)
 
 - **Version:** released as `ragmotor@0.6.1` on npm through Trusted Publisher (OIDC + provenance); patch fixes npm README metadata so the package page selects/renders `README.md` (logo and banner paths intact).
-- **Record:** docs/changes/RM-014-npm-readme-fix.md (added after publication).
+- **Record:** [RM-014 — npm README metadata fix and release 0.6.1](../changes/RM-014-npm-readme-fix.md).
 
 ## Pending work
 

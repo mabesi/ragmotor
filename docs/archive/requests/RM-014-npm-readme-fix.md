@@ -1,5 +1,9 @@
 # RM-014 — npm README missing on the package page; fix and release 0.6.1
 
+- **Status:** done (historical release request)
+- **Legacy ID:** RM-014
+- **Historical note:** Completed npm README metadata fix and release request for `ragmotor@0.6.1`; canonical record: [docs/changes/RM-014-npm-readme-fix.md](../../changes/RM-014-npm-readme-fix.md).
+
 ## Origin
 
 Owner report on December 27, 2026: the ragmotor page on
