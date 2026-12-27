@@ -61,7 +61,7 @@ This page summarizes delivered milestones and links to the immutable version blo
 ## 0.6.0 — diagnostics, typed relations, compound expressions (released, includes RM-012)
 
 - **Version:** released as `ragmotor@0.6.0` on npm through Trusted Publisher (OIDC + provenance); includes RM-012 rejection diagnostics, typed relations, compound expressions, 290-case battery, and documentation audit.
-- **Record:** [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](../changes/RM-012-diagnostics-typed-relations-expressions.md); release evidence in docs/changes/RM-013-release-0-6-0.md (added after publication)
+- **Record:** [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](../changes/RM-012-diagnostics-typed-relations-expressions.md); release evidence in [docs/changes/RM-013-release-0-6-0.md](../changes/RM-013-release-0-6-0.md)
 
 ## Pending work
 

@@ -12,3 +12,4 @@ Change records in this folder cover owner-approved work that landed after the la
 ## Records
 
 - [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](RM-012-diagnostics-typed-relations-expressions.md)
+- [RM-013 — Release ragmotor 0.6.0](RM-013-release-0-6-0.md)

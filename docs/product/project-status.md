@@ -11,6 +11,7 @@ This is a derived snapshot only. Canonical sources:
 - [Proposals](../proposals/README.md) — proposal lifecycle.
 - [Documentation index](../README.md) — detailed documentation map.
 - [Guide](../user-guide/README.md) — user-facing guide.
+- [RM-013 release record](../changes/RM-013-release-0-6-0.md) — release `0.6.0`, workflow/npm/tarball/README asset verification evidence.
 - [RM-012 post-release change record](../changes/RM-012-diagnostics-typed-relations-expressions.md) — diagnostics, typed relations, compound expressions, battery before/after, documentation audit.
 - [v0.5 change block 0002](../versions/v0.5/changes/0002-release-0-5-0.md) — release `0.5.0`, workflow/npm/consumer verification evidence.
 - [v0.5 change block 0001](../versions/v0.5/changes/0001-zero-backstage-context.md) — RM-010 zero backstage/context/leak-counter evidence.
@@ -48,4 +49,4 @@ This is a derived snapshot only. Canonical sources:
 
 - Published npm version: `0.6.0` (release tag `v0.6.0`; Trusted Publisher/OIDC with provenance).
 - Previous published versions: `0.5.0` (tag `v0.5.0`), `0.4.0` (tag `v0.4.0`), `0.3.0` (tag `v0.3.0`), `0.2.0` (tag `v0.2.0`), `0.1.1`.
-- Release verification evidence is recorded in the RM-013 post-release change record (docs/changes/RM-013-release-0-6-0.md), added after publication.
+- Release verification evidence is recorded in [docs/changes/RM-013-release-0-6-0.md](../changes/RM-013-release-0-6-0.md).

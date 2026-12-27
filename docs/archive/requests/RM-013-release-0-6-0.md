@@ -1,5 +1,9 @@
 # RM-013 — Release 0.6.0
 
+- **Status:** done (historical release request)
+- **Legacy ID:** RM-013
+- **Historical note:** Completed release request for `ragmotor@0.6.0`; canonical release record: [docs/changes/RM-013-release-0-6-0.md](../../changes/RM-013-release-0-6-0.md).
+
 ## Origin
 
 Owner decision on December 27, 2026: publish the

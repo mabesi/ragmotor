@@ -11,6 +11,7 @@ RM-012 — rejection diagnostics, typed relations, compound expressions, wider b
 - Compound expressions: host-curated expressions (`segunda via`, `dar baixa`, `não consigo acessar`, `deixar de pagar`) plus conservative automatic seeding are recognized as unit tokens in indexing/querying with diagnostics exposure.
 - Expanded evaluation battery to 290 cases with before/after measurement on the same fixed dataset: direct precision stayed `1.0000`, false direct stayed `0`, local answer rate rose `0.8340` → `0.8826`, false no-answer rate fell `0.0810` → `0.0202`, false no-answer with strong evidence fell `20` → `5`, all leak counts stayed `0`.
 - Full documentation audit closed with no open divergence: README EN/PT-BR, API reference, user guides, evaluation guide, architecture, security, contracts, product/status docs, and links updated to match the code.
+- Published as `ragmotor@0.6.0` on npm through GitHub Actions Trusted Publisher/OIDC with provenance.
 
 ## 0.5.0 — 2026-12-23
 
