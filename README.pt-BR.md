@@ -71,7 +71,7 @@ const result = await motor.ask('como vincular a conta?');
 
 <div align="justify">
 
-A versão publicada atual é `ragmotor@0.5.0` no npm, com recuperação local BM25F, stemming de português, aliases/palavras-chave, respostas diretas por margem, `updateBase`, configuração de recuperação, diagnósticos, declarações TypeScript, sinal oficial de `evidence`, portão duro de zero bastidor, contrato puro de contexto com resumo atualizado, ofertas sustentáveis, partes de mensagem, respostas e direção por nível, e avaliação real-battery com contadores de vazamento zerados. O trabalho ativo e as decisões abertas do dono ficam somente em [Próximos passos](docs/product/next-steps.md); o retrato derivado está em [Status do projeto](docs/product/project-status.md).
+A versão publicada atual é `ragmotor@0.5.0` no npm, com recuperação local BM25F, stemming de português, aliases/palavras-chave, respostas diretas por margem, `updateBase`, configuração de recuperação, diagnósticos, declarações TypeScript, sinal oficial de `evidence`, portão duro de zero bastidor, contrato puro de contexto com resumo atualizado, ofertas sustentáveis, partes de mensagem, respostas e direção por nível, e avaliação real-battery com contadores de vazamento zerados. O trabalho ativo e as decisões abertas do dono ficam somente em [Próximos passos](docs/product/next-steps.md); o retrato derivado está em [Status do projeto](docs/product/project-status.md). Mudanças pós-0.5.0 neste repositório adicionam diagnósticos granulares de depuração, relações tipadas para aliases e sinônimos, reconhecimento de expressões compostas e uma bateria ampliada de 290 casos; permanecem não publicadas até decisão separada do dono.
 
 </div>
 
@@ -84,7 +84,7 @@ A versão publicada atual é `ragmotor@0.5.0` no npm, com recuperação local BM
 | API | [Visão da API](docs/api/README.md) · [Referência da API](docs/api/reference.md) |
 | Desenvolvimento | [Desenvolvimento](docs/development/README.md) · [Ambiente local](docs/development/local-environment.md) · [Avaliação e ajuste](docs/development/evaluation-and-tuning.md) |
 | Especificação e versões | [Especificação v0.5](docs/versions/v0.5/specification.md) · [Versões](docs/versions/README.md) |
-| Mudanças e features (dois cliques) | [Página da v0.5](docs/versions/v0.5/README.md) · [Feature v0.5 0001](docs/versions/v0.5/new-features/0001-zero-backstage-context.md) |
+| Mudanças e features (dois cliques) | [Página da v0.5](docs/versions/v0.5/README.md) · [Feature v0.5 0001](docs/versions/v0.5/new-features/0001-zero-backstage-context.md) · [Registro pós-0.5.0](docs/changes/RM-012-diagnostics-typed-relations-expressions.md) |
 | Produto e próximos passos | [Visão do produto](docs/product/overview.md) · [Marcos](docs/product/milestones-and-deliveries.md) · [Próximos passos](docs/product/next-steps.md) · [Status do projeto](docs/product/project-status.md) |
 | Arquitetura e contratos | [Arquitetura](docs/architecture/README.md) · [Contratos](docs/contracts/README.md) |
 | Design e arquivo | [Design](docs/design/README.md) · [Arquivo](docs/archive/README.md) |

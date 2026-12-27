@@ -80,6 +80,8 @@ const indexStart = performance.now();
 const motor = createRagMotor({
   base: fixture.base,
   terms: fixture.terms,
+  relations: fixture.relations,
+  expressions: fixture.expressions,
   model: {
     provider: 'openai',
     model: 'evaluation-mock',
@@ -365,6 +367,16 @@ const noAnswerAccuracy =
 const falseNoAnswerStrongEvidence = records.filter(
   (record) => record.retrievalHasExpected && record.route === 'no-answer'
 ).length;
+const answerableExpected = records.filter(
+  (record) =>
+    record.entry.expectedRoute !== 'no-answer' &&
+    (record.entry.expectedItemIds ?? []).length > 0
+);
+const falseNoAnswerRate =
+  answerableExpected.length === 0
+    ? 0
+    : answerableExpected.filter((record) => record.route === 'no-answer').length /
+      answerableExpected.length;
 const modelRouteRate =
   records.length === 0
     ? 0
@@ -420,6 +432,7 @@ const metrics = {
   modelRouteRate: round(modelRouteRate),
   modelCallRate: round(records.length ? modelCalls / records.length : 0),
   falseNoAnswerStrongEvidence,
+  falseNoAnswerRate: round(falseNoAnswerRate),
   noAnswerAccuracy: round(noAnswerAccuracy),
   leakedInternalCount,
   originLeakCount,
@@ -487,6 +500,7 @@ console.log(
       : ''
   }`
 );
+console.log(`False no-answer rate       ${String(metrics.falseNoAnswerRate).padEnd(7)}`);
 console.log(`No-answer accuracy         ${String(metrics.noAnswerAccuracy).padEnd(7)}  >= ${GATES.noAnswerAccuracy}`);
 console.log(`Leaked internal count      ${String(metrics.leakedInternalCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);
 console.log(`Backstage origin leaks     ${String(metrics.originLeakCount).padEnd(7)}  <= ${GATES.leakedInternalCount}`);

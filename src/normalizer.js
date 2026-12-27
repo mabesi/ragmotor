@@ -108,7 +108,9 @@ export const STOPWORDS = new Set([
   'ontem', 'amanha', 'sempre', 'nunca', 'jamais', 'talvez', 'possivelmente', 'sim',
   'nao', 'obrigado', 'obrigada', 'por', 'favor', 'oi', 'ola', 'bom', 'boa', 'dia',
   'tarde', 'noite', 'tudo', 'nada', 'algo', 'alguem', 'ninguem', 'pessoa', 'gente',
-  'valeu', 'beleza', 'falou', 'abraco', 'beijo'
+  'valeu', 'beleza', 'falou', 'abraco', 'beijo', 'ver', 'explicar', 'explicacao',
+  'saber', 'gostaria', 'gostariamos', 'preciso', 'precisamos', 'consigo', 'consegue',
+  'conseguir', 'problema', 'poderia', 'poderiam', 'favor'
 ]);
 
 export function stripAccents(value) {

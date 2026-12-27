@@ -1,6 +1,10 @@
 import { normalizeText, tokenize } from './normalizer.js';
 import { containsAbsolutePromise, sanitizeText } from './sanitize.js';
-import { hasDiscriminativeMatch } from './retrieval/evidence.js';
+import {
+  hasDiscriminativeMatch,
+  hasDirectAuthorizingMatch,
+  hasAnyDirectAuthorizedMatch
+} from './retrieval/evidence.js';
 import { stemPortuguese } from './retrieval/stemmer.js';
 import { splitSentences, countWords, splitSentencesIntoParts } from './message.js';
 
@@ -26,7 +30,10 @@ export function findExactQA(queryPhrase, base) {
   if (!normalizedQuery || !base?.qa) return null;
   for (const item of base.qa) {
     if (item.questionNormFull === normalizedQuery) return item;
-    if (Array.isArray(item.aliasNorms) && item.aliasNorms.includes(normalizedQuery)) return item;
+    const directAliases = Array.isArray(item.directAliasNorms)
+      ? item.directAliasNorms
+      : item.aliasNorms;
+    if (Array.isArray(directAliases) && directAliases.includes(normalizedQuery)) return item;
   }
   return null;
 }
@@ -79,7 +86,7 @@ function candidateTermContributions(candidate) {
   return map;
 }
 
-function splitQuestionParts(rawQuestion, queryTerms = []) {
+export function splitQuestionPartsDetailed(rawQuestion, queryTerms = []) {
   const source = typeof rawQuestion === 'string' ? rawQuestion : '';
   const rawParts = source
     .split(/\s+e\s+|[,;]/i)
@@ -101,9 +108,55 @@ function splitQuestionParts(rawQuestion, queryTerms = []) {
       for (const index of surfaceToIndices.get(token) ?? []) indices.add(index);
       for (const index of stemToIndices.get(stemPortuguese(token)) ?? []) indices.add(index);
     }
-    if (indices.size > 0) parts.push([...indices]);
+    const normalizedPart = normalizeText(rawPart);
+    queryTerms.forEach((term, index) => {
+      if (!term.expression) return;
+      const phrase = normalizeText(term.original ?? term.surface ?? '');
+      if (phrase && normalizedPart.includes(phrase)) indices.add(index);
+    });
+    if (indices.size > 0) {
+      parts.push({
+        text: rawPart,
+        termIndices: [...indices],
+        terms: [...indices].map((index) => queryTerms[index]?.original ?? queryTerms[index]?.surface ?? '')
+      });
+    }
   }
   return parts.length >= 2 ? parts : [];
+}
+
+export function splitQuestionParts(rawQuestion, queryTerms = []) {
+  return splitQuestionPartsDetailed(rawQuestion, queryTerms).map((part) => part.termIndices);
+}
+
+function questionPartCoverageForMatched(rawQuestion, queryTerms, matched) {
+  const parts = splitQuestionPartsDetailed(rawQuestion, queryTerms);
+  if (parts.length === 0) return [];
+  return parts.map((part) => {
+    const hit = part.termIndices.filter((index) => matched.has(index)).length;
+    return {
+      part: part.text,
+      terms: part.terms,
+      matchedTerms: part.termIndices
+        .filter((index) => matched.has(index))
+        .map((index) => queryTerms[index]?.original ?? queryTerms[index]?.surface ?? ''),
+      termCount: part.termIndices.length,
+      coverage: part.termIndices.length === 0 ? 0 : hit / part.termIndices.length
+    };
+  });
+}
+
+export function getQuestionPartCoverage(rawQuestion, queryTerms = [], candidate) {
+  const matched = new Set((candidate?.matchedTerms ?? []).map((entry) => entry.termIndex));
+  return questionPartCoverageForMatched(rawQuestion, queryTerms, matched);
+}
+
+export function getQuestionPartCoverageForCandidates(rawQuestion, queryTerms = [], candidates = []) {
+  const matched = new Set();
+  for (const candidate of candidates ?? []) {
+    for (const entry of candidate?.matchedTerms ?? []) matched.add(entry.termIndex);
+  }
+  return questionPartCoverageForMatched(rawQuestion, queryTerms, matched);
 }
 
 function partCoverage(candidate, partTermIndices, queryTerms) {
@@ -114,10 +167,24 @@ function partCoverage(candidate, partTermIndices, queryTerms) {
 }
 
 function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestion, queryTerms = []) {
-  if (!isMultiPartQuery(queryPhrase, rawQuestion)) return null;
+  if (!isMultiPartQuery(queryPhrase, rawQuestion)) {
+    return { picks: null, coverage: null, failure: null };
+  }
   const parts = splitQuestionParts(rawQuestion ?? queryPhrase, queryTerms);
-  if (parts.length < 2) return null;
+  if (parts.length < 2) {
+    return {
+      picks: null,
+      coverage: null,
+      failure: {
+        reasonCode: 'MULTIPART_INCOMPLETE',
+        details: { stage: 'split-parts', rawParts: 0 }
+      }
+    };
+  }
   const seenAnswerKeys = new Set();
+  const directCandidate = (candidate) =>
+    hasDirectAuthorizingMatch(candidate) ||
+    (candidate.phraseMatch && hasAnyDirectAuthorizedMatch(candidate));
   const usable = candidates
     .filter(
       (candidate) =>
@@ -125,7 +192,7 @@ function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestio
         !candidate.weakFuzzyStem &&
         candidate.weightedCoverage >= 0.3 &&
         candidate.score >= retrieval.minEvidenceFloor &&
-        (hasDiscriminativeMatch(candidate) || candidate.phraseMatch) &&
+        directCandidate(candidate) &&
         parts.some((part) => partCoverage(candidate, part, queryTerms) >= 0.5)
     )
     .filter((candidate) => {
@@ -135,10 +202,28 @@ function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestio
       seenAnswerKeys.add(key);
       return true;
     });
-  if (usable.length < 2) return null;
+  if (usable.length < 2) {
+    return {
+      picks: null,
+      coverage: null,
+      failure: {
+        reasonCode: 'MULTIPART_INCOMPLETE',
+        details: { stage: 'usable-candidates', usable: usable.length, parts: parts.length }
+      }
+    };
+  }
 
   const totalQueryIdf = usable[0].totalQueryIdf ?? 0;
-  if (totalQueryIdf <= 0) return null;
+  if (totalQueryIdf <= 0) {
+    return {
+      picks: null,
+      coverage: null,
+      failure: {
+        reasonCode: 'INSUFFICIENT_EVIDENCE',
+        details: { stage: 'total-query-idf', totalQueryIdf }
+      }
+    };
+  }
 
   const picks = [];
   const covered = new Map();
@@ -194,8 +279,26 @@ function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestio
     }
   }
 
-  if (picks.length < 2 || picks.length > 3) return null;
-  if (!parts.every((part) => unionPartCoverage(picks, part) >= 0.5)) return null;
+  if (picks.length < 2 || picks.length > 3) {
+    return {
+      picks: null,
+      coverage: null,
+      failure: {
+        reasonCode: 'MULTIPART_INCOMPLETE',
+        details: { stage: 'pick-count', picks: picks.length, parts: parts.length }
+      }
+    };
+  }
+  if (!parts.every((part) => unionPartCoverage(picks, part) >= 0.5)) {
+    return {
+      picks: null,
+      coverage: null,
+      failure: {
+        reasonCode: 'MULTIPART_INCOMPLETE',
+        details: { stage: 'part-coverage', picks: picks.length, parts: parts.length }
+      }
+    };
+  }
 
   for (const pick of picks) {
     const others = picks.filter((entry) => entry !== pick);
@@ -206,16 +309,47 @@ function selectCombinedCandidates(candidates, queryPhrase, retrieval, rawQuestio
     const contributes = [...candidateTermContributions(pick).keys()].some(
       (termIndex) => !otherCovered.has(termIndex)
     );
-    if (!contributes) return null;
-    if (!parts.some((part) => partCoverage(pick, part, queryTerms) >= 0.5)) return null;
+    if (!contributes) {
+      return {
+        picks: null,
+        coverage: null,
+        failure: {
+          reasonCode: 'MULTIPART_INCOMPLETE',
+          details: { stage: 'unique-contribution', picks: picks.length, parts: parts.length }
+        }
+      };
+    }
+    if (!parts.some((part) => partCoverage(pick, part, queryTerms) >= 0.5)) {
+      return {
+        picks: null,
+        coverage: null,
+        failure: {
+          reasonCode: 'MULTIPART_INCOMPLETE',
+          details: { stage: 'pick-part-coverage', picks: picks.length, parts: parts.length }
+        }
+      };
+    }
   }
 
   let unionWeight = 0;
   for (const contribution of covered.values()) unionWeight += contribution;
   const unionCoverage = Math.min(1, unionWeight / totalQueryIdf);
-  if (unionCoverage < retrieval.combinedWeightedCoverage) return null;
+  if (unionCoverage < retrieval.combinedWeightedCoverage) {
+    return {
+      picks: null,
+      coverage: unionCoverage,
+      failure: {
+        reasonCode: 'MULTIPART_INCOMPLETE',
+        details: {
+          stage: 'combined-weighted-coverage',
+          unionCoverage,
+          threshold: retrieval.combinedWeightedCoverage
+        }
+      }
+    };
+  }
 
-  return { picks, coverage: unionCoverage };
+  return { picks, coverage: unionCoverage, failure: null };
 }
 
 function labelForCandidate(candidate) {
@@ -428,60 +562,133 @@ function sanitizeDirectItem(candidate, knownLinks, sanitizeOptions = {}) {
   return { text: cleaned.text, links: cleaned.links, item };
 }
 
+function rejection(code, details) {
+  return { eligible: false, reasonCode: code, details };
+}
+
+function evaluationSnapshot(candidate, retrieval, extra = {}) {
+  return {
+    score: candidate.score,
+    weightedCoverage: candidate.weightedCoverage,
+    strongFieldWeightedCoverage: candidate.strongFieldWeightedCoverage ?? 0,
+    bodyWeightedCoverage: candidate.bodyWeightedCoverage ?? 0,
+    threshold: extra.threshold,
+    ...extra
+  };
+}
+
 function evaluateQAEligibility(candidate, candidates, retrieval, multiPart) {
-  if (!candidate) return { eligible: false, reason: 'no-qa-candidate' };
-  if (candidate.weakFuzzyStem || candidate.weakFuzzy) return { eligible: false, reason: 'weak-fuzzy' };
-  if (candidate.weightedCoverage < retrieval.directWeightedCoverage) {
-    return { eligible: false, reason: 'weighted-coverage' };
+  if (!candidate) return { eligible: false, reasonCode: 'NO_CANDIDATES', reason: 'no-qa-candidate' };
+  if (candidate.weakFuzzyStem || candidate.weakFuzzy) {
+    return rejection('WEAK_FUZZY_MATCH', evaluationSnapshot(candidate, retrieval));
   }
-  if (!hasDiscriminativeMatch(candidate) && !candidate.phraseMatch) {
-    return { eligible: false, reason: 'generic-only-evidence' };
+  if (candidate.weightedCoverage < retrieval.directWeightedCoverage) {
+    return rejection(
+      'LOW_QUERY_COVERAGE',
+      evaluationSnapshot(candidate, retrieval, { threshold: retrieval.directWeightedCoverage })
+    );
+  }
+  const directEvidence =
+    hasDirectAuthorizingMatch(candidate) ||
+    (candidate.phraseMatch && hasAnyDirectAuthorizedMatch(candidate));
+  if (!directEvidence) {
+    if (hasDiscriminativeMatch(candidate)) {
+      return rejection('RELATION_NOT_DIRECT', evaluationSnapshot(candidate, retrieval));
+    }
+    return rejection('NO_DISCRIMINATIVE_TERM', evaluationSnapshot(candidate, retrieval));
   }
   if (multiPart && candidate.weightedCoverage < 0.85) {
-    return { eligible: false, reason: 'partial-multipart' };
+    return rejection('MULTIPART_INCOMPLETE', evaluationSnapshot(candidate, retrieval, { threshold: 0.85 }));
   }
   if (!candidate.strongFieldMatched && !candidate.phraseMatch) {
-    return { eligible: false, reason: 'no-strong-field' };
+    return rejection(
+      candidate.answerScore > 0 ? 'ANSWER_ONLY_MATCH' : 'NO_DISCRIMINATIVE_TERM',
+      evaluationSnapshot(candidate, retrieval)
+    );
   }
   if (
     !candidate.phraseMatch &&
     (candidate.strongFieldWeightedCoverage ?? 0) < retrieval.directWeightedCoverage
   ) {
-    return { eligible: false, reason: 'strong-field-coverage' };
+    return rejection(
+      'LOW_QUERY_COVERAGE',
+      evaluationSnapshot(candidate, retrieval, { threshold: retrieval.directWeightedCoverage })
+    );
   }
   if (candidate.score < retrieval.minEvidenceFloor) {
-    return { eligible: false, reason: 'score-floor' };
+    return rejection(
+      'INSUFFICIENT_EVIDENCE',
+      evaluationSnapshot(candidate, retrieval, { threshold: retrieval.minEvidenceFloor })
+    );
   }
   const competitor = findCompetitor(candidate, candidates);
   const margin = computeMargin(candidate, competitor, retrieval);
-  if (!margin.pass) return { eligible: false, reason: 'margin', margin };
-  return { eligible: true, margin };
+  if (!margin.pass) {
+    return rejection('MARGIN_NOT_MET', evaluationSnapshot(candidate, retrieval, { margin }));
+  }
+  return { eligible: true, margin, reasonCode: null };
 }
 
 function evaluateChunkEligibility(candidate, candidates, retrieval, multiPart) {
-  if (!candidate) return { eligible: false, reason: 'no-chunk-candidate' };
-  if (candidate.weakFuzzyStem || candidate.weakFuzzy) return { eligible: false, reason: 'weak-fuzzy' };
-  if (candidate.weightedCoverage < retrieval.chunkWeightedCoverage) {
-    return { eligible: false, reason: 'weighted-coverage' };
+  if (!candidate) return { eligible: false, reasonCode: 'NO_CANDIDATES', reason: 'no-chunk-candidate' };
+  if (candidate.weakFuzzyStem || candidate.weakFuzzy) {
+    return rejection('WEAK_FUZZY_MATCH', evaluationSnapshot(candidate, retrieval));
   }
-  if (!hasDiscriminativeMatch(candidate) && !candidate.phraseMatch) {
-    return { eligible: false, reason: 'generic-only-evidence' };
+  if (candidate.weightedCoverage < retrieval.chunkWeightedCoverage) {
+    return rejection(
+      'LOW_QUERY_COVERAGE',
+      evaluationSnapshot(candidate, retrieval, { threshold: retrieval.chunkWeightedCoverage })
+    );
+  }
+  const directEvidence =
+    hasDirectAuthorizingMatch(candidate) ||
+    (candidate.phraseMatch && hasAnyDirectAuthorizedMatch(candidate));
+  if (!directEvidence) {
+    if (hasDiscriminativeMatch(candidate)) {
+      return rejection('RELATION_NOT_DIRECT', evaluationSnapshot(candidate, retrieval));
+    }
+    return rejection('NO_DISCRIMINATIVE_TERM', evaluationSnapshot(candidate, retrieval));
   }
   if (multiPart && candidate.weightedCoverage < 0.85) {
-    return { eligible: false, reason: 'partial-multipart' };
+    return rejection('MULTIPART_INCOMPLETE', evaluationSnapshot(candidate, retrieval, { threshold: 0.85 }));
   }
   const strongEvidence =
     candidate.strongFieldMatched ||
     candidate.phraseMatch ||
     candidate.bodyWeightedCoverage >= 0.9;
-  if (!strongEvidence) return { eligible: false, reason: 'no-strong-field' };
+  if (!strongEvidence) {
+    if ((candidate.bodyWeightedCoverage ?? 0) > 0 || candidate.bodyScore > 0) {
+      return rejection('BODY_ONLY_MATCH', evaluationSnapshot(candidate, retrieval));
+    }
+    return rejection('NO_DISCRIMINATIVE_TERM', evaluationSnapshot(candidate, retrieval));
+  }
   if (candidate.score < retrieval.minEvidenceFloor) {
-    return { eligible: false, reason: 'score-floor' };
+    return rejection(
+      'INSUFFICIENT_EVIDENCE',
+      evaluationSnapshot(candidate, retrieval, { threshold: retrieval.minEvidenceFloor })
+    );
   }
   const competitor = findCompetitor(candidate, candidates);
   const margin = computeMargin(candidate, competitor, retrieval);
-  if (!margin.pass) return { eligible: false, reason: 'margin', margin };
-  return { eligible: true, margin };
+  if (!margin.pass) {
+    return rejection('MARGIN_NOT_MET', evaluationSnapshot(candidate, retrieval, { margin }));
+  }
+  return { eligible: true, margin, reasonCode: null };
+}
+
+function rejectionDiagnostic(candidate, evaluation) {
+  if (!candidate || !evaluation || evaluation.eligible) return null;
+  return {
+    id: candidate.item?.id ?? null,
+    type: candidate.type,
+    reasonCode: evaluation.reasonCode,
+    score: candidate.score,
+    weightedCoverage: candidate.weightedCoverage,
+    strongFieldWeightedCoverage: candidate.strongFieldWeightedCoverage ?? 0,
+    bodyWeightedCoverage: candidate.bodyWeightedCoverage ?? 0,
+    margin: evaluation.details?.margin ?? null,
+    details: evaluation.details ?? {}
+  };
 }
 
 export function answerDirect({
@@ -493,8 +700,16 @@ export function answerDirect({
   sanitizeOptions = {},
   base,
   retrieval,
-  exactQa
+  exactQa,
+  diagnostics
 }) {
+  const sink = diagnostics && typeof diagnostics === 'object' ? diagnostics : null;
+  if (sink) {
+    if (!Array.isArray(sink.rejectedCandidates)) sink.rejectedCandidates = [];
+    if (sink.combined === undefined) sink.combined = null;
+    if (sink.composition === undefined) sink.composition = null;
+    if (sink.localEvidence === undefined) sink.localEvidence = null;
+  }
   const exact = exactQa ?? findExactQA(queryPhrase, base);
   if (exact) {
     const cleaned = sanitizeText(exact.answer, {
@@ -503,6 +718,14 @@ export function answerDirect({
       ...sanitizeOptions
     });
     if (!cleaned.text) return null;
+    if (sink) {
+      sink.localEvidence = {
+        match: 'qa',
+        reason: 'exact-question-or-alias',
+        selectedItemIds: [exact.id],
+        decision: { weightedCoverage: 1, margin: null }
+      };
+    }
     return {
       match: 'qa',
       text: cleaned.text,
@@ -521,9 +744,24 @@ export function answerDirect({
   const multiPart = isMultiPartQuery(queryPhrase, question);
   const qaCandidate = candidates.find((candidate) => candidate.type === 'qa');
   const qaEvaluation = evaluateQAEligibility(qaCandidate, candidates, retrieval, multiPart);
+  if (sink && qaCandidate && !qaEvaluation.eligible) {
+    const rejected = rejectionDiagnostic(qaCandidate, qaEvaluation);
+    if (rejected) sink.rejectedCandidates.push(rejected);
+  }
   if (qaEvaluation.eligible) {
     const cleaned = sanitizeDirectItem(qaCandidate, knownLinks, sanitizeOptions);
     if (cleaned.text) {
+      if (sink) {
+        sink.localEvidence = {
+          match: 'qa',
+          reason: 'qa-evidence',
+          selectedItemIds: [qaCandidate.item.id],
+          decision: {
+            weightedCoverage: qaCandidate.weightedCoverage,
+            margin: qaEvaluation.margin
+          }
+        };
+      }
       return {
         match: 'qa',
         text: cleaned.text,
@@ -542,9 +780,24 @@ export function answerDirect({
 
   const chunkCandidate = candidates.find((candidate) => candidate.type === 'chunk');
   const chunkEvaluation = evaluateChunkEligibility(chunkCandidate, candidates, retrieval, multiPart);
+  if (sink && chunkCandidate && !chunkEvaluation.eligible) {
+    const rejected = rejectionDiagnostic(chunkCandidate, chunkEvaluation);
+    if (rejected) sink.rejectedCandidates.push(rejected);
+  }
   if (chunkEvaluation.eligible) {
     const cleaned = sanitizeDirectItem(chunkCandidate, knownLinks, sanitizeOptions);
     if (cleaned.text) {
+      if (sink) {
+        sink.localEvidence = {
+          match: 'chunk',
+          reason: 'chunk-evidence',
+          selectedItemIds: [chunkCandidate.item.id],
+          decision: {
+            weightedCoverage: chunkCandidate.weightedCoverage,
+            margin: chunkEvaluation.margin
+          }
+        };
+      }
       return {
         match: 'chunk',
         text: cleaned.text,
@@ -568,10 +821,43 @@ export function answerDirect({
     question,
     queryTerms
   );
-  if (combined) {
-    if (validateCombinedCoherence(combined.picks)) {
+  if (sink) {
+    if (combined.failure) sink.combined = combined.failure;
+    if (combined.picks) {
+      sink.combined = {
+        attempted: true,
+        succeeded: false,
+        pickIds: combined.picks.map((pick) => pick.item.id),
+        coverage: combined.coverage
+      };
+    }
+  }
+  if (combined.picks) {
+    const coherent = validateCombinedCoherence(combined.picks);
+    if (coherent) {
       const cleaned = formatCombinedAnswer(combined.picks, knownLinks, sanitizeOptions);
       if (cleaned.text) {
+        if (sink) {
+          sink.composition = {
+            attempted: true,
+            succeeded: true,
+            reasonCode: null,
+            pickIds: combined.picks.map((pick) => pick.item.id),
+            coverage: combined.coverage
+          };
+          sink.combined = {
+            attempted: true,
+            succeeded: true,
+            pickIds: combined.picks.map((pick) => pick.item.id),
+            coverage: combined.coverage
+          };
+          sink.localEvidence = {
+            match: 'combined',
+            reason: 'combined-weighted-coverage',
+            selectedItemIds: combined.picks.map((pick) => pick.item.id),
+            decision: { weightedCoverage: combined.coverage, margin: null }
+          };
+        }
         return {
           match: 'combined',
           text: cleaned.text,
@@ -590,9 +876,54 @@ export function answerDirect({
           }
         };
       }
+      if (sink) {
+        sink.composition = {
+          attempted: true,
+          succeeded: false,
+          reasonCode: 'COMPOSITION_FAILED',
+          stage: 'cleaned-empty',
+          pickIds: combined.picks.map((pick) => pick.item.id),
+          coverage: combined.coverage
+        };
+        sink.rejectedCandidates.push({
+          id: combined.picks.map((pick) => pick.item.id).join('+'),
+          type: 'combined',
+          reasonCode: 'COMPOSITION_FAILED',
+          score: null,
+          weightedCoverage: combined.coverage,
+          details: { stage: 'cleaned-empty' }
+        });
+      }
+    } else if (sink) {
+      sink.composition = {
+        attempted: true,
+        succeeded: false,
+        reasonCode: 'COMPOSITION_FAILED',
+        stage: 'coherence',
+        pickIds: combined.picks.map((pick) => pick.item.id),
+        coverage: combined.coverage
+      };
+      sink.rejectedCandidates.push({
+        id: combined.picks.map((pick) => pick.item.id).join('+'),
+        type: 'combined',
+        reasonCode: 'COMPOSITION_FAILED',
+        score: null,
+        weightedCoverage: combined.coverage,
+        details: { stage: 'coherence' }
+      });
     }
     const fallback = fallbackSingleBest(combined.picks, knownLinks, sanitizeOptions);
-    if (fallback) return fallback;
+    if (fallback) {
+      if (sink) {
+        sink.localEvidence = {
+          match: fallback.match,
+          reason: fallback.decision.reason,
+          selectedItemIds: fallback.items?.map((item) => item.id) ?? [],
+          decision: fallback.decision
+        };
+      }
+      return fallback;
+    }
   }
 
   return null;

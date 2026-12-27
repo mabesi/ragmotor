@@ -818,6 +818,100 @@
         ],
         "answer": "emblema-zirconia-seguro: Ative o emblema Zircônia no painel.",
         "topic": "emblema"
+      },
+      {
+        "id": "rm012-quitar",
+        "question": "Como resgatar uma guia atrasada?",
+        "aliases": [
+          "Resgatar guia atrasada"
+        ],
+        "keywords": [
+          "guia",
+          "atrasada",
+          "resgatar"
+        ],
+        "answer": "Abra Financeiro, escolha Guias e clique em Resgatar guia atrasada.",
+        "topic": "pagamento"
+      },
+      {
+        "id": "rm012-pausar",
+        "question": "Como pausar a renovação automática?",
+        "aliases": [
+          {
+            "text": "Como suspender a renovação?",
+            "type": "equivalent",
+            "confidence": 0.92
+          }
+        ],
+        "keywords": [
+          "pausar",
+          "renovacao"
+        ],
+        "answer": "Abra Assinatura e clique em Pausar renovação.",
+        "topic": "assinatura"
+      },
+      {
+        "id": "rm012-renovar",
+        "question": "Como renovar o convênio anual?",
+        "aliases": [
+          {
+            "text": "Como adiar a matrícula?",
+            "type": "related",
+            "confidence": 0.8
+          }
+        ],
+        "keywords": [
+          "renovar",
+          "convenio"
+        ],
+        "answer": "Abra Convênios e clique em Renovar convênio.",
+        "topic": "assinatura"
+      },
+      {
+        "id": "rm012-baixa",
+        "question": "Como cancelar uma guia?",
+        "aliases": [],
+        "keywords": [
+          "guia",
+          "cancelar"
+        ],
+        "answer": "Para dar baixa na guia, abra Financeiro e clique em Dar baixa.",
+        "topic": "pagamento"
+      },
+      {
+        "id": "rm012-baixa-distractor",
+        "question": "Como solicitar auxílio de baixa renda?",
+        "keywords": [
+          "auxilio",
+          "baixa renda"
+        ],
+        "answer": "Solicite o auxílio no setor financeiro.",
+        "topic": "benefício"
+      },
+      {
+        "id": "rm012-access-help",
+        "question": "Não consigo acessar minha conta",
+        "aliases": [
+          "Estou sem acesso à conta"
+        ],
+        "keywords": [
+          "acesso",
+          "conta",
+          "login"
+        ],
+        "answer": "Na tela de login, clique em Esqueci minha senha e siga as instruções.",
+        "topic": "acesso"
+      },
+      {
+        "id": "rm012-late-payment",
+        "question": "O que acontece se eu deixar de pagar a guia?",
+        "keywords": [
+          "deixar de pagar",
+          "guia",
+          "atraso"
+        ],
+        "answer": "A guia entra em atraso após o vencimento.",
+        "topic": "pagamento"
       }
     ],
     "documents": [
@@ -3168,6 +3262,439 @@
           "topic": "cartão"
         }
       }
+    },
+    {
+      "id": "case-248",
+      "question": "Como suspender a renovação?",
+      "expectedItemIds": [
+        "rm012-pausar"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-paraphrase"
+    },
+    {
+      "id": "case-249",
+      "question": "Quero suspender minha renovação",
+      "expectedItemIds": [
+        "rm012-pausar"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-paraphrase"
+    },
+    {
+      "id": "case-250",
+      "question": "Como quitar uma guia atrasada?",
+      "expectedItemIds": [
+        "rm012-quitar"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-paraphrase"
+    },
+    {
+      "id": "case-251",
+      "question": "Onde quitar guia atrasada?",
+      "expectedItemIds": [
+        "rm012-quitar"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-paraphrase"
+    },
+    {
+      "id": "case-252",
+      "question": "guia atrasada como resgatar",
+      "expectedItemIds": [
+        "rm012-quitar"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-word-order"
+    },
+    {
+      "id": "case-253",
+      "question": "conta conectar OrbitDesk minha como",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-word-order"
+    },
+    {
+      "id": "case-254",
+      "question": "segunda via boleto baixar como",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-word-order"
+    },
+    {
+      "id": "case-255",
+      "question": "pra cancelar o plano o que eu faço",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-colloquial"
+    },
+    {
+      "id": "case-256",
+      "question": "como eu baixo a segunda via do boleto",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-colloquial"
+    },
+    {
+      "id": "case-257",
+      "question": "quero ver como rastrear meu pedido",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-colloquial"
+    },
+    {
+      "id": "case-258",
+      "question": "como ativar mfa",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-abbreviation"
+    },
+    {
+      "id": "case-259",
+      "question": "como gerar token api",
+      "expectedItemIds": [
+        "q-api-token"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-abbreviation"
+    },
+    {
+      "id": "case-260",
+      "question": "vc pode explicar como cancelar o plano",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-abbreviation"
+    },
+    {
+      "id": "case-261",
+      "question": "como cancelar o planoo",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-typo"
+    },
+    {
+      "id": "case-262",
+      "question": "como conctar o orbitdesk",
+      "expectedItemIds": [
+        "q-connect-orbitdesk"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-typo"
+    },
+    {
+      "id": "case-263",
+      "question": "como rastrear meu pedid",
+      "expectedItemIds": [
+        "q-track-order"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-typo"
+    },
+    {
+      "id": "case-264",
+      "question": "queria saber como cancelar meu plano",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-indirect"
+    },
+    {
+      "id": "case-265",
+      "question": "me explica como ativar autenticação em dois fatores",
+      "expectedItemIds": [
+        "q-two-factor"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-indirect"
+    },
+    {
+      "id": "case-266",
+      "question": "gostaria de saber como baixar a segunda via do boleto",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-indirect"
+    },
+    {
+      "id": "case-267",
+      "question": "Como rastrear meu pedido e como devolver um produto?",
+      "expectedItemIds": [
+        "q-track-order",
+        "q-return-item"
+      ],
+      "expectedRoute": "combined",
+      "category": "rm012-compound-question"
+    },
+    {
+      "id": "case-268",
+      "question": "Como criar uma conta e como ativar autenticação em dois fatores?",
+      "expectedItemIds": [
+        "q-create-account",
+        "q-two-factor"
+      ],
+      "expectedRoute": "combined",
+      "category": "rm012-compound-question"
+    },
+    {
+      "id": "case-269",
+      "question": "Qual o horário de atendimento e como falar com o suporte?",
+      "expectedItemIds": [
+        "q-office-hours",
+        "q-support-contact"
+      ],
+      "expectedRoute": "combined",
+      "category": "rm012-compound-question"
+    },
+    {
+      "id": "case-270",
+      "question": "não consigo acessar minha conta",
+      "expectedItemIds": [
+        "rm012-access-help"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-negation"
+    },
+    {
+      "id": "case-271",
+      "question": "não consigo acessar a conta pelo login",
+      "expectedItemIds": [
+        "rm012-access-help"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-negation"
+    },
+    {
+      "id": "case-272",
+      "question": "não consigo quitar a guia atrasada",
+      "expectedItemIds": [
+        "rm012-quitar"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-negation"
+    },
+    {
+      "id": "case-273",
+      "question": "O atendimento por voz já está disponível em 2027?",
+      "expectedItemIds": [
+        "rb-future-voice"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-condition-temporality"
+    },
+    {
+      "id": "case-274",
+      "question": "Por quanto tempo vocês guardam meus dados?",
+      "expectedItemIds": [
+        "q-data-retention"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-condition-temporality"
+    },
+    {
+      "id": "case-275",
+      "question": "O histórico é mantido por 5 anos?",
+      "expectedItemIds": [
+        "rm008-retained"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-condition-temporality"
+    },
+    {
+      "id": "case-276",
+      "question": "como funciona?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-ambiguous"
+    },
+    {
+      "id": "case-277",
+      "question": "qual o prazo?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-ambiguous"
+    },
+    {
+      "id": "case-278",
+      "question": "Qual a previsão meteorológica para o litoral amanhã?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-no-coverage"
+    },
+    {
+      "id": "case-279",
+      "question": "Qual a capital da França?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-no-coverage"
+    },
+    {
+      "id": "case-280",
+      "question": "Como cozinhar arroz integral?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-no-coverage"
+    },
+    {
+      "id": "case-281",
+      "question": "Quem ganhou o campeonato de futebol?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-no-coverage"
+    },
+    {
+      "id": "case-282",
+      "question": "Como postergar meu plano?",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "model",
+      "category": "rm012-related-not-equivalent"
+    },
+    {
+      "id": "case-283",
+      "question": "Como congelar meu plano?",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "model",
+      "category": "rm012-related-not-equivalent"
+    },
+    {
+      "id": "case-284",
+      "question": "Como rescindir meu plano?",
+      "expectedItemIds": [
+        "q-cancel-plan"
+      ],
+      "expectedRoute": "model",
+      "category": "rm012-related-not-equivalent"
+    },
+    {
+      "id": "case-285",
+      "question": "Como adiar a matrícula?",
+      "expectedItemIds": [
+        "rm012-renovar"
+      ],
+      "expectedRoute": "model",
+      "category": "rm012-related-not-equivalent"
+    },
+    {
+      "id": "case-286",
+      "question": "Como reativar meu plano?",
+      "expectedItemIds": [],
+      "expectedRoute": "no-answer",
+      "category": "rm012-related-not-equivalent"
+    },
+    {
+      "id": "case-287",
+      "question": "Como dar baixa na guia?",
+      "expectedItemIds": [
+        "rm012-baixa"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-compound-expression"
+    },
+    {
+      "id": "case-288",
+      "question": "O que fazer se eu deixar de pagar a guia?",
+      "expectedItemIds": [
+        "rm012-late-payment"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-compound-expression"
+    },
+    {
+      "id": "case-289",
+      "question": "Como tirar segunda via do boleto?",
+      "expectedItemIds": [
+        "q-invoice-download"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-compound-expression"
+    },
+    {
+      "id": "case-290",
+      "question": "Estou com problema, não consigo acessar a conta",
+      "expectedItemIds": [
+        "rm012-access-help"
+      ],
+      "expectedRoute": "direct",
+      "category": "rm012-compound-expression"
     }
+  ],
+  "relations": [
+    {
+      "term": "quitar",
+      "canonical": "resgatar",
+      "type": "equivalent",
+      "confidence": 0.94
+    },
+    {
+      "term": "mfa",
+      "canonical": "2fa",
+      "type": "abbreviation",
+      "confidence": 0.95
+    },
+    {
+      "term": "cancelamento",
+      "canonical": "cancelar",
+      "type": "morphological",
+      "confidence": 0.92
+    },
+    {
+      "term": "postergar",
+      "canonical": "cancelar",
+      "type": "related",
+      "confidence": 0.86
+    },
+    {
+      "term": "congelar",
+      "canonical": "cancelar",
+      "type": "broader",
+      "confidence": 0.8
+    },
+    {
+      "term": "rescindir",
+      "canonical": "cancelar",
+      "type": "narrower",
+      "confidence": 0.8
+    },
+    {
+      "term": "reativar",
+      "canonical": "cancelar",
+      "type": "opposite",
+      "confidence": 0.9
+    },
+    {
+      "term": "securanca",
+      "canonical": "seguranca",
+      "type": "spelling_variant",
+      "confidence": 0.9
+    }
+  ],
+  "expressions": [
+    "dar baixa",
+    "não consigo acessar",
+    "deixar de pagar",
+    "segunda via",
+    "receber notificações"
   ]
 }

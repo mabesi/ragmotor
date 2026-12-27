@@ -17,7 +17,7 @@ The model is the last fallback layer, after local retrieval and direct/combined 
 - If none passes the evidence floor, fall back to top-ranked candidates (up to four) before any bounded base fallback; the whole base is never sent.
 - Capped by `maxCandidates` and `maxEvidenceChars`, ordered by final rank with source id, type, title/topic, and text.
 - If no candidate passes the floor, a bounded fallback of up to four records is sent; the whole base is never sent.
-- No intermediate LLM call is made for query expansion, intent classification, or relevance judging.
+- No intermediate LLM call is made for query expansion, intent classification, relevance judging, typed relation expansion, compound-expression recognition, or diagnostics. Rejection diagnostics are local, debug-only, never alter results, and never reach visitor text.
 - Prompt rules distinguish existing from planned/future status present in evidence and reserve `SEM_RESPOSTA` for truly unsupported questions.
 - Model output truncated mid-sentence is trimmed to the last complete sentence when safe; otherwise a standardized `temporary` error is returned, never cut text.
 - Provider/quota errors remain typed engine events, never visitor answer content; provider/quota wording in model/composed output triggers the final gate's no-answer fallback. Knowledge-base/FAQ/source/model/provider mentions, ids/slugs, and raw/encoded links are removed or rejected by the hard zero-backstage gate on final text.

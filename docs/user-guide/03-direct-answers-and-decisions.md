@@ -53,8 +53,8 @@ All of:
 - no unresolved recognition ambiguity;
 - no weak fuzzy match (a fuzzy-resolved term matching only via stem or only weak fields);
 - `weightedCoverage >= directWeightedCoverage`;
-- at least one discriminative match (generic-only words do not qualify unless phrase-matched);
-- at least one strong-field match, or phrase match;
+- at least one direct-authorized discriminative match (generic-only words and retrieval-only relations `related`/`broader`/`narrower`/`opposite` do not qualify unless remaining direct evidence suffices; a typed direct relation `equivalent`/`morphological`/`abbreviation`/`spelling_variant` can sustain direct when the rest passes);
+- at least one strong-field match, or phrase match (phrase matching uses only direct-authorized query terms);
 - unless phrase match, `strongFieldWeightedCoverage >= directWeightedCoverage`;
 - `score >= minEvidenceFloor`;
 - margin passes;
@@ -66,8 +66,8 @@ All of:
 
 - no weak fuzzy match;
 - `weightedCoverage >= chunkWeightedCoverage`;
-- at least one discriminative match (generic-only words do not qualify unless phrase-matched);
-- title/alias/keyword match, phrase match, or `bodyWeightedCoverage >= 0.9`;
+- at least one direct-authorized discriminative match (generic-only words and retrieval-only relations do not qualify on their own);
+- title/alias/keyword match, direct phrase match, or `bodyWeightedCoverage >= 0.9`;
 - `score >= minEvidenceFloor`;
 - margin passes;
 - for multi-part questions, `weightedCoverage >= 0.85`.
@@ -132,12 +132,13 @@ const motor = createRagMotor({
     debug: false,
     minEvidenceFloor: 0.2,
     evidenceMinCoverage: 0.12,
-    maxEvidenceChars: 6000
+    maxEvidenceChars: 6000,
+    weakEvidenceCoverage: 0.05
   }
 });
 ```
 
-Invalid values throw `TypeError` at construction. Coverage thresholds must be in `[0, 1]`, `directMarginRatio >= 1`, `directMarginDelta >= 0`, `minEvidenceFloor >= 0`, `maxCandidates` integer `1..50`, `debug` boolean, `maxEvidenceChars` integer `200..100000`.
+Invalid values throw `TypeError` at construction. Coverage thresholds must be finite in `[0, 1]`, `directMarginRatio >= 1`, `directMarginDelta >= 0`, `minEvidenceFloor >= 0`, `maxCandidates` integer `1..50`, `debug` boolean, `maxEvidenceChars` integer `200..100000`, `weakEvidenceCoverage` in `[0, 1]`.
 
 ## Diagnostics
 
@@ -148,14 +149,19 @@ const motor = createRagMotor({ base: { qa: [] }, retrieval: { debug: true } });
 const result = await motor.ask('how do I connect my account?');
 if (result.diagnostics) {
   console.log(result.diagnostics.route);
+  console.log(result.diagnostics.reasonCode);
+  console.log(result.diagnostics.rejectionCodes);
+  console.log(result.diagnostics.query);
   console.log(result.diagnostics.topCandidateIds);
-  console.log(result.diagnostics.weightedCoverage);
-  console.log(result.diagnostics.margin);
-  console.log(result.diagnostics.matchedTermKinds);
+  console.log(result.diagnostics.rejectedCandidates);
+  console.log(result.diagnostics.questionParts);
+  console.log(result.diagnostics.localAnswerEvidence);
 }
 ```
 
-Diagnostics include route, top candidate ids/scores, weighted coverage, margin, and matched-term kinds. They never include the model key, full base text, or visitor data beyond the current question's analyzed terms. Normal host integration should use the official `result.evidence` signal instead of enabling diagnostics.
+Diagnostics include route, primary `reasonCode`, `rejectionCodes`, analyzed query detail (original/normalized tokens, stems, compound expressions, relation resolutions, expansions used, unmatched tokens), top candidates with per-field and per-strategy scores and relation/expression matches, rejected candidates with their own reason codes, coverage per question part, combined/composition state, and evidence behind a local answer. Diagnostics are emitted only when `retrieval.debug: true`, never change functional results, never call providers, and never reach visitor text. They never include the model key or full base answer/body text. Normal host integration should use the official `result.evidence` signal instead of enabling diagnostics.
+
+Reason codes are emitted only for real flow conditions: `NO_CANDIDATES`, `LOW_QUERY_COVERAGE`, `NO_DISCRIMINATIVE_TERM`, `WEAK_FUZZY_MATCH`, `MARGIN_NOT_MET`, `AMBIGUOUS_CONCEPT`, `MULTIPART_INCOMPLETE`, `BODY_ONLY_MATCH`, `INSUFFICIENT_EVIDENCE`, `UNSUPPORTED_QUESTION`, `COMPOSITION_FAILED`, `RELATION_NOT_DIRECT`, `ANSWER_ONLY_MATCH`, and `OUTPUT_GATE_REJECTED`. You can distinguish no base content (`NO_CANDIDATES`/empty top candidates), a correct candidate retrieved but rejected (`rejectedCandidates`/top ids), and a correct candidate never retrieved (`unmatchedTokens`/empty matching ids).
 
 ## Interpreting results
 

@@ -8,7 +8,10 @@
 {
   id: 'connect-assistant',
   question: 'How do I connect my assistant?',
-  aliases: ['How do I link my assistant?', 'Where do I put the key?'],
+  aliases: [
+    'How do I link my assistant?',
+    { text: 'How do I attach my assistant?', type: 'equivalent', confidence: 0.95 }
+  ],
   keywords: ['connection', 'key', 'link'],
   answer: 'Open Settings, click Connect assistant, paste the key, and save.',
   topic: 'connection',
@@ -20,8 +23,9 @@ Field roles:
 
 - `id`: stable unique identifier for diagnostics and evaluation. Provide unique ids for items you want to identify.
 - `question`: the main way to ask; highest-weight field.
-- `aliases`: alternative ways to ask, indexed as a high-weight question-like field.
-- `keywords`: discriminative terms, indexed below question/aliases and above answer/body. They are not prose and do not become answer text.
+- `aliases`: alternative ways to ask, indexed as a high-weight question-like field. Entries may be strings (default relation `equivalent`, confidence `1`) or typed objects `{ text, type, confidence? }`. Direct-authorizing types (`equivalent`, `morphological`, `abbreviation`, `spelling_variant`) may sustain a direct answer; `related`, `broader`, `narrower`, and `opposite` only retrieve candidates and never authorize direct on their own.
+- `keywords`: discriminative terms, indexed below question/aliases and above answer/body. They are not prose and do not become answer text. Multiword keywords also seed compound-expression recognition.
+- `expressions` (base-level or motor config): optional host-curated multiword units such as `segunda via`, `dar baixa`, `não consigo acessar`, `deixar de pagar`; expressions are recognized as compound units during indexing/querying.
 - `answer`: stored answer returned by direct QA.
 - `topic`: used for context/topic boosts, combined labels, and no-answer topics.
 - `links`: `{ name, address }` pairs returned separately from `text`.
@@ -31,10 +35,10 @@ Compatibility input names accepted: `pergunta`, `q`, `title` for question; `resp
 ## Aliases and keywords normalization
 
 - Non-array values are ignored instead of throwing.
-- Non-string entries are ignored; strings are trimmed; empty entries are dropped.
+- Alias entries may be strings or `{ text, type?, confidence? }` objects; other/non-object invalid entries are ignored. Text is trimmed; empty entries are dropped.
 - Entries are de-duplicated after normalization (accents, case, whitespace).
 - Aliases are capped at **20 per item**.
-- Keywords are capped at **30 per item**.
+- Non-string keyword entries are ignored; strings are trimmed; empty entries are dropped; keywords are capped at **30 per item**.
 - The caps prevent an accidental base dump from dominating the index.
 
 ## Loose documents and chunks
@@ -73,6 +77,12 @@ Chunk-level aliases and keywords win over document-level values when provided.
 ## Stable ids
 
 Provide stable unique ids for QA items and pre-sliced chunks. Generated loose-document chunks without explicit ids receive deterministic `chunk-N` ids based on input order; if a document has `id`, generated chunk ids are prefixed from it.
+
+## Typed relations and compound expressions
+
+Owner relations are configured under `relations` or `terms.synonyms` with `{ term, canonical/target, type, confidence }` (or typed objects inside a synonyms array). Relation types are `equivalent`, `morphological`, `abbreviation`, `spelling_variant` (direct-authorizing when remaining evidence suffices) and `related`, `broader`, `narrower`, `opposite` (retrieval-only; never direct on their own; `opposite` is never equivalence). Untyped strings remain `equivalent` with confidence `1`.
+
+Host-curated expressions live in `config.expressions`, `terms.expressions`, or `base.expressions` as strings or `{ text }` objects. The motor also conservatively seeds candidate expressions from multiword keywords, chunk titles/themes without stopwords, and common cue patterns (`dar` + token, `deixar de` + token, `não consigo` + token, `consigo` + tokens). Domain expressions remain the host's curated content.
 
 ## Base quality rules
 

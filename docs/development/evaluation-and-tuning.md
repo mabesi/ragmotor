@@ -14,7 +14,7 @@ CI runs `npm test` and `npm run evaluate` on Node.js 18, 20, and 22 with no secr
 
 ## Fixture categories
 
-The synthetic fixture has **247 cases** across the original 15 categories, 18 real-battery categories, 10 RM-008 regression categories, and 7 RM-010 zero-backstage/context categories (origin direct/composed/model, slug leak, encoded link, repeated suggestion, and 8-interaction dialogue continuation):
+The synthetic fixture has **290 cases** across the original 15 categories, 18 real-battery categories, 10 RM-008 regression categories, 7 RM-010 zero-backstage/context categories, and 43 RM-012 cases across paraphrase, word-order, colloquial, abbreviation, typo, indirect, compound-question, negation, condition/temporality, ambiguous, no-coverage, related-not-equivalent, and compound-expression categories:
 
 - exact question;
 - alias/paraphrase;
@@ -31,7 +31,8 @@ The synthetic fixture has **247 cases** across the original 15 categories, 18 re
 - question with no answer in the base;
 - question that looks answerable but is not supported by the base;
 - technical question and lay question on the same topic;
-- RM-010: origin mentions in direct/composed/model answers, slug leak, encoded link, repeated suggestion/contact with context, and dialogue continuation with 6–8 interactions plus marked topic-change summary.
+- RM-010: origin mentions in direct/composed/model answers, slug leak, encoded link, repeated suggestion/contact with context, and dialogue continuation with 6–8 interactions plus marked topic-change summary;
+- RM-012: paraphrases, word-order/colloquial/abbreviation/typo/indirect forms, compound questions, negation, condition/temporality, ambiguous and no-coverage questions, adversarial related/broader/narrower/opposite-not-equivalent cases, and compound-expression cases. Relations and curated expressions are supplied by the fixed fixture config; the same fixture is used for before/after measurement.
 
 Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expectedRoute` (`direct`, `combined`, `model`, `no-answer`), and `category`. At least 20% are model/no-answer cases so restraint is measured.
 
@@ -45,6 +46,7 @@ Each case has `id`, `question`, optional `context`, `expectedItemIds`, `expected
 - **Local answer rate** — share of answerable cases answered locally (`direct` + `combined`).
 - **Model route rate / model-call rate** — share of cases routed to the model / invoking the mock model.
 - **False no-answer with strong evidence** — answerable cases with expected retrieval evidence that returned `semResposta: true`.
+- **False no-answer rate** — share of answerable expected non-no-answer cases that returned `semResposta: true`.
 - **Leaked-internal count** — answers containing internal ids, Markdown markers, or known base item ids.
 - **Backstage origin leaks** — answers mentioning knowledge base, FAQ, sources, models/providers, or quota; target zero.
 - **Encoded/raw link leaks** — answer text containing raw URLs/routes/Markdown links or percent-encoded link fragments; target zero.
@@ -76,7 +78,9 @@ RM-004 recorded baseline and final metrics on the same fixture. Baseline gates f
 
 RM-006 extended the fixture to 230 cases and recorded baseline/final on the same set: false no-answer with strong evidence `6` → `1`, truncated answers `2` → `0`, missing evidence `230` → `0`, local answer rate `0.8883` → `0.8985`, direct recall `0.9824` → `0.9941`, false direct rate `0` → `0`, leaked internals `0` → `0`. See `docs/versions/v0.3/changes/0003-official-evidence-clean-output.md`.
 
-RM-008 extended the fixture to 240 cases with clean-output/composition/level regressions. RM-010 extends it to 247 cases and adds the leak counters above; the final v0.5 block records direct precision `1.0000`, false direct `0`, false no-answer with strong evidence `3`, origin/link/repeated/total leaks `0`, and level accuracy `1.0000`. See `docs/versions/v0.5/changes/0001-zero-backstage-context.md`.
+RM-008 extended the fixture to 240 cases with clean-output/composition/level regressions. RM-010 extended it to 247 cases and added the leak counters above; the final v0.5 block records direct precision `1.0000`, false direct `0`, false no-answer with strong evidence `3`, origin/link/repeated/total leaks `0`, and level accuracy `1.0000`. See `docs/versions/v0.5/changes/0001-zero-backstage-context.md`.
+
+RM-012 extended the fixture to 290 cases (same fixed dataset before/after) and measured baseline (pre-RM-012 engine in a detached worktree at `dbd3e37`, same fixture/harness) vs final (items 1–3): Recall@5 `0.9879` → `0.9919`, MRR `0.9600` → `0.9620`, direct precision `1.0000` → `1.0000`, local answer rate `0.8340` → `0.8826`, false no-answer rate `0.0810` → `0.0202`, false direct rate `0.0000` → `0.0000`, false no-answer with strong evidence `20` → `5` (`< 6` gate), leaks `0` → `0`. Precision did not drop; local-rate gain was not bought with wrong direct answers. See [RM-012 change record](../changes/RM-012-diagnostics-typed-relations-expressions.md).
 
 ## Building a private host evaluation set
 

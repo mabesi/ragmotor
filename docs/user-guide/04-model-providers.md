@@ -84,7 +84,7 @@ The model request includes:
 - when the base distinguishes existing from planned/future status, separate what exists now from what is planned;
 - return the no-answer marker only when the evidence truly does not answer the question;
 - screens, buttons, or steps cited only if literally in the base, otherwise describe the action without inventing names;
-- technical terms explained with simple analogies;
+- technical terms explained according to level: simple analogies at beginner/intermediate, precise terminology without basic analogies at advanced/technical;
 - no backstage/origin mentions: no base, FAQ, source, model/provider, quota, internal id, slug, or raw/encoded link in the answer;
 - links by page name, never raw routes or encoded links;
 - owner product terms, term context, writing rules, and host deeper material when configured;

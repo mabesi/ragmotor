@@ -12,7 +12,7 @@ This is the detailed index for ragmotor documentation. The short gateway is [doc
 6. [API](api/README.md) and [API reference](api/reference.md)
 7. [Development guide](development/README.md) and [agent docs guide](development/agent-docs-guide.md)
 8. [Architecture](architecture/README.md) and [Contracts](contracts/README.md)
-9. [Design](design/README.md), [Proposals](proposals/README.md), [Requests](requests/README.md), [Plans](plans/README.md)
+9. [Design](design/README.md), [Proposals](proposals/README.md), [Requests](requests/README.md), [Plans](plans/README.md), [Post-release change records](changes/README.md)
 10. [Archive](archive/README.md) only for historical context
 
 ## Folder tree
@@ -26,7 +26,10 @@ docs/
 ├── versions/
 │   ├── v0.1/
 │   ├── v0.2/
-│   └── v0.3/
+│   ├── v0.3/
+│   ├── v0.4/
+│   └── v0.5/
+├── changes/
 ├── user-guide/
 ├── api/
 ├── development/
@@ -49,6 +52,7 @@ docs/
 | Derived status snapshot | [product/project-status.md](product/project-status.md) |
 | Unapproved proposals | [proposals/README.md](proposals/README.md) |
 | Version specifications and immutable blocks | [versions/README.md](versions/README.md) |
+| Post-release change records (no version bump) | [changes/README.md](changes/README.md) |
 | User-facing guide | [user-guide/README.md](user-guide/README.md) |
 | Public API surface and reference | [api/README.md](api/README.md), [api/reference.md](api/reference.md) |
 | Local environment and maintenance process | [development/README.md](development/README.md) |

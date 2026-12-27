@@ -42,3 +42,17 @@ export {
   smoothedIdf
 } from './retrieval/index.js';
 export { DEFAULT_RETRIEVAL_CONFIG, validateRetrievalConfig } from './retrieval/config.js';
+export { DIAGNOSTIC_REASON_CODES } from './reasons.js';
+export {
+  DIRECT_RELATION_TYPES,
+  RETRIEVAL_ONLY_RELATION_TYPES,
+  RELATION_TYPES,
+  normalizeRelationType,
+  normalizeRelationConfidence,
+  isDirectRelationType,
+  isRetrievalOnlyRelationType,
+  relationBaseWeight,
+  relationWeight,
+  normalizeRelationObject
+} from './relations.js';
+export { buildExpressions, matchExpressionsInWords } from './expressions.js';

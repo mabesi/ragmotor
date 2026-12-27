@@ -86,6 +86,14 @@ Match-kind weights:
 
 A query term contributes once per record at its best match quality. BM25F field combination handles field importance.
 
+### Typed relations
+
+Owner synonyms/relations and typed per-item aliases carry `relationType` and confidence `[0,1]`. Direct-authorizing types and base weights: `equivalent` 0.98 (untyped aliases keep weight 1.0), `morphological` 0.96, `abbreviation` 0.98, `spelling_variant` 0.94. Retrieval-only types: `related` 0.72, `broader` 0.68, `narrower` 0.68, `opposite` 0.30. Effective match weight is `baseWeight * confidence`; untyped legacy strings default to `equivalent` confidence `1`. Retrieval-only relation matches populate candidates but are marked `directAuthorized: false`; direct QA/chunk/combined eligibility and phrase matching require direct-authorizing evidence, and `opposite` is never treated as equivalence. Related-typed aliases are excluded from exact-alias direct answers.
+
+### Compound expressions
+
+Host-curated expressions (`config.expressions`, `terms.expressions`, `base.expressions`) and conservative automatic candidates (multiword keywords, stopword-free chunk titles/themes, common cue patterns) are matched as contiguous normalized word sequences. Each recognized expression adds a compound unit token alongside the underlying tokens for typo/legacy compatibility; the unit carries its own IDF and match contribution, so a query using the expression matches the unit and outranks candidates that only match loose tokens. Expression units appear in debug diagnostics (`query.compoundExpressions`, matched-term `expression: true`, candidate `expressions`).
+
 ### Bonuses
 
 - Phrase: exact normalized phrase `+0.35`; adjacent bigram up to `+0.15` (keywords excluded because they are terms, not prose).
@@ -100,6 +108,10 @@ A query term contributes once per record at its best match quality. BM25F field 
 - Exact, stem, and synonym hits come from inverted indexes.
 - Fuzzy expansion scans vocabulary only when a query term has no exact, stem, or synonym hit.
 - At most 3 expansions per term; threshold at least `0.78` (adjusted for short terms).
+
+## Diagnostics and rejection reason codes
+
+`retrieval.debug: true` emits a detailed `diagnostics` object without changing functional results or making external calls. It records `reasonCode`/`rejectionCodes`, analyzed query content (original/normalized tokens, stems, recognized compound expressions, relation resolutions, expansions used, unmatched tokens), top candidates with per-field and per-strategy scores, rejected candidates with verifiable reason codes, coverage per question part, combined/composition state, and evidence behind local answers. Reason codes correspond to real conditions: `NO_CANDIDATES`, `LOW_QUERY_COVERAGE`, `NO_DISCRIMINATIVE_TERM`, `WEAK_FUZZY_MATCH`, `MARGIN_NOT_MET`, `AMBIGUOUS_CONCEPT`, `MULTIPART_INCOMPLETE`, `BODY_ONLY_MATCH`, `ANSWER_ONLY_MATCH`, `INSUFFICIENT_EVIDENCE`, `RELATION_NOT_DIRECT`, `COMPOSITION_FAILED`, `UNSUPPORTED_QUESTION`, and `OUTPUT_GATE_REJECTED`. Diagnostics never include base answer/body text, the model key, or enter visitor text.
 
 ## Official evidence signal
 

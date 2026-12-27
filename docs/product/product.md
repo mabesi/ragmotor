@@ -41,7 +41,7 @@ ragmotor is a local-first, pure retrieval engine for FAQ-style questions. It ans
 
 ## Local-first decision summary
 
-The motor analyzes the question, resolves owner synonyms/product terms, scores QA items and chunks with BM25F-style field weighting, applies bounded phrase/proximity/context/topic bonuses, and then applies evidence and margin rules. Only when local rules cannot produce a safe answer does it call the configured model with capped, de-duplicated, rank-ordered evidence. Otherwise it returns a no-answer result with base-sustainable options, topics, nearby questions, and contact, without repeating the previous suggestion/contact direction. Every final answer passes the zero-backstage gate; technical answers point to host-supplied deeper material.
+The motor analyzes the question with compound-expression units and typed owner relations, resolves owner synonyms/product terms, scores QA items and chunks with BM25F-style field weighting, applies bounded phrase/proximity/context/topic bonuses, and then applies evidence and margin rules; debug-only diagnostics explain each rejection with real-flow reason codes without changing results. Only when local rules cannot produce a safe answer does it call the configured model with capped, de-duplicated, rank-ordered evidence. Otherwise it returns a no-answer result with base-sustainable options, topics, nearby questions, and contact, without repeating the previous suggestion/contact direction. Every final answer passes the zero-backstage gate; technical answers point to host-supplied deeper material.
 
 ## Related documents
 

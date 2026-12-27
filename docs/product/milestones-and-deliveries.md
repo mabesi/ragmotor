@@ -1,7 +1,7 @@
 # Milestones and Deliveries
 
 - **Status:** current
-- **Last reviewed:** 2026-12-23
+- **Last reviewed:** 2026-12-27
 
 This page summarizes delivered milestones and links to the immutable version blocks. It is not a pending list; active work lives only in [next-steps.md](next-steps.md).
 
@@ -57,6 +57,11 @@ This page summarizes delivered milestones and links to the immutable version blo
 - **Change blocks:**
   - [0001 — Zero backstage gate and pure context contract](../versions/v0.5/changes/0001-zero-backstage-context.md)
   - [0002 — Release ragmotor 0.5.0](../versions/v0.5/changes/0002-release-0-5-0.md)
+
+## Post-0.5.0 — Diagnostics, typed relations, compound expressions (unreleased)
+
+- **Version:** post-`0.5.0` development; package version remains `0.5.0`, no npm publication or version bump
+- **Record:** [RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit](../changes/RM-012-diagnostics-typed-relations-expressions.md)
 
 ## Pending work
 

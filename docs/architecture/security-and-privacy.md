@@ -34,7 +34,7 @@ The host must still:
 
 ## Diagnostics privacy
 
-Diagnostics are off by default. When enabled, they include ids, scores, coverage, margin, and analyzed query terms; they do not include the model key, full base text, or visitor data beyond the current question's analyzed terms. Do not send diagnostics to third parties or store them with personal data unless your policy allows it.
+Diagnostics are off by default. When enabled with `retrieval.debug: true`, they include reason codes, analyzed query tokens/stems/relations/expressions/expansions/unmatched tokens, ids, per-field/per-strategy scores, rejected candidates, question-part coverage, composition state, and local-answer evidence. They never change functional results, never introduce external calls, and never enter visitor text. They do not include the model key, full base answer/body text, or visitor data beyond the current question's analyzed terms. Do not send diagnostics to third parties or store them with personal data unless your policy allows it.
 
 ## Unanswered-question storage responsibility
 

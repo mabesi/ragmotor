@@ -1,6 +1,7 @@
 import { normalizeText, tokenize } from '../normalizer.js';
 import { normalizeComparable, stringSimilarity, thresholdForLength } from '../similarity.js';
 import { analyzeTextTokens, analyzeToken } from './analyzer.js';
+import { buildExpressions } from '../expressions.js';
 
 export const DEFAULT_FIELD_WEIGHTS = Object.freeze({
   qa: Object.freeze({ question: 5.0, aliases: 4.5, keywords: 3.5, topic: 2.0, answer: 1.0 }),
@@ -70,7 +71,8 @@ function addDf(dfMap, key, recordIndex) {
   set.add(recordIndex);
 }
 
-export function buildRetrievalIndex(base, { lexicon, protectedTerms } = {}) {
+export function buildRetrievalIndex(base, { lexicon, protectedTerms, expressions } = {}) {
+  const expressionIndex = expressions ?? base?.expressions ?? lexicon?.expressions ?? buildExpressions({ base });
   const records = [];
   const surfaceIndex = new Map();
   const stemIndex = new Map();
@@ -86,9 +88,33 @@ export function buildRetrievalIndex(base, { lexicon, protectedTerms } = {}) {
     const fieldTexts = fieldTextsForRecord(type, item);
     const fields = {};
     const phraseTexts = {};
+    const aliasRelations = new Map();
+    for (const meta of item.aliasMeta ?? []) {
+      const tokens = analyzeTextTokens(meta.text, { lexicon, protectedTerms, expressions: expressionIndex });
+      const relation = {
+        relationType: meta.relationType ?? 'equivalent',
+        confidence: meta.confidence ?? 1,
+        directAuthorized: meta.directAuthorized !== false,
+        weight: meta.weight ?? 1
+      };
+      for (const token of tokens) {
+        for (const key of [token.surface, token.stem]) {
+          if (!key) continue;
+          const existing = aliasRelations.get(key);
+          if (
+            !existing ||
+            (relation.directAuthorized && !existing.directAuthorized) ||
+            (relation.directAuthorized === existing.directAuthorized &&
+              relation.weight > existing.weight)
+          ) {
+            aliasRelations.set(key, relation);
+          }
+        }
+      }
+    }
 
     for (const [field, text] of Object.entries(fieldTexts)) {
-      const tokens = analyzeTextTokens(text, { lexicon, protectedTerms });
+      const tokens = analyzeTextTokens(text, { lexicon, protectedTerms, expressions: expressionIndex });
       const tfSurface = new Map();
       const tfStem = new Map();
       for (const token of tokens) {
@@ -123,6 +149,7 @@ export function buildRetrievalIndex(base, { lexicon, protectedTerms } = {}) {
       item,
       fields,
       phraseTexts,
+      aliasRelations,
       fieldWeights: DEFAULT_FIELD_WEIGHTS[type]
     };
     records.push(record);
@@ -339,11 +366,19 @@ function buildTermMatchMap(term, index, protectedTerms) {
   const surfacePostings = index.surfaceIndex.get(term.surface);
   const stemPostings = index.stemIndex.get(term.stem);
   const isFuzzyResolution = term.resolutionLayer === 'similarity';
+  const directAuthorized = term.directAuthorized !== false;
+  const relationType =
+    term.relationType ??
+    (term.expression
+      ? 'expression'
+      : term.resolutionLayer === 'synonym'
+        ? 'equivalent'
+        : null);
+  const confidence = term.confidence ?? 1;
 
   const recordMatches = new Map();
   let unionDf = 0;
   let denominatorIdf = 0;
-
   if (surfacePostings || stemPostings) {
     const dfSurface = index.dfSurface.get(term.surface);
     const dfStem = index.dfStem.get(term.stem);
@@ -355,16 +390,29 @@ function buildTermMatchMap(term, index, protectedTerms) {
       const weight = isFuzzyResolution
         ? term.matchWeight
         : term.resolutionLayer === 'synonym'
-          ? Math.min(term.matchWeight, MATCH_WEIGHTS.synonym)
-          : MATCH_WEIGHTS.exact;
-      const kind = isFuzzyResolution ? 'fuzzy' : term.resolutionLayer === 'synonym' ? 'synonym' : 'exact';
+          ? Math.min(term.matchWeight ?? 0.98, MATCH_WEIGHTS.synonym)
+          : term.expression
+            ? 1
+            : MATCH_WEIGHTS.exact;
+      const kind = isFuzzyResolution
+        ? 'fuzzy'
+        : term.expression
+          ? 'expression'
+          : term.resolutionLayer === 'synonym'
+            ? relationType && relationType !== 'equivalent'
+              ? relationType
+              : 'synonym'
+            : 'exact';
       for (const [recordIndex, fields] of surfacePostings.entries()) {
         recordMatches.set(recordIndex, {
           fields,
           kind,
           weight,
           weakFuzzyStem: false,
-          surfaceMatch: true
+          surfaceMatch: true,
+          directAuthorized,
+          relationType,
+          confidence
         });
       }
     }
@@ -372,7 +420,7 @@ function buildTermMatchMap(term, index, protectedTerms) {
     if (stemPostings) {
       const stemWeight = isFuzzyResolution
         ? Math.min(term.matchWeight, MATCH_WEIGHTS.stem)
-        : Math.min(term.matchWeight, MATCH_WEIGHTS.stem);
+        : Math.min(term.matchWeight ?? 1, MATCH_WEIGHTS.stem);
       const kind = isFuzzyResolution ? 'fuzzy-stem' : 'stem';
       for (const [recordIndex, fields] of stemPostings.entries()) {
         if (recordMatches.has(recordIndex)) continue;
@@ -381,7 +429,10 @@ function buildTermMatchMap(term, index, protectedTerms) {
           kind,
           weight: stemWeight,
           weakFuzzyStem: isFuzzyResolution,
-          surfaceMatch: false
+          surfaceMatch: false,
+          directAuthorized,
+          relationType,
+          confidence
         });
       }
     }
@@ -403,7 +454,11 @@ function buildTermMatchMap(term, index, protectedTerms) {
             kind: 'fuzzy',
             weight,
             weakFuzzyStem: false,
-            surfaceMatch: true
+            surfaceMatch: true,
+            directAuthorized,
+            relationType,
+            confidence,
+            expandedTerm: expansion.term
           });
         }
       }
@@ -462,8 +517,28 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
         fieldParts[field] = weighted;
       }
 
+      const fieldList = [...match.fields.keys()];
+      let effectiveWeight = match.weight;
+      let directAuthorized = match.directAuthorized !== false;
+      let relationType = match.relationType ?? null;
+      let confidence = match.confidence ?? 1;
+      const hasQuestionOrTitle = fieldList.some((field) => field === 'question' || field === 'title');
+      const hasKeywords = fieldList.includes('keywords');
+      const aliasOnlyStrong =
+        fieldList.includes('aliases') && !hasQuestionOrTitle && !hasKeywords;
+      if (aliasOnlyStrong && record.aliasRelations) {
+        const relation =
+          record.aliasRelations.get(term.surface) ?? record.aliasRelations.get(term.stem);
+        if (relation) {
+          directAuthorized = directAuthorized && relation.directAuthorized;
+          if (relation.weight < effectiveWeight) effectiveWeight = relation.weight;
+          relationType = relation.relationType;
+          confidence = relation.confidence;
+        }
+      }
+
       const saturation = (tfWeighted * (BM25_PARAMS.k1 + 1)) / (tfWeighted + BM25_PARAMS.k1);
-      const contribution = denominatorIdf * match.weight * saturation;
+      const contribution = denominatorIdf * effectiveWeight * saturation;
       acc.bm25Score += contribution;
       if (tfWeighted > 0) {
         for (const [field, part] of Object.entries(fieldParts)) {
@@ -471,17 +546,24 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
         }
       }
 
-      const fieldList = [...match.fields.keys()];
+      let relationTypeName = relationType;
+      if (!relationTypeName && match.kind === 'synonym') relationTypeName = 'equivalent';
+      if (match.kind === 'expression' && !relationTypeName) relationTypeName = 'expression';
       acc.matchedTerms.push({
         termIndex,
         term: term.surface,
         original: term.original,
         kind: match.kind,
-        weight: match.weight,
+        weight: effectiveWeight,
         idf: denominatorIdf,
         fields: fieldList,
         resolutionLayer: term.resolutionLayer,
-        weakFuzzyStem: match.weakFuzzyStem
+        weakFuzzyStem: match.weakFuzzyStem,
+        directAuthorized,
+        relationType: relationTypeName,
+        confidence,
+        expression: Boolean(term.expression || match.kind === 'expression'),
+        ...(match.expandedTerm ? { expandedTerm: match.expandedTerm } : {})
       });
       acc.numeratorCoverage += denominatorIdf;
       if (record.type === 'chunk' && fieldList.includes('body')) {
@@ -489,7 +571,11 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
       }
       const strongFieldNames =
         record.type === 'qa' ? ['question', 'aliases', 'keywords'] : ['title', 'aliases', 'keywords'];
-      if (!match.weakFuzzyStem && fieldList.some((field) => strongFieldNames.includes(field))) {
+      if (
+        directAuthorized &&
+        !match.weakFuzzyStem &&
+        fieldList.some((field) => strongFieldNames.includes(field))
+      ) {
         acc.strongNumerator += denominatorIdf;
       }
     }
@@ -513,12 +599,19 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
     }
     const strongFieldMatched = acc.matchedTerms.some(
       (matched) =>
-        !matched.weakFuzzyStem && matched.fields.some((field) => strongFields.includes(field))
+        matched.directAuthorized !== false &&
+        !matched.weakFuzzyStem &&
+        matched.fields.some((field) => strongFields.includes(field))
     );
     const weakFuzzyStem = acc.matchedTerms.some((matched) => matched.weakFuzzyStem);
     const weakFuzzy = acc.matchedTerms.some((matched) => matched.weakFuzzy);
 
     const phraseInfo = computePhraseAndProximity(record, queryTerms, queryPhrase);
+    const directQueryTerms = queryTerms.filter((term) => term.directAuthorized !== false);
+    const allTermsDirect = directQueryTerms.length === queryTerms.length;
+    const directPhraseInfo = allTermsDirect
+      ? phraseInfo
+      : computePhraseAndProximity(record, directQueryTerms, '');
 
     let contextOverlap = 0;
     for (const [token, weight] of contextInfo.tokens.entries()) {
@@ -556,7 +649,7 @@ export function searchIndex(index, { queryTerms, queryPhrase, context, protected
       weightedCoverage,
       matchedTerms: acc.matchedTerms,
       fieldScores: acc.fieldScores,
-      phraseMatch: phraseInfo.phraseMatch,
+      phraseMatch: directPhraseInfo.phraseMatch,
       phraseBonus: phraseInfo.phraseBonus,
       proximityBonus: phraseInfo.proximityBonus,
       contextBoost,

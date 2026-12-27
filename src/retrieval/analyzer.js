@@ -1,7 +1,8 @@
-import { normalizeText, tokenize } from '../normalizer.js';
+import { STOPWORDS, normalizeText, tokenize } from '../normalizer.js';
 import { normalizeComparable } from '../similarity.js';
 import { resolveQuestion } from '../lexicon.js';
 import { stemPortuguese } from './stemmer.js';
+import { matchExpressionsInWords } from '../expressions.js';
 
 export function analyzeToken(surface, { protectedTerms } = {}) {
   const normalized = normalizeComparable(surface);
@@ -12,12 +13,15 @@ export function analyzeToken(surface, { protectedTerms } = {}) {
   };
 }
 
-export function analyzeTextTokens(text, { lexicon, protectedTerms } = {}) {
-  const rawTokens = tokenize(text);
+export function analyzeTextTokens(text, { lexicon, protectedTerms, expressions } = {}) {
+  const rawWords = tokenize(text, { keepStopwords: true });
+  const expressionIndex = expressions ?? lexicon?.expressions ?? null;
+  const items = matchExpressionsInWords(rawWords, expressionIndex);
   const analyzed = [];
-  for (const rawToken of rawTokens) {
+  const addWord = (rawToken) => {
+    if (STOPWORDS.has(rawToken)) return;
     const surface = normalizeComparable(rawToken);
-    if (!surface) continue;
+    if (!surface) return;
     let canonical = surface;
     if (lexicon) {
       const entry = lexicon.entries.get(surface);
@@ -30,12 +34,30 @@ export function analyzeTextTokens(text, { lexicon, protectedTerms } = {}) {
       stem: stemPortuguese(canonical, protectedTerms),
       original: rawToken
     });
+  };
+  for (const item of items) {
+    if (item.type === 'expression') {
+      const expression = item.expression;
+      analyzed.push({
+        surface: expression.key,
+        stem: expression.key,
+        original: expression.text,
+        expression: true
+      });
+      for (const word of expression.words) addWord(word);
+    } else {
+      addWord(item.value);
+    }
   }
   return analyzed;
 }
 
-export function analyzeQuery(question, lexicon, { knownTokens, protectedTerms } = {}) {
-  const resolved = resolveQuestion(question, lexicon, { knownTokens });
+export function analyzeQuery(
+  question,
+  lexicon,
+  { knownTokens, protectedTerms, expressions } = {}
+) {
+  const resolved = resolveQuestion(question, lexicon, { knownTokens, expressions });
   const details =
     resolved.tokenDetails && resolved.tokenDetails.length > 0
       ? resolved.tokenDetails
@@ -44,15 +66,19 @@ export function analyzeQuery(question, lexicon, { knownTokens, protectedTerms } 
   const terms = [];
   const seenTermKeys = new Set();
   for (const detail of details) {
-    const surface = normalizeComparable(detail.token);
+    const isExpression = Boolean(detail.expression) || detail.layer === 'expression';
+    const surface = isExpression ? detail.token : normalizeComparable(detail.token);
     if (!surface) continue;
     let matchWeight = 1;
-    if (detail.layer === 'synonym') matchWeight = 0.98;
-    else if (detail.layer === 'similarity') {
+    if (isExpression) {
+      matchWeight = 1;
+    } else if (detail.layer === 'synonym') {
+      matchWeight = detail.matchWeight ?? Math.min(0.98, 0.98 * (detail.confidence ?? 1));
+    } else if (detail.layer === 'similarity') {
       const score = Number.isFinite(detail.score) ? detail.score : 0.8;
       matchWeight = Math.max(0.5, Math.min(0.85, 0.85 * score));
     }
-    const stem = stemPortuguese(surface, protectedTerms);
+    const stem = isExpression ? surface : stemPortuguese(surface, protectedTerms);
     const termKey = `${surface}|${stem}`;
     if (seenTermKeys.has(termKey)) continue;
     seenTermKeys.add(termKey);
@@ -62,7 +88,20 @@ export function analyzeQuery(question, lexicon, { knownTokens, protectedTerms } 
       original: detail.original ?? detail.token,
       resolutionLayer: detail.layer ?? 'exact',
       resolutionScore: detail.score ?? 1,
-      matchWeight
+      matchWeight,
+      ...(isExpression
+        ? {
+            expression: true,
+            relationType: 'expression',
+            directAuthorized: true,
+            wordCount: detail.wordCount ?? 1
+          }
+        : {}),
+      ...(detail.relationType ? { relationType: detail.relationType } : {}),
+      ...(detail.confidence !== undefined ? { confidence: detail.confidence } : {}),
+      ...(detail.directAuthorized !== undefined
+        ? { directAuthorized: detail.directAuthorized }
+        : {})
     });
   }
 

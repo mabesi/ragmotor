@@ -1,4 +1,6 @@
-import { normalizeQuestion, normalizeWord, tokenize } from './normalizer.js';
+import { STOPWORDS, normalizeQuestion, normalizeWord, tokenize } from './normalizer.js';
+import { normalizeRelationObject } from './relations.js';
+import { buildExpressions, matchExpressionsInWords } from './expressions.js';
 import { matchCandidates, normalizeComparable, stringSimilarity } from './similarity.js';
 
 export const GENERAL_PORTUGUESE_WORDS = Object.freeze([
@@ -46,19 +48,33 @@ function normalizeTermEntry(entry) {
     const term = String(entry.term ?? entry.name ?? entry.product ?? '').trim();
     const synonyms = []
       .concat(entry.synonyms ?? entry.sinonimos ?? entry.aliases ?? [])
-      .filter((value) => typeof value === 'string' && value.trim() !== '')
-      .map((value) => value.trim());
+      .filter((value) => value !== undefined && value !== null);
     return { term, synonyms };
   }
   return { term: '', synonyms: [] };
 }
 
-export function buildLexicon({ terms, synonyms, extraWords = [] } = {}) {
+export function buildLexicon({
+  terms,
+  synonyms,
+  extraWords = [],
+  relations = [],
+  expressions = []
+} = {}) {
   const entries = new Map();
   const synonymsMap = new Map();
   const phrases = [];
 
-  const addEntry = ({ term, source, layer = 'similarity', canonical }) => {
+  const addEntry = ({
+    term,
+    source,
+    layer = 'similarity',
+    canonical,
+    relationType,
+    confidence,
+    directAuthorized,
+    matchWeight
+  }) => {
     if (!term) return;
     const normalized = normalizeComparable(term);
     if (!normalized) return;
@@ -69,22 +85,40 @@ export function buildLexicon({ terms, synonyms, extraWords = [] } = {}) {
         normalized,
         canonical: canonical ?? term,
         source,
-        layer
+        layer,
+        ...(relationType ? { relationType } : {}),
+        ...(confidence !== undefined ? { confidence } : {}),
+        ...(directAuthorized !== undefined ? { directAuthorized } : {}),
+        ...(matchWeight !== undefined ? { matchWeight } : {})
       });
     }
   };
 
-  const addSynonym = (synonym, canonicalTerm) => {
-    if (!synonym || !canonicalTerm) return;
+  const addSynonym = (rawSynonym, canonicalTerm) => {
+    if (!rawSynonym || !canonicalTerm) return;
+    const relation = normalizeRelationObject(rawSynonym, {
+      defaultType: 'equivalent',
+      defaultConfidence: 1,
+      untypedWeight: 0.98
+    });
+    if (!relation) return;
+    const synonym = relation.text;
     const normalizedSynonym = normalizeComparable(synonym);
     if (!normalizedSynonym) return;
     const canonicalNorm = normalizeComparable(canonicalTerm);
+    const metadata = {
+      relationType: relation.relationType,
+      confidence: relation.confidence,
+      directAuthorized: relation.directAuthorized,
+      matchWeight: relation.weight
+    };
     synonymsMap.set(normalizedSynonym, {
       term: canonicalTerm,
       normalized: canonicalNorm,
       source: 'owner',
       layer: 'synonym',
-      synonym
+      synonym,
+      ...metadata
     });
     if (/\s/.test(synonym.trim())) {
       phrases.push({
@@ -92,10 +126,18 @@ export function buildLexicon({ terms, synonyms, extraWords = [] } = {}) {
         term: canonicalTerm,
         canonical: canonicalTerm,
         source: 'owner',
-        layer: 'synonym'
+        layer: 'synonym',
+        phrase: false,
+        ...metadata
       });
     }
-    addEntry({ term: synonym, source: 'owner', layer: 'synonym', canonical: canonicalTerm });
+    addEntry({
+      term: synonym,
+      source: 'owner',
+      layer: 'synonym',
+      canonical: canonicalTerm,
+      ...metadata
+    });
   };
 
   const termList = Array.isArray(terms)
@@ -136,11 +178,34 @@ export function buildLexicon({ terms, synonyms, extraWords = [] } = {}) {
       const canonical = key.trim();
       const list = Array.isArray(values) ? values : [values];
       for (const synonym of list) {
-        if (typeof synonym === 'string' && synonym.trim()) {
-          addSynonym(synonym.trim(), canonical);
+        const before = synonymsMap.size;
+        addSynonym(synonym, canonical);
+        if (synonymsMap.size > before) {
           addEntry({ term: canonical, source: 'owner', layer: 'exact', canonical });
         }
       }
+    }
+  }
+
+  const relationSources = [
+    relations,
+    Array.isArray(terms) ? undefined : terms?.relations
+  ];
+  for (const source of relationSources) {
+    if (!Array.isArray(source)) continue;
+    for (const raw of source) {
+      if (!raw || typeof raw !== 'object') continue;
+      const relationTerm = raw.term ?? raw.source ?? raw.from ?? raw.synonym ?? raw.alias;
+      const canonical =
+        raw.canonical ?? raw.target ?? raw.to ?? raw.equivalentTo ?? raw.equivalente;
+      if (!relationTerm || !canonical) continue;
+      addSynonym({ ...raw, term: relationTerm }, String(canonical).trim());
+      addEntry({
+        term: String(canonical).trim(),
+        source: 'owner',
+        layer: 'exact',
+        canonical: String(canonical).trim()
+      });
     }
   }
 
@@ -157,13 +222,15 @@ export function buildLexicon({ terms, synonyms, extraWords = [] } = {}) {
   }
 
   phrases.sort((a, b) => b.normalized.length - a.normalized.length);
+  const expressionIndex = buildExpressions({ expressions, terms });
 
   return {
     entries,
     synonymsMap,
     phrases,
     candidates: [...entries.values()],
-    ownerCandidates: [...entries.values()].filter((entry) => entry.source === 'owner')
+    ownerCandidates: [...entries.values()].filter((entry) => entry.source === 'owner'),
+    expressions: expressionIndex
   };
 }
 
@@ -181,18 +248,42 @@ function applyPhrases(normalizedQuestion, lexicon) {
         term: phrase.term,
         canonical: phrase.canonical,
         score: 1,
-        phrase: true
+        phrase: true,
+        ...(phrase.relationType ? { relationType: phrase.relationType } : {}),
+        ...(phrase.confidence !== undefined ? { confidence: phrase.confidence } : {}),
+        ...(phrase.directAuthorized !== undefined
+          ? { directAuthorized: phrase.directAuthorized }
+          : {}),
+        ...(phrase.matchWeight !== undefined ? { matchWeight: phrase.matchWeight } : {})
       });
     }
   }
   return { text: text.trim().replace(/\s+/g, ' '), resolutions };
 }
 
-export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
+export function resolveQuestion(question, lexicon, { knownTokens, expressions } = {}) {
   const normalized = normalizeQuestion(question);
   const { text: phraseText, resolutions: phraseResolutions } = applyPhrases(normalized, lexicon);
-  const allTokens = tokenize(phraseText, { keepStopwords: true, expand: false });
-  const content = tokenize(phraseText, { keepStopwords: false, expand: false });
+  const rawWords = tokenize(phraseText, { keepStopwords: true, expand: false });
+  const expressionIndex = expressions ?? lexicon?.expressions ?? null;
+  const collapsed = matchExpressionsInWords(rawWords, expressionIndex);
+  const sequence = [];
+  for (const item of collapsed) {
+    if (item.type === 'expression') {
+      sequence.push(item);
+      for (const word of item.expression.words) {
+        sequence.push({ type: 'word', value: word });
+      }
+    } else {
+      sequence.push(item);
+    }
+  }
+  const contentItems = sequence.filter(
+    (item) => item.type === 'expression' || !STOPWORDS.has(item.value)
+  );
+  const allTokens = collapsed.map((item) =>
+    item.type === 'expression' ? item.expression.key : item.value
+  );
   const known = knownTokens instanceof Set ? knownTokens : new Set(knownTokens ?? []);
 
   const resolutions = [...phraseResolutions];
@@ -201,21 +292,73 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
   const tokenDetails = [];
   const layersUsed = new Set(phraseResolutions.map((resolution) => resolution.layer));
 
-  for (const token of content) {
+  for (const item of contentItems) {
+    if (item.type === 'expression') {
+      const expression = item.expression;
+      tokens.push(expression.key);
+      resolutions.push({
+        original: expression.text,
+        layer: 'expression',
+        term: expression.text,
+        canonical: expression.key,
+        key: expression.key,
+        score: 1,
+        relationType: 'expression',
+        confidence: expression.confidence,
+        directAuthorized: true,
+        matchWeight: 1,
+        expression: true,
+        wordCount: expression.words.length
+      });
+      tokenDetails.push({
+        token: expression.key,
+        original: expression.text,
+        layer: 'expression',
+        score: 1,
+        expression: true,
+        relationType: 'expression',
+        confidence: expression.confidence,
+        directAuthorized: true,
+        wordCount: expression.words.length
+      });
+      layersUsed.add('expression');
+      continue;
+    }
+
+    const token = item.value;
     const normalizedToken = normalizeComparable(token);
+    if (!normalizedToken) continue;
     const exactEntry = lexicon.entries.get(normalizedToken);
     if (exactEntry) {
       const canonicalToken = normalizeComparable(exactEntry.canonical);
       tokens.push(canonicalToken);
       const layer = exactEntry.layer === 'synonym' ? 'synonym' : 'exact';
+      const relationType =
+        exactEntry.relationType ?? (layer === 'synonym' ? 'equivalent' : undefined);
+      const confidence = exactEntry.confidence ?? 1;
+      const directAuthorized =
+        exactEntry.directAuthorized ?? layer !== 'synonym';
+      const matchWeight =
+        layer === 'synonym'
+          ? exactEntry.matchWeight ?? 0.98
+          : 1;
       resolutions.push({
         original: token,
         layer,
         term: exactEntry.term,
         canonical: exactEntry.canonical,
-        score: 1
+        score: 1,
+        ...(relationType ? { relationType } : {}),
+        ...(layer === 'synonym' ? { confidence, directAuthorized, matchWeight } : {})
       });
-      tokenDetails.push({ token: canonicalToken, original: token, layer, score: 1 });
+      tokenDetails.push({
+        token: canonicalToken,
+        original: token,
+        layer,
+        score: 1,
+        ...(relationType ? { relationType } : {}),
+        ...(layer === 'synonym' ? { confidence, directAuthorized, matchWeight } : {})
+      });
       layersUsed.add(layer);
       continue;
     }
@@ -224,15 +367,32 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
     if (synonymEntry) {
       const canonicalToken = normalizeComparable(synonymEntry.canonical);
       tokens.push(canonicalToken);
+      const relationType = synonymEntry.relationType ?? 'equivalent';
+      const confidence = synonymEntry.confidence ?? 1;
+      const directAuthorized = synonymEntry.directAuthorized ?? true;
+      const matchWeight = synonymEntry.matchWeight ?? 0.98;
       resolutions.push({
         original: token,
         layer: 'synonym',
         term: synonymEntry.term,
         canonical: synonymEntry.canonical,
         score: 1,
-        synonym: synonymEntry.synonym
+        synonym: synonymEntry.synonym,
+        relationType,
+        confidence,
+        directAuthorized,
+        matchWeight
       });
-      tokenDetails.push({ token: canonicalToken, original: token, layer: 'synonym', score: 1 });
+      tokenDetails.push({
+        token: canonicalToken,
+        original: token,
+        layer: 'synonym',
+        score: 1,
+        relationType,
+        confidence,
+        directAuthorized,
+        matchWeight
+      });
       layersUsed.add('synonym');
       continue;
     }
@@ -279,13 +439,19 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
         layer: 'similarity',
         term: match.best.term,
         canonical: match.best.canonical,
-        score: match.best.score
+        score: match.best.score,
+        relationType: 'spelling_variant',
+        confidence: match.best.score,
+        directAuthorized: true
       });
       tokenDetails.push({
         token: canonicalToken,
         original: token,
         layer: 'similarity',
-        score: match.best.score
+        score: match.best.score,
+        relationType: 'spelling_variant',
+        confidence: match.best.score,
+        directAuthorized: true
       });
       layersUsed.add('similarity');
       continue;
@@ -309,8 +475,19 @@ export function resolveQuestion(question, lexicon, { knownTokens } = {}) {
     tokenDetails: tokenDetails.filter((detail) => detail.token),
     resolutions,
     ambiguities,
-    layersUsed: [...layersUsed]
+    layersUsed: [...layersUsed],
+    expressions: expressionsList(expressionIndex)
   };
+}
+
+function expressionsList(expressionIndex) {
+  return (expressionIndex?.list ?? []).map((entry) => ({
+    text: entry.text,
+    normalized: entry.normalized,
+    key: entry.key,
+    source: entry.source,
+    confidence: entry.confidence
+  }));
 }
 
 export function findSimilarWordsForTokens(tokens, lexicon, { limit = 3, threshold = 0.5 } = {}) {

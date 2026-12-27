@@ -1,7 +1,7 @@
 # ragmotor Overview
 
 - **Status:** current
-- **Last reviewed:** 2026-12-23
+- **Last reviewed:** 2026-12-27
 - **Current released version:** `0.5.0`
 
 ragmotor is a lightweight, dependency-free RAG engine for Node.js that answers questions from a knowledge base supplied by the host system. It performs meaning-based local lexical retrieval first and calls a language model only when local evidence is not enough.
@@ -23,6 +23,8 @@ The motor stores no conversations, no unanswered questions, no base files, and n
 ## Current released version
 
 Version `0.5.0` is the current published release on npm. It includes RM-004 local-first retrieval (BM25F-style ranking, light Portuguese stemming, aliases/keywords, margin-based direct answers, `updateBase`, retrieval configuration, optional diagnostics, TypeScript declarations), RM-006 additive behaviors (official `evidence` on every result, truncation protection, level-aware no-answer suggestions, model evidence/prompt refinements, real-battery evaluation), RM-008 (clean-output gate, coherent composition, weak-evidence clarification, quota/provider separation, no absolute promises from composition, level-aware answer depth recorded as `result.level`), and RM-010 (hard zero-backstage gate, evaluation leak counters, pure host-owned context contract with updated `contextSummary`, sustainable non-repeating offers, 20–25 word composed parts, and level-aware direction to host-supplied deeper material).
+
+Post-0.5.0 work in the repository records RM-012 in [docs/changes/RM-012-diagnostics-typed-relations-expressions.md](../changes/RM-012-diagnostics-typed-relations-expressions.md): granular rejection diagnostics with reason codes, typed relations with confidence for aliases/synonyms, compound-expression retrieval, a 290-case evaluation battery, and a documentation audit. It is unreleased; package version remains `0.5.0`.
 
 ## Where to go next
 

@@ -51,11 +51,20 @@ Common reasons:
 
 ## Why did a question go to no-answer?
 
-- The model returned `SEM_RESPOSTA`, an empty response, or truncated text with no complete sentence.
-- No model is configured and local rules failed.
-- Recognition returned a near-tie requiring clarification.
-- The base does not support the question or common/generic words alone were insufficient.
-- Check `semResposta`, `evidence`, `suggestions`, `options`, `topics`, `nearbyQuestions`, and `contact`.
+With `retrieval: { debug: true }`, read `result.diagnostics.reasonCode` and `rejectedCandidates[].reasonCode`:
+
+- `NO_CANDIDATES` — no candidate records were retrieved (no content or no matching terms).
+- `LOW_QUERY_COVERAGE` / `NO_DISCRIMINATIVE_TERM` / `INSUFFICIENT_EVIDENCE` — candidate retrieved but coverage, discriminative evidence, or score floor failed.
+- `WEAK_FUZZY_MATCH` — candidate matched only weakly fuzzily.
+- `MARGIN_NOT_MET` — candidate failed the competitor margin.
+- `AMBIGUOUS_CONCEPT` — recognition near-tie requires clarification.
+- `MULTIPART_INCOMPLETE` — multi-part question could not cover asked parts.
+- `BODY_ONLY_MATCH` / `ANSWER_ONLY_MATCH` — only non-strong body/answer evidence matched.
+- `RELATION_NOT_DIRECT` — match came only from a retrieval-only relation (`related`/`broader`/`narrower`/`opposite`).
+- `COMPOSITION_FAILED` — combined coherence failed and fallback could not compose; check `diagnostics.composition`.
+- `UNSUPPORTED_QUESTION` — model returned `SEM_RESPOSTA`/empty output or no model was configured for an unsupported question.
+- `OUTPUT_GATE_REJECTED` — final zero-backstage gate rejected answer text.
+- Check `semResposta`, `evidence`, `suggestions`, `options`, `topics`, `nearbyQuestions`, `contact`, and debug-only `diagnostics` (`query`, `rejectedCandidates`, `questionParts`, `localAnswerEvidence`). Diagnostics never reach visitors and never change the functional result.
 - Hosts may customise the main no-answer text with `noAnswerText`, `noAnswerMessage`, `messages.noAnswer`, or per-ask options; defaults are polite and suggestions are level-aware questions/topics from sustainable base content, without repeating the asked topic or the previous turn's suggestion/contact direction when context is supplied.
 
 ## Common integration mistakes

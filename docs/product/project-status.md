@@ -1,7 +1,7 @@
 # Project Status
 
-- **Last reviewed:** 2026-12-23
-- **Version / scope:** current released `0.5.0`; v0.5 includes RM-010 zero backstage gate, leak counters, pure context contract, sustainable offers, message sizing, and level-aware direction
+- **Last reviewed:** 2026-12-27
+- **Version / scope:** current released `0.5.0`; v0.5 includes RM-010. Post-release RM-012 in `main` adds granular rejection diagnostics, typed relations, compound expressions, 290-case battery, and documentation audit; unreleased, no version bump
 - **Maintainer role:** owner/product coordination approves scope and releases; implementation maintains code, tests, evaluation, and documentation.
 
 This is a derived snapshot only. Canonical sources:
@@ -11,6 +11,7 @@ This is a derived snapshot only. Canonical sources:
 - [Proposals](../proposals/README.md) — proposal lifecycle.
 - [Documentation index](../README.md) — detailed documentation map.
 - [Guide](../user-guide/README.md) — user-facing guide.
+- [RM-012 post-release change record](../changes/RM-012-diagnostics-typed-relations-expressions.md) — diagnostics, typed relations, compound expressions, battery before/after, documentation audit.
 - [v0.5 change block 0002](../versions/v0.5/changes/0002-release-0-5-0.md) — release `0.5.0`, workflow/npm/consumer verification evidence.
 - [v0.5 change block 0001](../versions/v0.5/changes/0001-zero-backstage-context.md) — RM-010 zero backstage/context/leak-counter evidence.
 - [v0.4 change block 0002](../versions/v0.4/changes/0002-release-0-4-0.md) — release `0.4.0`, workflow/npm/consumer verification evidence.
@@ -36,11 +37,11 @@ This is a derived snapshot only. Canonical sources:
 ## Blockers and risks
 
 - **NS-004:** threshold tuning beyond the synthetic fixture waits for a host-owned real question set that can be evaluated without committing private data.
-- **v0.5 release status:** `ragmotor@0.5.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance); no future version scope or release date is approved without a separate owner release step.
+- **v0.5 release status:** `ragmotor@0.5.0` is released on npm through the Trusted Publisher workflow (OIDC + provenance). Post-release RM-012 is implemented and validated in `main`; no version bump, npm publication, or release date is approved without a separate owner release step.
 
 ## Open decisions
 
-- **NS-002:** scope of the next product version after the `0.5.0` release.
+- **NS-002:** release scope/version and timing for post-0.5.0 work (RM-012) after validation.
 - **NS-003:** whether to revoke the unused npm granular token created during initial setup (no secret value recorded).
 
 ## Release status

@@ -23,6 +23,7 @@ ragmotor is a lightweight, dependency-free RAG engine for Node.js. It answers qu
 - [Design](design/README.md)
 - [Product](product/overview.md)
 - [Versions](versions/README.md)
+- [Post-release changes](changes/README.md)
 - [Proposals](proposals/README.md)
 - [Requests](requests/README.md)
 - [Archive](archive/README.md)

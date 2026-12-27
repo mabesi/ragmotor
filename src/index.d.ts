@@ -1,5 +1,58 @@
 export type ErrorType = 'quota' | 'temporary' | 'configuration';
 
+export type RelationType =
+  | 'equivalent'
+  | 'morphological'
+  | 'abbreviation'
+  | 'spelling_variant'
+  | 'related'
+  | 'broader'
+  | 'narrower'
+  | 'opposite';
+
+export interface RelationEntryInput {
+  term?: string;
+  text?: string;
+  synonym?: string;
+  alias?: string;
+  value?: string;
+  question?: string;
+  pergunta?: string;
+  type?: RelationType | string;
+  relation?: RelationType | string;
+  relationType?: RelationType | string;
+  confidence?: number;
+  score?: number;
+  weight?: number;
+}
+
+export type AliasInput = string | RelationEntryInput;
+
+export interface ExpressionInput {
+  text?: string;
+  expression?: string;
+  phrase?: string;
+  term?: string;
+  value?: string;
+}
+
+export type DiagnosticReasonCode =
+  | 'NO_CANDIDATES'
+  | 'LOW_QUERY_COVERAGE'
+  | 'NO_DISCRIMINATIVE_TERM'
+  | 'WEAK_FUZZY_MATCH'
+  | 'MARGIN_NOT_MET'
+  | 'AMBIGUOUS_CONCEPT'
+  | 'MULTIPART_INCOMPLETE'
+  | 'BODY_ONLY_MATCH'
+  | 'INSUFFICIENT_EVIDENCE'
+  | 'UNSUPPORTED_QUESTION'
+  | 'COMPOSITION_FAILED'
+  | 'RELATION_NOT_DIRECT'
+  | 'ANSWER_ONLY_MATCH'
+  | 'OUTPUT_GATE_REJECTED';
+
+
 export interface RagMotorErrorPayload {
   type: ErrorType;
   message: string;
@@ -40,9 +93,9 @@ export interface QAItemInput {
   pergunta?: string;
   q?: string;
   title?: string;
-  aliases?: string[];
-  alternativeQuestions?: string[];
-  perguntasAlternativas?: string[];
+  aliases?: AliasInput[];
+  alternativeQuestions?: AliasInput[];
+  perguntasAlternativas?: AliasInput[];
   keywords?: string[];
   palavrasChave?: string[];
   answer?: string;
@@ -66,9 +119,9 @@ export interface ChunkInput {
   topic?: string;
   text?: string;
   content?: string;
-  aliases?: string[];
-  alternativeQuestions?: string[];
-  perguntasAlternativas?: string[];
+  aliases?: AliasInput[];
+  alternativeQuestions?: AliasInput[];
+  perguntasAlternativas?: AliasInput[];
   keywords?: string[];
   palavrasChave?: string[];
   links?: Link[];
@@ -83,9 +136,9 @@ export interface DocumentInput {
   content?: string;
   body?: string;
   conteudo?: string;
-  aliases?: string[];
-  alternativeQuestions?: string[];
-  perguntasAlternativas?: string[];
+  aliases?: AliasInput[];
+  alternativeQuestions?: AliasInput[];
+  perguntasAlternativas?: AliasInput[];
   keywords?: string[];
   palavrasChave?: string[];
   links?: Link[];
@@ -118,6 +171,16 @@ export interface QAItem {
   answerNormFull: string;
   aliases: string[];
   aliasNorms: string[];
+  aliasMeta: Array<{
+    text: string;
+    normalized: string;
+    relationType: RelationType;
+    confidence: number;
+    directAuthorized: boolean;
+    weight: number;
+    typed: boolean;
+  }>;
+  directAliasNorms: string[];
   keywords: string[];
   topic: string;
   links: Link[];
@@ -136,6 +199,16 @@ export interface ChunkItem {
   titleNorm: string;
   aliases: string[];
   aliasNorms: string[];
+  aliasMeta: Array<{
+    text: string;
+    normalized: string;
+    relationType: RelationType;
+    confidence: number;
+    directAuthorized: boolean;
+    weight: number;
+    typed: boolean;
+  }>;
+  directAliasNorms: string[];
   keywords: string[];
   links: Link[];
 }
@@ -144,19 +217,22 @@ export interface PreparedBase {
   qa: QAItem[];
   chunks: ChunkItem[];
   topics: string[];
+  expressions?: unknown;
   index?: RetrievalIndex;
 }
 
 export interface TermEntry {
   term: string;
-  synonyms?: string[];
+  synonyms?: Array<string | RelationEntryInput>;
 }
 
 export interface TermsInput {
   product?: Array<string | TermEntry>;
   items?: Array<string | TermEntry>;
   list?: Array<string | TermEntry>;
-  synonyms?: Record<string, string | string[]>;
+  synonyms?: Record<string, string | RelationEntryInput | Array<string | RelationEntryInput>>;
+  relations?: Array<Record<string, unknown>>;
+  expressions?: Array<string | ExpressionInput>;
   context?: string;
   writingRules?: string | string[];
 }
@@ -296,6 +372,8 @@ export interface RagMotorConfig {
   terms?: TermsInput | Array<string | TermEntry>;
   synonyms?: Record<string, string | string[]>;
   extraWords?: string[];
+  relations?: Array<Record<string, unknown>>;
+  expressions?: Array<string | ExpressionInput>;
   termContext?: string;
   writingRules?: string | string[];
   contact?: string | { name?: string; address?: string; [key: string]: unknown };
@@ -313,8 +391,44 @@ export interface RagMotorConfig {
 
 export interface DiagnosticMatchedTerm {
   term: string;
+  original?: string;
   kind: string;
   weight: number | null;
+  idf?: number | null;
+  fields?: string[];
+  resolutionLayer?: string;
+  relationType?: string | null;
+  confidence?: number | null;
+  directAuthorized?: boolean;
+  expression?: boolean;
+  expandedTerm?: string;
+  weakFuzzyStem?: boolean;
+}
+
+export interface DiagnosticQuery {
+  original: string;
+  normalized: string;
+  normalizedWithPhrases: string;
+  tokens: string[];
+  normalizedTokens: string[];
+  resolvedTokens: string[];
+  stems: string[];
+  compoundExpressions: Array<{ text: string; unit: string; confidence: number }>;
+  relations: Array<{
+    original: string;
+    canonical: string;
+    relationType: string;
+    confidence: number;
+    directAuthorized: boolean;
+  }>;
+  expansionsUsed: string[];
+  expansionDetails: Array<{
+    original: string;
+    expanded: string;
+    layer: string;
+    score: number;
+  }>;
+  unmatchedTokens: string[];
 }
 
 export interface DiagnosticCandidate {
@@ -323,11 +437,57 @@ export interface DiagnosticCandidate {
   score: number | null;
   bm25Score: number | null;
   weightedCoverage: number | null;
+  coverage?: number | null;
+  strongFieldWeightedCoverage?: number | null;
+  bodyWeightedCoverage?: number | null;
+  phraseMatch?: boolean;
+  fieldScores?: Record<string, number>;
+  strategyScores?: Record<string, number>;
+  relations?: Array<{
+    term: string;
+    canonical: string;
+    relationType: string;
+    confidence: number;
+    directAuthorized: boolean;
+  }>;
+  expressions?: Array<{ text: string; unit: string }>;
   matchedTerms: DiagnosticMatchedTerm[];
+}
+
+export interface RejectedCandidateDiagnostic {
+  id: string | null;
+  type: string;
+  reasonCode: DiagnosticReasonCode | string;
+  score: number | null;
+  weightedCoverage: number | null;
+  strongFieldWeightedCoverage?: number | null;
+  bodyWeightedCoverage?: number | null;
+  margin?: {
+    delta: number | null;
+    ratio: number | null;
+    pass: boolean;
+    competitorId: string | null;
+  } | null;
+  details?: Record<string, unknown>;
+  fieldScores?: Record<string, number>;
+  strategyScores?: Record<string, number>;
+  matchedTerms?: DiagnosticMatchedTerm[];
+}
+
+export interface DiagnosticQuestionPart {
+  part: string;
+  terms: string[];
+  matchedTerms: string[];
+  termCount: number;
+  coverage: number;
 }
 
 export interface Diagnostics {
   route: 'direct' | 'combined' | 'model' | 'no-answer' | 'error';
+  reasonCode: DiagnosticReasonCode | string | null;
+  rejectionCodes: string[];
+  query: DiagnosticQuery;
+  details: Record<string, unknown> | null;
   topCandidateIds: string[];
   topCandidates: DiagnosticCandidate[];
   weightedCoverage: number | null;
@@ -338,6 +498,33 @@ export interface Diagnostics {
     competitorId: string | null;
   } | null;
   matchedTermKinds: string[];
+  rejectedCandidates: RejectedCandidateDiagnostic[];
+  questionParts: DiagnosticQuestionPart[];
+  combined: {
+    attempted: boolean;
+    succeeded: boolean;
+    reasonCode: string | null;
+    stage: string | null;
+    pickIds: string[];
+    coverage: number | null;
+  } | null;
+  composition: {
+    attempted: boolean;
+    succeeded: boolean;
+    reasonCode: string | null;
+    stage: string | null;
+    pickIds: string[];
+    coverage: number | null;
+  } | null;
+  localAnswerEvidence: {
+    match?: string;
+    reason?: string;
+    selectedItemIds?: string[];
+    decision?: Record<string, unknown>;
+    evidence?: EvidenceInfo;
+    selectedCandidates?: Array<Record<string, unknown>>;
+  } | null;
+  evidence?: EvidenceInfo;
 }
 
 export interface AnswerWarning {
@@ -750,3 +937,20 @@ export function createModelClient(
   timeoutMs: number;
   complete(input: { system: string; messages: Array<{ role: string; content: string }> }): Promise<ModelCompletionResult>;
 };
+
+export const DIAGNOSTIC_REASON_CODES: Readonly<Record<string, string>>;
+export const DIRECT_RELATION_TYPES: readonly RelationType[];
+export const RETRIEVAL_ONLY_RELATION_TYPES: readonly RelationType[];
+export const RELATION_TYPES: readonly RelationType[];
+export function normalizeRelationType(value?: string, defaultType?: RelationType): RelationType;
+export function normalizeRelationConfidence(value?: number, defaultConfidence?: number): number;
+export function isDirectRelationType(type?: string): boolean;
+export function isRetrievalOnlyRelationType(type?: string): boolean;
+export function relationBaseWeight(type?: string): number;
+export function relationWeight(type?: string, confidence?: number): number;
+export function normalizeRelationObject(entry: unknown, options?: Record<string, unknown>): { text: string; relationType: RelationType; confidence: number; directAuthorized: boolean; weight: number; typed: boolean } | null;
+export function buildExpressions(input?: { base?: unknown; expressions?: unknown; terms?: unknown }): { list: Array<Record<string, unknown>>; byNormalized: Map<string, Record<string, unknown>>; byFirstWord: Map<string, Array<Record<string, unknown>>> };
+export function matchExpressionsInWords(words: string[], expressionIndex?: unknown): Array<Record<string, unknown>>;
+export function splitQuestionPartsDetailed(rawQuestion: string, queryTerms?: QueryTerm[]): Array<{ text: string; termIndices: number[]; terms: string[] }>;
+export function getQuestionPartCoverage(rawQuestion: string, queryTerms?: QueryTerm[], candidate?: SearchCandidate): DiagnosticQuestionPart[];
+export function getQuestionPartCoverageForCandidates(rawQuestion: string, queryTerms?: QueryTerm[], candidates?: SearchCandidate[]): DiagnosticQuestionPart[];

@@ -28,14 +28,35 @@ export function isGenericEvidenceTerm(term) {
   return GENERIC_TERM_SET.has(stemPortuguese(normalized));
 }
 
+function isDiscriminativeMatchedTerm(matched) {
+  return (
+    !isGenericEvidenceTerm(matched.term) &&
+    Number.isFinite(matched.idf) &&
+    matched.idf > 0 &&
+    (matched.weight ?? 1) >= 0.5
+  );
+}
+
 export function hasDiscriminativeMatch(candidate) {
+  if (!candidate || !Array.isArray(candidate.matchedTerms)) return false;
+  return candidate.matchedTerms.some(isDiscriminativeMatchedTerm);
+}
+
+export function hasDirectAuthorizingMatch(candidate) {
+  if (!candidate || !Array.isArray(candidate.matchedTerms)) return false;
+  return candidate.matchedTerms.some(
+    (matched) => matched.directAuthorized !== false && isDiscriminativeMatchedTerm(matched)
+  );
+}
+
+export function hasAnyDirectAuthorizedMatch(candidate) {
   if (!candidate || !Array.isArray(candidate.matchedTerms)) return false;
   return candidate.matchedTerms.some(
     (matched) =>
-      !isGenericEvidenceTerm(matched.term) &&
+      matched.directAuthorized !== false &&
       Number.isFinite(matched.idf) &&
       matched.idf > 0 &&
-      (matched.weight ?? 1) >= 0.5
+      (matched.weight ?? 1) > 0
   );
 }
 

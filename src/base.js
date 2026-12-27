@@ -1,6 +1,8 @@
 import { normalizeText, tokenize } from './normalizer.js';
 import { chunkDocuments } from './chunker.js';
 import { buildRetrievalIndex } from './retrieval/index.js';
+import { normalizeRelationObject } from './relations.js';
+import { buildExpressions } from './expressions.js';
 
 const MAX_ALIASES = 20;
 const MAX_KEYWORDS = 30;
@@ -35,6 +37,80 @@ function normalizeStringList(value, cap) {
   return result;
 }
 
+function normalizeAliasData(value, cap) {
+  if (!Array.isArray(value)) {
+    return { aliases: [], aliasNorms: [], aliasMeta: [], directAliasNorms: [] };
+  }
+  const aliases = [];
+  const aliasNorms = [];
+  const aliasMeta = [];
+  const byNorm = new Map();
+  for (const entry of value) {
+    const relation = normalizeRelationObject(entry, {
+      defaultType: 'equivalent',
+      defaultConfidence: 1,
+      untypedWeight: 1,
+      textKeys: ['text', 'question', 'alias', 'pergunta', 'value', 'term', 'name']
+    });
+    if (!relation) continue;
+    const trimmed = relation.text;
+    const key = normalizeText(trimmed);
+    if (!key) continue;
+    const metadata = {
+      text: trimmed,
+      normalized: key,
+      relationType: relation.relationType,
+      confidence: relation.confidence,
+      directAuthorized: relation.directAuthorized,
+      weight: relation.weight,
+      typed: relation.typed
+    };
+    if (byNorm.has(key)) {
+      const index = byNorm.get(key);
+      const existing = aliasMeta[index];
+      const shouldReplace =
+        (metadata.directAuthorized && !existing.directAuthorized) ||
+        (metadata.directAuthorized === existing.directAuthorized &&
+          metadata.weight > existing.weight);
+      if (shouldReplace) aliasMeta[index] = metadata;
+      continue;
+    }
+    if (aliases.length >= cap) continue;
+    byNorm.set(key, aliases.length);
+    aliases.push(trimmed);
+    aliasNorms.push(key);
+    aliasMeta.push(metadata);
+  }
+  return {
+    aliases,
+    aliasNorms,
+    aliasMeta,
+    directAliasNorms: aliasMeta
+      .filter((entry) => entry.directAuthorized)
+      .map((entry) => entry.normalized)
+  };
+}
+
+function readRawAliasValue(object, keys) {
+  if (!object || typeof object !== 'object') return undefined;
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(object, key)) {
+      return Array.isArray(object[key]) ? object[key] : undefined;
+    }
+  }
+  return undefined;
+}
+
+function readOwnAliasData(object, keys, cap) {
+  const raw = readRawAliasValue(object, keys);
+  if (raw === undefined) return undefined;
+  return normalizeAliasData(raw, cap);
+}
+
+function readAliasData(object, keys, cap) {
+  return readOwnAliasData(object, keys, cap) ?? normalizeAliasData([], cap);
+}
+
 function readOwnList(object, keys, cap) {
   if (!object || typeof object !== 'object') return undefined;
   for (const key of keys) {
@@ -64,7 +140,7 @@ function normalizeQAItem(item, index) {
   ).trim();
   if (!question || !answer) return null;
   const topic = String(item.topic ?? item.tema ?? item.subject ?? '').trim();
-  const aliases = readList(item, ALIAS_KEYS, MAX_ALIASES);
+  const aliasData = readAliasData(item, ALIAS_KEYS, MAX_ALIASES);
   const keywords = readList(item, KEYWORD_KEYS, MAX_KEYWORDS);
   return {
     id: String(item.id ?? `qa-${index + 1}`),
@@ -76,8 +152,10 @@ function normalizeQAItem(item, index) {
     answerTokens: tokenize(answer),
     answerNorm: tokenize(answer).join(' '),
     answerNormFull: normalizeText(answer),
-    aliases,
-    aliasNorms: aliases.map((alias) => normalizeText(alias)),
+    aliases: aliasData.aliases,
+    aliasNorms: aliasData.aliasNorms,
+    aliasMeta: aliasData.aliasMeta,
+    directAliasNorms: aliasData.directAliasNorms,
     keywords,
     topic,
     links: normalizeLinks(item.links ?? item.vinculos)
@@ -89,7 +167,7 @@ function normalizeChunk(chunk, index) {
   if (!text) return null;
   const title = String(chunk.title ?? chunk.titulo ?? '').trim();
   const theme = String(chunk.theme ?? chunk.tema ?? chunk.topic ?? '').trim();
-  const aliases = readList(chunk, ALIAS_KEYS, MAX_ALIASES);
+  const aliasData = readAliasData(chunk, ALIAS_KEYS, MAX_ALIASES);
   const keywords = readList(chunk, KEYWORD_KEYS, MAX_KEYWORDS);
   return {
     id: String(chunk.id ?? `chunk-${index + 1}`),
@@ -102,8 +180,10 @@ function normalizeChunk(chunk, index) {
     textNormFull: normalizeText(text),
     titleTokens: tokenize(`${title} ${theme}`),
     titleNorm: tokenize(`${title} ${theme}`).join(' '),
-    aliases,
-    aliasNorms: aliases.map((alias) => normalizeText(alias)),
+    aliases: aliasData.aliases,
+    aliasNorms: aliasData.aliasNorms,
+    aliasMeta: aliasData.aliasMeta,
+    directAliasNorms: aliasData.directAliasNorms,
     keywords,
     links: normalizeLinks(chunk.links)
   };
@@ -179,13 +259,13 @@ function deriveTopics(qa, chunks) {
 
 function inheritChunkMetadata(chunk, doc) {
   if (!chunk || typeof chunk !== 'object') return chunk;
-  const docAliases = readList(doc, ALIAS_KEYS, MAX_ALIASES);
+  const docAliasesRaw = readRawAliasValue(doc, ALIAS_KEYS);
   const docKeywords = readList(doc, KEYWORD_KEYS, MAX_KEYWORDS);
-  const ownAliases = readOwnList(chunk, ALIAS_KEYS, MAX_ALIASES);
+  const ownAliasRaw = readRawAliasValue(chunk, ALIAS_KEYS);
   const ownKeywords = readOwnList(chunk, KEYWORD_KEYS, MAX_KEYWORDS);
   return {
     ...chunk,
-    aliases: ownAliases !== undefined ? ownAliases : docAliases,
+    aliases: ownAliasRaw !== undefined ? ownAliasRaw : docAliasesRaw,
     keywords: ownKeywords !== undefined ? ownKeywords : docKeywords
   };
 }
@@ -236,7 +316,7 @@ export function prepareBase(base, options = {}) {
         chunkIndex += 1;
       }
     } else if (doc) {
-      const docAliases = readList(doc, ALIAS_KEYS, MAX_ALIASES);
+      const docAliasesRaw = readRawAliasValue(doc, ALIAS_KEYS) ?? [];
       const docKeywords = readList(doc, KEYWORD_KEYS, MAX_KEYWORDS);
       const generated = chunkDocuments([doc]);
       generated.forEach((chunk, chunkIndex) => {
@@ -248,7 +328,7 @@ export function prepareBase(base, options = {}) {
         rawChunks.push({
           ...chunk,
           id,
-          aliases: docAliases,
+          aliases: docAliasesRaw,
           keywords: docKeywords,
           links: chunk.links ?? doc.links
         });
@@ -262,10 +342,16 @@ export function prepareBase(base, options = {}) {
     chunks,
     topics: deriveTopics(qa, chunks)
   };
+  prepared.expressions = buildExpressions({
+    base: prepared,
+    expressions: options.expressions,
+    terms: options.terms
+  });
 
   prepared.index = buildRetrievalIndex(prepared, {
     lexicon: options.lexicon,
-    protectedTerms: options.protectedTerms
+    protectedTerms: options.protectedTerms,
+    expressions: prepared.expressions
   });
 
   return prepared;

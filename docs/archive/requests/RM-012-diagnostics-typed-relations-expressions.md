@@ -1,5 +1,9 @@
 # RM-012 — Rejection diagnostics, typed relations, compound expressions, wider battery, documentation audit
 
+- **Status:** done (historical request)
+- **Legacy ID:** RM-012
+- **Historical note:** Completed request; canonical record: [docs/changes/RM-012-diagnostics-typed-relations-expressions.md](../../changes/RM-012-diagnostics-typed-relations-expressions.md).
+
 ## Origin
 
 Owner decision on December 27, 2026, after reviewing an

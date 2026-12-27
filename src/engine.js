@@ -2,7 +2,14 @@ import { prepareBase } from './base.js';
 import { buildLexicon } from './lexicon.js';
 import { normalizeText, tokenize } from './normalizer.js';
 import { searchBase } from './search.js';
-import { answerDirect, findExactQA, findCompetitor, computeMargin } from './direct.js';
+import {
+  answerDirect,
+  findExactQA,
+  findCompetitor,
+  computeMargin,
+  getQuestionPartCoverage,
+  getQuestionPartCoverageForCandidates
+} from './direct.js';
 import { buildNoAnswer } from './no-answer.js';
 import {
   extractKnownLinksFromBase,
@@ -73,10 +80,16 @@ function buildSanitizeOptions(base) {
   };
 }
 
-function buildSnapshot(rawBase, { lexicon, protectedTerms }) {
-  const prepared = prepareBase(rawBase ?? {}, { lexicon, protectedTerms });
+function buildSnapshot(rawBase, { lexicon, protectedTerms, expressions, terms }) {
+  const prepared = prepareBase(rawBase ?? {}, {
+    lexicon,
+    protectedTerms,
+    expressions,
+    terms
+  });
   return {
     base: prepared,
+    expressions: prepared.expressions,
     knownLinks: extractKnownLinksFromBase(prepared),
     baseTokenSet: computeBaseTokenSet(prepared),
     sanitizeOptions: buildSanitizeOptions(prepared)
@@ -152,28 +165,288 @@ function roundDiagnostic(value, digits = 4) {
   return Number(value.toFixed(digits));
 }
 
-function buildDiagnostics({ route, candidates, decision, retrieval }) {
-  const top = candidates?.[0] ?? null;
-  const competitor = top ? findCompetitor(top, candidates ?? []) : null;
-  const margin = decision?.margin ?? (top ? computeMargin(top, competitor, retrieval) : null);
-  const topCandidates = (candidates ?? []).slice(0, 5).map((candidate) => ({
-    id: candidate.item.id,
+function buildQueryDiagnostics({ question, analyzed, resolved, candidates = [] }) {
+  const original = String(question ?? '');
+  const rawTokens = original.match(/[A-Za-zÀ-ÿ0-9]+/g) ?? [];
+  const normalizedTokens = tokenize(original, { keepStopwords: true });
+  const resolutions = resolved?.resolutions ?? [];
+  const compoundExpressions = resolutions
+    .filter((resolution) => resolution.layer === 'expression' || resolution.expression)
+    .map((resolution) => ({
+      text: resolution.original ?? resolution.term ?? '',
+      unit: resolution.canonical ?? resolution.key ?? '',
+      confidence: roundDiagnostic(resolution.confidence ?? 1)
+    }));
+  const expansionDetails = [];
+  for (const resolution of resolutions) {
+    if (resolution.layer === 'similarity' && !resolution.tie) {
+      expansionDetails.push({
+        original: resolution.original ?? '',
+        expanded: resolution.term ?? resolution.canonical ?? '',
+        layer: 'similarity',
+        score: roundDiagnostic(resolution.score ?? 0)
+      });
+    }
+  }
+  for (const candidate of candidates) {
+    for (const matched of candidate.matchedTerms ?? []) {
+      if (!matched.expandedTerm) continue;
+      expansionDetails.push({
+        original: matched.original ?? matched.term,
+        expanded: matched.expandedTerm,
+        layer: 'fuzzy-expansion',
+        score: roundDiagnostic(matched.weight ?? 0)
+      });
+    }
+  }
+  const uniqueExpansions = [];
+  const seenExpansions = new Set();
+  for (const detail of expansionDetails) {
+    const key = `${detail.original}|${detail.expanded}|${detail.layer}`;
+    if (seenExpansions.has(key)) continue;
+    seenExpansions.add(key);
+    uniqueExpansions.push(detail);
+  }
+  const matchedByAnyCandidate = new Set();
+  for (const candidate of candidates) {
+    for (const matched of candidate.matchedTerms ?? []) matchedByAnyCandidate.add(matched.term);
+  }
+  const unmatchedSet = new Set();
+  for (const resolution of resolutions) {
+    if (resolution.layer === 'none') {
+      const value = resolution.original ?? resolution.canonical ?? '';
+      if (value) unmatchedSet.add(value);
+    }
+  }
+  for (const term of analyzed?.terms ?? []) {
+    if (matchedByAnyCandidate.has(term.surface)) continue;
+    const value = term.original ?? term.surface ?? '';
+    if (value) unmatchedSet.add(value);
+  }
+  const unmatchedTokens = [...unmatchedSet];
+  const relationResolutions = resolutions
+    .filter(
+      (resolution) =>
+        resolution.relationType &&
+        resolution.relationType !== 'expression' &&
+        resolution.layer !== 'exact'
+    )
+    .map((resolution) => ({
+      original: resolution.original ?? '',
+      canonical: resolution.canonical ?? '',
+      relationType: resolution.relationType,
+      confidence: roundDiagnostic(resolution.confidence ?? 1),
+      directAuthorized: resolution.directAuthorized !== false
+    }));
+  return {
+    original,
+    normalized: analyzed?.normalized ?? normalizeText(original),
+    normalizedWithPhrases: analyzed?.normalizedWithPhrases ?? '',
+    tokens: rawTokens,
+    normalizedTokens,
+    resolvedTokens: (analyzed?.terms ?? []).map((term) => term.surface),
+    stems: (analyzed?.terms ?? []).map((term) => term.stem),
+    compoundExpressions,
+    relations: relationResolutions,
+    expansionsUsed: uniqueExpansions.map((entry) => entry.expanded),
+    expansionDetails: uniqueExpansions,
+    unmatchedTokens
+  };
+}
+
+function buildStrategyScores(candidate) {
+  const scores = {
+    exact: 0,
+    synonym: 0,
+    morphological: 0,
+    abbreviation: 0,
+    spelling_variant: 0,
+    related: 0,
+    broader: 0,
+    narrower: 0,
+    opposite: 0,
+    expression: 0,
+    stem: 0,
+    fuzzy: 0,
+    phraseBonus: candidate.phraseBonus ?? 0,
+    proximityBonus: candidate.proximityBonus ?? 0,
+    contextBoost: candidate.contextBoost ?? 0,
+    topicBoost: candidate.topicBoost ?? 0
+  };
+  for (const matched of candidate.matchedTerms ?? []) {
+    let key = matched.kind;
+    if (matched.expression) key = 'expression';
+    else if (matched.relationType && matched.relationType !== 'expression') {
+      if (matched.relationType === 'equivalent') key = 'synonym';
+      else if (matched.relationType in scores && matched.relationType !== 'spelling_variant') {
+        key = matched.relationType;
+      } else if (matched.relationType === 'spelling_variant' && matched.kind !== 'fuzzy') {
+        key = 'spelling_variant';
+      }
+    }
+    if (key === 'fuzzy-stem') key = 'fuzzy';
+    if (!(key in scores)) key = 'exact';
+    const contribution = (matched.idf ?? 0) * (matched.weight ?? 1);
+    scores[key] = (scores[key] ?? 0) + contribution;
+  }
+  const rounded = {};
+  for (const [key, value] of Object.entries(scores)) rounded[key] = roundDiagnostic(value);
+  return rounded;
+}
+
+function diagnosticMatchedTerms(candidate) {
+  return (candidate.matchedTerms ?? []).map((matched) => ({
+    term: matched.term,
+    original: matched.original ?? matched.term,
+    kind: matched.kind,
+    weight: roundDiagnostic(matched.weight),
+    idf: roundDiagnostic(matched.idf),
+    fields: matched.fields ?? [],
+    resolutionLayer: matched.resolutionLayer ?? 'exact',
+    relationType: matched.relationType ?? null,
+    confidence: roundDiagnostic(matched.confidence ?? 1),
+    directAuthorized: matched.directAuthorized !== false,
+    expression: Boolean(matched.expression),
+    ...(matched.expandedTerm ? { expandedTerm: matched.expandedTerm } : {}),
+    weakFuzzyStem: Boolean(matched.weakFuzzyStem)
+  }));
+}
+
+function diagnosticCandidate(candidate) {
+  const fieldScores = {};
+  for (const [field, score] of Object.entries(candidate.fieldScores ?? {})) {
+    fieldScores[field] = roundDiagnostic(score);
+  }
+  const matchedTerms = diagnosticMatchedTerms(candidate);
+  return {
+    id: candidate.item?.id ?? null,
     type: candidate.type,
     score: roundDiagnostic(candidate.score),
     bm25Score: roundDiagnostic(candidate.bm25Score),
     weightedCoverage: roundDiagnostic(candidate.weightedCoverage),
-    matchedTerms: (candidate.matchedTerms ?? []).map((matched) => ({
-      term: matched.term,
-      kind: matched.kind,
-      weight: roundDiagnostic(matched.weight)
-    }))
-  }));
+    coverage: roundDiagnostic(candidate.coverage),
+    strongFieldWeightedCoverage: roundDiagnostic(candidate.strongFieldWeightedCoverage ?? 0),
+    bodyWeightedCoverage: roundDiagnostic(candidate.bodyWeightedCoverage ?? 0),
+    phraseMatch: Boolean(candidate.phraseMatch),
+    fieldScores,
+    strategyScores: buildStrategyScores(candidate),
+    relations: matchedTerms
+      .filter((matched) => matched.relationType && matched.relationType !== 'expression')
+      .map((matched) => ({
+        term: matched.original,
+        canonical: matched.term,
+        relationType: matched.relationType,
+        confidence: matched.confidence,
+        directAuthorized: matched.directAuthorized
+      })),
+    expressions: matchedTerms
+      .filter((matched) => matched.expression)
+      .map((matched) => ({ text: matched.original, unit: matched.term })),
+    matchedTerms
+  };
+}
+
+function buildDiagnostics({
+  route,
+  candidates,
+  decision,
+  retrieval,
+  queryInfo,
+  rejectedCandidates = [],
+  combined = null,
+  composition = null,
+  localEvidence = null,
+  reasonCode = null,
+  details = null,
+  questionParts = [],
+  finalResult = null
+}) {
+  const top = candidates?.[0] ?? null;
+  const competitor = top ? findCompetitor(top, candidates ?? []) : null;
+  const margin = decision?.margin ?? (top ? computeMargin(top, competitor, retrieval) : null);
+  const topCandidates = (candidates ?? []).slice(0, 5).map(diagnosticCandidate);
   const matchedTermKinds = [
     ...new Set((top?.matchedTerms ?? []).map((matched) => matched.kind))
   ];
+  const rejected = (rejectedCandidates ?? []).slice(0, 8).map((entry) => {
+    const candidate = (candidates ?? []).find((item) => item.item?.id === entry.id);
+    return {
+      id: entry.id ?? null,
+      type: entry.type ?? 'unknown',
+      reasonCode: entry.reasonCode,
+      score: roundDiagnostic(entry.score),
+      weightedCoverage: roundDiagnostic(entry.weightedCoverage),
+      strongFieldWeightedCoverage: roundDiagnostic(entry.strongFieldWeightedCoverage ?? 0),
+      bodyWeightedCoverage: roundDiagnostic(entry.bodyWeightedCoverage ?? 0),
+      margin:
+        entry.margin && typeof entry.margin === 'object'
+          ? {
+              delta: roundDiagnostic(entry.margin.delta),
+              ratio: roundDiagnostic(entry.margin.ratio),
+              pass: Boolean(entry.margin.pass),
+              competitorId: entry.margin.competitorId ?? null
+            }
+          : null,
+      details: entry.details ?? {},
+      ...(candidate
+        ? {
+            fieldScores: Object.fromEntries(
+              Object.entries(candidate.fieldScores ?? {}).map(([field, score]) => [
+                field,
+                roundDiagnostic(score)
+              ])
+            ),
+            strategyScores: buildStrategyScores(candidate),
+            matchedTerms: diagnosticMatchedTerms(candidate)
+          }
+        : {})
+    };
+  });
+  const rejectionCodes = [];
+  const pushCode = (code) => {
+    if (code && !rejectionCodes.includes(code)) rejectionCodes.push(code);
+  };
+  pushCode(reasonCode);
+  pushCode(composition?.reasonCode);
+  pushCode(combined?.reasonCode);
+  for (const entry of rejected) pushCode(entry.reasonCode);
+  const selectedIds = Array.isArray(localEvidence?.selectedItemIds)
+    ? localEvidence.selectedItemIds
+    : [];
+  const selectedCandidates = selectedIds
+    .map((id) => (candidates ?? []).find((candidate) => candidate.item?.id === id))
+    .filter(Boolean)
+    .map((candidate) => {
+      const summary = diagnosticCandidate(candidate);
+      return {
+        id: summary.id,
+        type: summary.type,
+        score: summary.score,
+        weightedCoverage: summary.weightedCoverage,
+        fieldScores: summary.fieldScores,
+        strategyScores: summary.strategyScores,
+        matchedTerms: summary.matchedTerms
+      };
+    });
+  const localAnswerEvidence = localEvidence
+    ? {
+        ...localEvidence,
+        ...(finalResult?.evidence ? { evidence: finalResult.evidence } : {}),
+        selectedCandidates
+      }
+    : null;
   return {
     route,
-    topCandidateIds: topCandidates.map((candidate) => candidate.id),
+    reasonCode: reasonCode ?? composition?.reasonCode ?? null,
+    rejectionCodes,
+    query: queryInfo,
+    details,
+    topCandidateIds:
+      topCandidates.length > 0
+        ? topCandidates.map((candidate) => candidate.id)
+        : Array.isArray(localEvidence?.selectedItemIds)
+          ? [...localEvidence.selectedItemIds]
+          : [],
     topCandidates,
     weightedCoverage: roundDiagnostic(decision?.weightedCoverage ?? top?.weightedCoverage ?? 0),
     margin: margin
@@ -184,7 +457,31 @@ function buildDiagnostics({ route, candidates, decision, retrieval }) {
           competitorId: margin.competitorId
         }
       : null,
-    matchedTermKinds
+    matchedTermKinds,
+    rejectedCandidates: rejected,
+    questionParts,
+    combined: combined
+      ? {
+          attempted: combined.attempted !== false,
+          succeeded: Boolean(combined.succeeded),
+          reasonCode: combined.reasonCode ?? null,
+          stage: combined.stage ?? null,
+          pickIds: combined.pickIds ?? [],
+          coverage: roundDiagnostic(combined.coverage)
+        }
+      : null,
+    composition: composition
+      ? {
+          attempted: composition.attempted !== false,
+          succeeded: Boolean(composition.succeeded),
+          reasonCode: composition.reasonCode ?? null,
+          stage: composition.stage ?? null,
+          pickIds: composition.pickIds ?? [],
+          coverage: roundDiagnostic(composition.coverage)
+        }
+      : null,
+    localAnswerEvidence,
+    ...(finalResult?.evidence ? { evidence: finalResult.evidence } : {})
   };
 }
 
@@ -194,14 +491,23 @@ export function createRagMotor(config = {}) {
   }
 
   const retrieval = validateRetrievalConfig(config.retrieval);
+  const configuredExpressions = config.expressions ?? config.terms?.expressions ?? [];
+  const configuredRelations = config.relations ?? config.terms?.relations ?? [];
   const lexicon = buildLexicon({
     terms: config.terms,
     synonyms: config.synonyms,
-    extraWords: config.extraWords ?? []
+    extraWords: config.extraWords ?? [],
+    relations: configuredRelations,
+    expressions: configuredExpressions
   });
   const protectedTerms = buildProtectedTermSet(config.terms, config.synonyms);
 
-  let snapshot = buildSnapshot(config.base ?? {}, { lexicon, protectedTerms });
+  let snapshot = buildSnapshot(config.base ?? {}, {
+    lexicon,
+    protectedTerms,
+    expressions: configuredExpressions,
+    terms: config.terms
+  });
   const terms = config.terms;
   const synonyms = config.synonyms;
   const termContext = config.termContext ?? config.terms?.context ?? '';
@@ -244,7 +550,12 @@ export function createRagMotor(config = {}) {
   }
 
   function updateBase(newBase) {
-    const nextSnapshot = buildSnapshot(newBase, { lexicon, protectedTerms });
+    const nextSnapshot = buildSnapshot(newBase, {
+      lexicon,
+      protectedTerms,
+      expressions: configuredExpressions,
+      terms: config.terms
+    });
     snapshot = nextSnapshot;
     return getStats();
   }
@@ -280,7 +591,8 @@ export function createRagMotor(config = {}) {
 
     const analyzed = analyzeQuery(question, lexicon, {
       knownTokens: baseTokenSet,
-      protectedTerms
+      protectedTerms,
+      expressions: snapshot.expressions
     });
     const resolved = analyzed.resolved;
     const queryPhrase = analyzed.normalized;
@@ -289,6 +601,12 @@ export function createRagMotor(config = {}) {
     if (queryTokens.length === 0) {
       queryTokens = tokenize(question);
     }
+    const diagnosticFlow = {
+      rejectedCandidates: [],
+      combined: null,
+      composition: null,
+      localEvidence: null
+    };
 
     const getEffectiveDeeperMaterial = (candidates = []) => {
       if (deeperMaterial.text || deeperMaterial.links.length > 0) return deeperMaterial;
@@ -394,7 +712,7 @@ export function createRagMotor(config = {}) {
 
     const finalize = (
       result,
-      { candidates = [], exact = false, direct = false, coverage, route, decision } = {}
+      { candidates = [], exact = false, direct = false, coverage, route, decision, reasonCode, details } = {}
     ) => {
       let out = { ...result };
       let gatedFallback = false;
@@ -456,12 +774,40 @@ export function createRagMotor(config = {}) {
       });
       finalResult.summary = finalResult.contextSummary;
       const effectiveRoute = gatedFallback ? 'no-answer' : route;
-      if (retrieval.debug && effectiveRoute && !finalResult.diagnostics) {
+      const effectiveReasonCode =
+        reasonCode ??
+        (gatedFallback ? 'OUTPUT_GATE_REJECTED' : undefined) ??
+        diagnosticFlow.composition?.reasonCode ??
+        null;
+      if (retrieval.debug && effectiveRoute) {
+        const queryInfo = buildQueryDiagnostics({ question, analyzed, resolved, candidates });
+        const selectedIds = diagnosticFlow.localEvidence?.selectedItemIds ?? [];
+        const selectedCandidatesForParts =
+          selectedIds.length > 0
+            ? (candidates ?? []).filter((candidate) => selectedIds.includes(candidate.item?.id))
+            : [];
+        const partCandidates =
+          selectedCandidatesForParts.length > 0
+            ? selectedCandidatesForParts
+            : candidates?.slice(0, 1) ?? [];
         finalResult.diagnostics = buildDiagnostics({
           route: effectiveRoute,
           candidates,
           decision: gatedFallback ? { weightedCoverage: 0 } : decision,
-          retrieval
+          retrieval,
+          queryInfo,
+          rejectedCandidates: diagnosticFlow.rejectedCandidates,
+          combined: diagnosticFlow.combined,
+          composition: diagnosticFlow.composition,
+          localEvidence: diagnosticFlow.localEvidence,
+          reasonCode: effectiveReasonCode,
+          details: details ?? null,
+          questionParts: getQuestionPartCoverageForCandidates(
+            question,
+            analyzed.terms,
+            partCandidates
+          ),
+          finalResult
         });
       }
       if (warnings && warnings.length > 0) finalResult.warnings = warnings;
@@ -485,16 +831,12 @@ export function createRagMotor(config = {}) {
           match: 'qa',
           items: [{ type: 'qa', id: exactQa.id, question: exactQa.question, topic: exactQa.topic }]
         };
-        if (retrieval.debug) {
-          exactResult.diagnostics = {
-            route: 'direct',
-            topCandidateIds: [exactQa.id],
-            topCandidates: [],
-            weightedCoverage: 1,
-            margin: null,
-            matchedTermKinds: []
-          };
-        }
+        diagnosticFlow.localEvidence = {
+          match: 'qa',
+          reason: 'exact-question-or-alias',
+          selectedItemIds: [exactQa.id],
+          decision: { weightedCoverage: 1, margin: null }
+        };
         return finalize(exactResult, {
           exact: true,
           route: 'direct',
@@ -508,7 +850,14 @@ export function createRagMotor(config = {}) {
       return finalize(clarification, {
         candidates: [],
         route: 'no-answer',
-        decision: { weightedCoverage: 0 }
+        decision: { weightedCoverage: 0 },
+        reasonCode: 'AMBIGUOUS_CONCEPT',
+        details: {
+          ambiguities: resolved.ambiguities.map((entry) => ({
+            token: entry.token,
+            options: entry.options
+          }))
+        }
       });
     }
 
@@ -517,7 +866,9 @@ export function createRagMotor(config = {}) {
       return finalize(noAnswer, {
         candidates: [],
         route: 'no-answer',
-        decision: { weightedCoverage: 0 }
+        decision: { weightedCoverage: 0 },
+        reasonCode: 'NO_CANDIDATES',
+        details: { stage: 'empty-query' }
       });
     }
 
@@ -529,7 +880,8 @@ export function createRagMotor(config = {}) {
       base,
       context: options.context,
       lexicon,
-      protectedTerms
+      protectedTerms,
+      expressions: snapshot.expressions
     });
 
     resultLevel = detectLevel(question, options.context);
@@ -543,7 +895,8 @@ export function createRagMotor(config = {}) {
       sanitizeOptions,
       base,
       retrieval,
-      exactQa: null
+      exactQa: null,
+      diagnostics: diagnosticFlow
     });
     if (direct) {
       return finalize(
@@ -572,13 +925,35 @@ export function createRagMotor(config = {}) {
       topCandidate &&
       (!hasDiscriminativeMatch(topCandidate) || topCandidate.weightedCoverage < weakThreshold)
     ) {
+      const topRejection = diagnosticFlow.rejectedCandidates.find(
+        (entry) => entry.id === topCandidate.item.id
+      );
+      const weakReasonCode =
+        topRejection?.reasonCode &&
+        [
+          'WEAK_FUZZY_MATCH',
+          'NO_DISCRIMINATIVE_TERM',
+          'LOW_QUERY_COVERAGE',
+          'RELATION_NOT_DIRECT',
+          'INSUFFICIENT_EVIDENCE'
+        ].includes(topRejection.reasonCode)
+          ? topRejection.reasonCode
+          : !hasDiscriminativeMatch(topCandidate)
+            ? 'NO_DISCRIMINATIVE_TERM'
+            : 'INSUFFICIENT_EVIDENCE';
       const clarification = buildNoAnswerResult(candidates, {
         clarificationQuestion: 'Sobre qual assunto você gostaria de saber?'
       });
       return finalize(clarification, {
         candidates,
         route: 'no-answer',
-        decision: { weightedCoverage: topCandidate.weightedCoverage }
+        decision: { weightedCoverage: topCandidate.weightedCoverage },
+        reasonCode: weakReasonCode,
+        details: {
+          weightedCoverage: roundDiagnostic(topCandidate.weightedCoverage),
+          weakEvidenceCoverage: weakThreshold,
+          discriminative: hasDiscriminativeMatch(topCandidate)
+        }
       });
     }
 
@@ -593,11 +968,21 @@ export function createRagMotor(config = {}) {
     }
 
     if (!modelClient) {
+      let reasonCode =
+        diagnosticFlow.composition?.reasonCode ??
+        diagnosticFlow.combined?.reasonCode ??
+        diagnosticFlow.rejectedCandidates[0]?.reasonCode ??
+        (candidates.length === 0 ? 'NO_CANDIDATES' : 'UNSUPPORTED_QUESTION');
       const noAnswer = buildNoAnswerResult(candidates);
       return finalize(noAnswer, {
         candidates,
         route: 'no-answer',
-        decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage }
+        decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage },
+        reasonCode,
+        details: {
+          modelConfigured: false,
+          rejectedCandidateIds: diagnosticFlow.rejectedCandidates.map((entry) => entry.id)
+        }
       });
     }
 
@@ -641,7 +1026,9 @@ export function createRagMotor(config = {}) {
         {
           candidates,
           route: 'no-answer',
-          decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage }
+          decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage },
+          reasonCode: 'UNSUPPORTED_QUESTION',
+          details: { stage: 'model-no-answer' }
         }
       );
     }
@@ -674,7 +1061,9 @@ export function createRagMotor(config = {}) {
         {
           candidates,
           route: 'no-answer',
-          decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage }
+          decision: { weightedCoverage: noAnswer.evidence?.weightedCoverage },
+          reasonCode: 'UNSUPPORTED_QUESTION',
+          details: { stage: 'empty-model-output' }
         }
       );
     }
